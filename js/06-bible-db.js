@@ -873,24 +873,25 @@ document.getElementById("dbAddSeg").addEventListener("click", e => {
   daOverlay.classList.add("open"); daLoading = daLoad();
 });
 macSyncs.push(() => { if (appMode === "db" && dbCur) { dbRenderSegs(); dbUpdateVerseChips(); } }); // 화면 언어를 바꾸면 알약·절 표시 글자도 새 언어로
-// ---- 데이터 ▾ → [작업 내용 지우기] (성경 DB 모드) ----
-// 이 브라우저에 저장된 "내가 고친 구절"(DB 초안 = DB_KEY)만 지우고, 화면은 원래(장 파일) 내용으로 다시 불러온다.
-// 슬라이드 만들기 모드의 원고·백업·설정·번역 캐시는 건드리지 않고, 반대로 슬라이드 모드의 [작업 내용 지우기]·[모든 데이터 삭제]도 DB 초안은 지우지 않는다(서로 영향 없음).
-// 마지막에 보던 구절(DB_SEL_KEY)은 그대로 둬서 같은 자리에서 이어서 볼 수 있다. 홈페이지에 배포된 원본(bibleDB 폴더)은 읽기만 한다.
+// ---- 삭제 ▾ → [작업 내용 지우기] (성경 DB 모드) ----
+// 성경 DB 모드를 처음 연 상태(창세기 1:1 한 절)로 되돌린다: 내가 고친 구절(DB 초안 = DB_KEY)을 지우고, 불러와 둔 구절 알약들과 마지막에 보던 자리(DB_SEL_KEY)도 비우고,
+// 위쪽 성경·장·절 칸과 "구절 추가" 창에 담아 둔 목록도 처음으로 돌린다.
+// 슬라이드 만들기 모드의 원고·백업·설정·번역 캐시는 건드리지 않고, 반대로 슬라이드 모드의 [작업 내용 지우기]·[모든 데이터 삭제]도 DB 쪽은 지우지 않는다(서로 영향 없음).
+// 홈페이지에 배포된 원본(bibleDB 폴더)은 읽기만 한다.
 async function dbResetWork() {
   if (appMode !== "db") return;
   if (!window.BibleDB || !dbCur) { showToast("절을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.", true); return; }
   saveDbNow(); // 화면에서 막 고치던 글도 세어 보도록 먼저 저장
   const o = dbRead(), keys = Object.keys(o.d), unsent = keys.filter(k => dbIsUnsent(o, k)).length;
-  if (!keys.length && !dbBroken) { showToast("지울 수정 내용이 없어요."); return; }
-  const msg = "성경 DB에서 내가 고친 구절 " + keys.length + "개(아직 안 보낸 것 " + unsent + "개)를 모두 지우고 원래 내용으로 되돌려요.\n\n· 슬라이드 만들기 모드의 원고·백업·설정은 그대로예요.\n· 지운 내용은 되돌릴 수 없어요. 아직 안 보낸 수정이 있으면 먼저 DB 코드 복사로 보내 두세요.\n\n계속할까요?";
+  const atStart = dbSegs.length === 1 && dbSegs[0].en === "Genesis" && dbSegs[0].ch === 1 && dbSegs[0].v === 1 && dbSegs[0].vEnd === 1 && !daQueue.length;
+  if (!keys.length && !dbBroken && atStart) { showToast("처음 상태예요. 지울 내용이 없어요."); return; }
+  const msg = "성경 DB를 처음 상태로 되돌려요.\n\n· 내가 고친 구절 " + keys.length + "개(아직 안 보낸 것 " + unsent + "개)를 모두 지우고 원래 내용으로 돌려요.\n· 불러와 둔 구절들과 위쪽 성경·장·절 선택도 창세기 1:1로 처음부터 시작해요.\n· 슬라이드 만들기 모드의 원고·백업·설정은 그대로예요.\n\n지운 내용은 되돌릴 수 없어요. 아직 안 보낸 수정이 있으면 먼저 DB 코드 복사로 보내 두세요. 계속할까요?";
   if (!(await macConfirm(msg, { title: "작업 내용 지우기", ok: "지우기", danger: true }))) return;
-  const segs = dbSegs.map(s => ({ en: s.en, ch: s.ch, v: s.v, vEnd: s.vEnd })), active = dbActive;
-  try { localStorage.removeItem(DB_KEY); } catch (e) { showToast("지우지 못했어요. 브라우저 저장소를 쓸 수 없는 상태예요.", true); return; }
-  dbBroken = false;
+  try { localStorage.removeItem(DB_KEY); localStorage.removeItem(DB_SEL_KEY); } catch (e) { showToast("지우지 못했어요. 브라우저 저장소를 쓸 수 없는 상태예요.", true); return; }
+  dbBroken = false; daQueue = [];
   dbCur = null; // 화면에 남은 고친 글이 다시 초안으로 저장되지 않게(다시 불러오는 동안 저장 멈춤)
-  await dbGo({ segs, active });
-  showToast("고친 구절 " + keys.length + "개를 지우고 원래 내용으로 되돌렸어요.");
+  await dbGo({ en: "Genesis", ch: 1, v: 1, vEnd: 1 });
+  showToast("성경 DB를 처음 상태로 되돌렸어요.");
 }
 document.getElementById("dbResetBtn").addEventListener("click", dbResetWork);
 // ---- 슬라이드 만들기 모드에서 성경 DB 구절 불러오기 ----
@@ -923,8 +924,44 @@ function impPicked() {
   const r = impRange();
   return r ? impCells.slice(r[0], r[1] + 1).filter(c => c.item >= 0).map(c => impItems[c.item]) : [];
 }
+// ---- 바로가기: 성경 DB 모드에서 편집 중인 구절 알약을 눌러 그 구절을 한 번에 고름 ----
+// 화면에 떠 있는 구절(dbSegs)이 있으면 그것을, 이번에 DB 모드를 안 열었으면 마지막에 저장해 둔 구절 목록(DB_SEL_KEY)을 보여 준다. 한 번도 DB 모드를 쓴 적이 없으면 숨김.
+function impShortSegs() {
+  if (dbSegs.length) return dbSegs;
+  let raw = null; try { raw = localStorage.getItem(DB_SEL_KEY); } catch (e) { /* 저장소를 못 쓰면 바로가기 없음 */ }
+  if (!raw) return [];
+  const s = dbLoadSel();
+  return s.segs || [{ en: s.en, ch: s.ch, v: s.v, vEnd: s.vEnd }];
+}
+const impCellNum = c => parseInt(c.label, 10) || 0; // "16" · "16 (a)" · "16-18" → 16
+function impRenderShort() {
+  const box = document.getElementById("impShort"), list = document.getElementById("impShortList");
+  const segs = impShortSegs();
+  list.textContent = ""; box.hidden = !segs.length;
+  segs.forEach(s => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "imp-chip"; b.textContent = dbSegName(s);
+    b.title = "눌러서 이 구절을 고르기"; b.dataset.en = s.en; b.dataset.ch = s.ch; b.dataset.v = s.v; b.dataset.vEnd = s.vEnd;
+    b.addEventListener("click", () => impPickSeg(s));
+    list.appendChild(b);
+  });
+  impSyncShort();
+}
+function impSyncShort() { // 지금 고른 범위와 같은 알약만 진하게
+  const list = document.getElementById("impShortList"); if (!list) return;
+  const r = impRange(), a = r && impCells[r[0]], z = r && impCells[r[1]];
+  list.querySelectorAll(".imp-chip").forEach(b => b.classList.toggle("active", !!a && !!z && b.dataset.en === impBook.value && +b.dataset.ch === (+impChap.value || 1) && +b.dataset.v === impCellNum(a) && +b.dataset.vEnd === impCellNum(z)));
+}
+async function impPickSeg(s) {
+  impBook.value = s.en; fillNum(impChap, BibleDB.book(s.en).chapters, s.ch);
+  impLoading = impLoad(); await impLoading;
+  if (impBook.value !== s.en || (+impChap.value || 1) !== s.ch) return; // 기다리는 사이 다른 장을 골랐으면 그만둠
+  const idx = impCells.map((c, i) => c.item >= 0 && impCellNum(c) >= s.v && impCellNum(c) <= s.vEnd ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { showToast("이 구절에는 아직 불러올 내용이 없어요.", true); return; }
+  impFrom.value = String(idx[0]); impTo.value = String(idx[idx.length - 1]); impUpdateSum();
+}
 function impUpdateSum() {
   macSyncs.forEach(f => f()); // 코드로 값을 바꿨을 때 드롭다운 글자도 맞춤
+  impSyncShort();
   const picks = impPicked();
   if (!impItems.length) return;
   if (!picks.length) { impSum.textContent = impRange() ? "고른 범위에 내용이 있는 절이 없어요." : "절을 골라 주세요."; impPrev.textContent = ""; impGo.disabled = true; return; }
@@ -1077,6 +1114,7 @@ document.getElementById("bibImpBtn").addEventListener("click", () => {
   const sel = impSel || dbLoadSel();
   impBook.value = sel.en; fillNum(impChap, BibleDB.book(sel.en).chapters, sel.ch);
   const an = impFindAnchor(); impAnchor = an.box; impWhere = an.explicit ? "after" : "end"; impWhereSync(); // 줄을 일부러 골라 둔 때만 처음부터 "아래"로, 커서만 있으면 맨 뒤(전과 같음)
+  impRenderShort();
   impOverlay.classList.add("open"); impLoad();
 });
 
@@ -1126,7 +1164,7 @@ dbGuideOverlay.addEventListener("click", e => { if (e.target === dbGuideOverlay)
 function setMode(m) {
   if (m === appMode || !stateReady) return;
   viewSnap[appMode] = captureView(); clearRefSel();
-  saveStateNow();
+  if (appMode === "db" || stateDirty) saveStateNow(); // 슬라이드 모드는 바뀐 게 있을 때만 저장(전체 원고를 다시 직렬화·백업하는 일이 가장 무거움). 고치면 stateDirty가 켜지고 400ms 뒤 저장되므로 빠뜨리는 변경은 없음
   try {
   if (m === "db") {
     if (!window.BibleDB) { showToast("bibleDB 폴더를 찾지 못해 DB 모드를 열 수 없어요. PPTgenerator.html과 같은 위치에 bibleDB 폴더를 두세요.", true); return; }
@@ -1149,7 +1187,23 @@ function setMode(m) {
     syncGuideBtn();
   }
 }
-document.querySelectorAll("#modeSeg button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+// 누르는 즉시 버튼 모양과 커서부터 바꾸고, 무거운 전환(조각·슬라이드를 다시 만드는 일)은 한 프레임 뒤에 한다: 누른 뒤 화면이 멈춘 것처럼 보이던 시간을 줄임
+// 주소 끝에 ?perf=1 을 붙이면 전환에 걸린 시간을 콘솔에 찍어 줌(어느 구간이 느린지 확인용)
+let modeBusy = false;
+function setModeSoon(m) {
+  if (m === appMode || !stateReady || modeBusy) return;
+  modeBusy = true;
+  document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  document.documentElement.classList.add("mode-busy");
+  requestAnimationFrame(() => setTimeout(() => {
+    const t0 = performance.now();
+    try { setMode(m); } finally {
+      modeBusy = false; document.documentElement.classList.remove("mode-busy");
+      if (/[?&]perf=1/.test(location.search)) { try { console.info("[성능] 모드 전환(" + m + ") 동기 구간 " + Math.round(performance.now() - t0) + "ms"); } catch (e) { /* 무시 */ } }
+    }
+  }, 0));
+}
+document.querySelectorAll("#modeSeg button").forEach(b => b.addEventListener("click", () => setModeSoon(b.dataset.mode)));
 
 // 성경 DB 모드에 처음 들어갈 때 기다리지 않도록: 페이지가 한가해지면 "마지막으로 보던 구절"의 장 파일만 미리 읽어 둔다(성경 전체가 아니라 그 장 하나씩).
 // BibleDB.load는 같은 장을 한 번만 읽고 결과를 기억하므로, 나중에 dbGo가 같은 장을 부르면 이미 받아 둔 것을 곧바로 씀. 파일이 없어도 조용히 무시.

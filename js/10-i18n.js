@@ -7,6 +7,9 @@
      큰따옴표가 있으면 속성이 거기서 끊겨 영어 문장이 중간까지만 보인다. */
 (function(){
   const EN = {
+    "성경 DB에서 편집 중인 구절":"Verses you're editing in Bible DB","눌러서 이 구절을 고르기":"Click to pick this passage","이 구절에는 아직 불러올 내용이 없어요.":"This passage has no content to import yet.",
+    "성경 DB 모드를 처음 상태로 되돌려요: 내가 고친 구절, 불러와 둔 구절들, 위쪽 성경·장·절 선택을 모두 초기화해요. 슬라이드 만들기 모드의 원고·백업·설정은 그대로예요":"Resets Bible DB mode to its starting state: your edited verses, the loaded verses and the book/chapter/verse picker at the top. Your script, backups and settings in Make slides mode stay as they are",
+    "처음 상태예요. 지울 내용이 없어요.":"Already in the starting state. Nothing to delete.","성경 DB를 처음 상태로 되돌렸어요.":"Bible DB was reset to its starting state.",
     "다시 보지 않기":"Don't show again","다음 패치노트까지 안 보기":"Hide until the next patch note","새 패치노트가 나올 때까지 이 창을 자동으로 띄우지 않아요":"This window won't open by itself until the next patch note",
     "이 안내 창을 이제 자동으로 띄우지 않아요. 위쪽 시작 안내 버튼으로 언제든 다시 볼 수 있어요":"This guide won't open by itself any more. Reopen it any time with the Getting started button at the top",
     "이 안내 창은 이제 저절로 뜨지 않아요. 위쪽 [시작 안내]로 언제든 다시 볼 수 있어요.":"This guide won't open by itself any more. Reopen it any time with [Getting started] at the top.",
