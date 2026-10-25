@@ -7,6 +7,8 @@
      큰따옴표가 있으면 속성이 거기서 끊겨 영어 문장이 중간까지만 보인다. */
 (function(){
   const EN = {
+    "남은 모델은 자동으로 이어서 받아요":"Remaining models continue downloading automatically","모델 하나가 끝나면, 화면 아무 곳이나 한 번 누르거나 키를 누를 때 다음 모델을 이어서 받아요. 번역 칩을 여러 번 누를 필요가 없어요.":"When one model finishes, the next one continues the next time you click anywhere or press a key. No need to click the translation chip again and again.",
+    "번역 모델을 모두 받았어요.":"All translation models are downloaded.","받을 번역 모델이 남았어요":"Translation models remain",
     "성경 DB에서 편집 중인 구절":"Verses you're editing in Bible DB","눌러서 이 구절을 고르기":"Click to pick this passage","이 구절에는 아직 불러올 내용이 없어요.":"This passage has no content to import yet.",
     "성경 DB 모드를 처음 상태로 되돌려요: 내가 고친 구절, 불러와 둔 구절들, 위쪽 성경·장·절 선택을 모두 초기화해요. 슬라이드 만들기 모드의 원고·백업·설정은 그대로예요":"Resets Bible DB mode to its starting state: your edited verses, the loaded verses and the book/chapter/verse picker at the top. Your script, backups and settings in Make slides mode stay as they are",
     "처음 상태예요. 지울 내용이 없어요.":"Already in the starting state. Nothing to delete.","성경 DB를 처음 상태로 되돌렸어요.":"Bible DB was reset to its starting state.",
@@ -160,6 +162,8 @@
   const L = x => EN[x] || x;
   const undoName = a => EN[a] || a.replace(/^(\d+)개 조각 삭제$/, (m, n) => "Delete " + n + " pieces");
   const RX = [
+    [/^번역 모델 (\d+)개가 남았어요\. 아무 곳이나 한 번 누르거나 키를 누르면 이어서 받아요\.$/, n => n + " translation model(s) left. Click anywhere or press a key to continue downloading."],
+    [/^받을 번역 모델이 (\d+)개 남았어요\. 위쪽 번역 칩을 한 번 더 눌러 주세요\.$/, n => n + " translation model(s) left. Click the translation chip at the top once more."],
     [/^(\d+)개 한꺼번에 추가$/, n => "Add " + n + " at once"],
     [/^추가할 구절 (\d+)개$/, n => "Passages to add: " + n],
     [/^받는 중 (\d+)%$/, n => "Downloading " + n + "%"],

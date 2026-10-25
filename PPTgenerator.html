@@ -1178,9 +1178,15 @@ html .head-top .lt-chip{gap:6px;}
 html .hmenu-panel .btn{width:100%; justify-content:flex-start; background:transparent; box-shadow:none; text-align:left;}
 html .hmenu-panel .btn:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);}
 .hmenu-panel hr{border:0; border-top:1px solid var(--line); margin:4px 2px;}
-/* DB 코드 복사 창: 코드를 크게 볼 수 있게 창과 글상자를 키움 */
-#dbCodeOverlay .copy-modal{width:min(1100px,94vw); max-width:none; max-height:94vh;}
-#dbCodeOverlay .copy-text{height:min(66vh,780px); min-height:240px; font-size:.95rem; line-height:1.5;}
+/* DB 코드 복사 창 · 전체 텍스트(복사) 창: 글을 크게 볼 수 있게 창과 글상자를 키움 */
+#dbCodeOverlay .copy-modal,#copyOverlay .copy-modal{width:min(1100px,94vw); max-width:none; max-height:94vh;}
+#dbCodeOverlay .copy-text,#copyOverlay .copy-text{height:min(66vh,780px); min-height:240px; font-size:.95rem; line-height:1.5;}
+/* 말풍선 통일(js/22-tooltip.js): 브라우저 기본 title 설명창 대신 쓰는 앱 말풍선 */
+.tip-pop{position:fixed; left:0; top:0; z-index:2147483000; max-width:min(300px,86vw); padding:7px 11px; border-radius:9px; font-size:.82rem; line-height:1.45; font-weight:500; white-space:pre-line; overflow-wrap:anywhere; pointer-events:none;
+  color:var(--panel); background:color-mix(in srgb,var(--ink) 90%,transparent); -webkit-backdrop-filter:blur(10px) saturate(1.4); backdrop-filter:blur(10px) saturate(1.4); box-shadow:0 8px 22px rgba(0,0,0,.28);
+  opacity:0; visibility:hidden; transform:translateY(2px); transition:opacity .12s ease, transform .12s ease, visibility 0s .12s;}
+.tip-pop.on{opacity:1; visibility:visible; transform:none; transition-delay:0s;}
+@media (prefers-reduced-motion: reduce){.tip-pop{transition:none;}}
 .mode-busy,.mode-busy *{cursor:progress !important;} /* 모드 전환 중 */
 /* 성경 불러오기 창: 성경 DB 모드에서 편집 중인 구절 바로가기(눌러서 그 구절을 고름) */
 .imp-short{display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; margin:2px 0 10px;}
@@ -1760,22 +1766,23 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script defer src="js/00-config.js?v=20261002i"></script>
-<script defer src="js/01-core.js?v=20261024a"></script>
-<script defer src="js/02-translate.js?v=20261011b"></script>
+<script defer src="js/01-core.js?v=20261025a"></script>
+<script defer src="js/02-translate.js?v=20261025b"></script>
 <script defer src="js/03-slides.js?v=20261018c"></script>
 <script defer src="js/04-layout-copy.js?v=20261018b"></script>
 <script defer src="js/05-storage.js?v=20261004b"></script>
-<script defer src="js/06-bible-db.js?v=20261024a"></script>
+<script defer src="js/06-bible-db.js?v=20261025a"></script>
 <script defer src="js/07-bible-copy.js?v=20261024a"></script>
 <script defer src="js/08-welcome-demo.js?v=20261011a"></script>
 <script defer src="js/09-theme.js?v=20261002e"></script>
-<script id="i18nModule" defer src="js/10-i18n.js?v=20261024a"></script>
-<script defer src="js/21-patch-notes.js?v=20261024a"></script>
+<script id="i18nModule" defer src="js/10-i18n.js?v=20261025b"></script>
+<script defer src="js/21-patch-notes.js?v=20261025b"></script>
 <script defer src="js/11-modal-guard.js?v=20261011b"></script>
 <script defer src="js/12-view-only.js?v=20261003hbc"></script>
 <script defer src="js/17-tips-pop.js?v=20261003a"></script>
 <script defer src="js/18-goto-slide.js?v=20261003a"></script>
 <script defer src="js/19-find.js?v=20261003e"></script>
 <script defer src="js/20-menus.js?v=20261018c"></script>
+<script defer src="js/22-tooltip.js?v=20261025a"></script>
 </body>
 </html>

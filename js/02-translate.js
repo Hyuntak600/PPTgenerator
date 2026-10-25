@@ -111,32 +111,51 @@ function chStatusText(st) { // 안내 창의 ① 줄 글자
   if (st === "ready") return "사용 가능(모델 받음)";
   if (st === "download") {
     const todo = chPairsLast.filter(p => p.s === "downloadable" || p.s === "downloading"), err = [...chErr.values()][0];
-    return "받을 모델 " + todo.length + "개 남음: " + chPairText(todo) + " · 위쪽 번역 칩을 눌러 주세요(한 번에 하나만 받아질 수 있어서 여러 번 눌러야 할 수 있어요)" + (err ? " · 마지막 오류: " + err : "");
+    return "받을 모델 " + todo.length + "개 남음: " + chPairText(todo) + " · 위쪽 번역 칩을 눌러 주세요(하나가 끝나면 화면 아무 곳이나 한 번 누를 때 다음 모델을 이어서 받아요)" + (err ? " · 마지막 오류: " + err : "");
   }
   const bad = chPairsLast.filter(p => p.s === "unavailable");
   if (st === "partial") return "일부 언어 쌍은 이 브라우저가 지원하지 않아요: " + chPairText(bad) + " (그 쌍은 서버가 맡아요)";
   return CH_OK ? "이 브라우저에서 지원하지 않아요: " + chPairText(bad) : "쓸 수 없음(데스크톱 Chrome 138 이상 · Edge 148 이상만 지원)";
 }
 let chPrepRun = null; // 모델 받기를 돌리는 중이면 그 Promise
-function chPrepare() { // 돌려주는 값: false = 이미 받는 중이라 새로 시작하지 않음(부른 쪽은 후속 작업을 건너뜀), 그 밖에는 true
-  if (chPrepRun) { showToast("번역 모델을 이미 받고 있어요. 끝난 뒤 남은 모델이 있으면 번역 칩을 한 번 더 눌러 주세요.", true); return Promise.resolve(false); }
-  chPrepRun = chPrepareRun().then(() => true, () => true).finally(() => { chPrepRun = null; });
+function chPrepare(auto) { // 돌려주는 값: false = 이미 받는 중이라 새로 시작하지 않음(부른 쪽은 후속 작업을 건너뜀), 그 밖에는 true. auto = 자동 이어받기(안내 토스트를 줄임)
+  if (chPrepRun) { if (!auto) showToast("번역 모델을 이미 받고 있어요. 끝나면 남은 모델은 아무 곳이나 한 번 누르면 이어서 받아요.", true); return Promise.resolve(false); }
+  chPrepRun = chPrepareRun(auto).then(() => true, () => true).finally(() => { chPrepRun = null; });
   return chPrepRun;
 }
-async function chPrepareRun() { // 번역 칩을 눌렀을 때: 모델을 하나씩 차례로 받음(여러 개를 한꺼번에 시작하면 브라우저가 클릭 한 번으로는 하나만 허락해서 나머지가 조용히 실패함)
+// 자동 이어받기: 브라우저는 모델 받기를 "사용자가 방금 누른 직후"에만 시작하게 허락해서(보안 규칙), 코드만으로는 다음 모델을 몰래 시작할 수 없어요.
+// 그래서 한 모델이 끝나고 남은 게 있으면 "다음에 사용자가 화면 아무 곳이나 누르거나 키를 누르는 순간"에 자동으로 다음 모델을 이어서 받아요(번역 칩을 찾아 다시 누를 필요 없음).
+// 오류로 멈춘 경우에는 자동으로 다시 시도하지 않아요(계속 실패하는 일을 막으려고).
+let chAutoArmed = false, chAutoSaid = false;
+function chAutoGo(e) {
+  if (!chAutoArmed || chPrepRun || !(navigator.userActivation && navigator.userActivation.isActive)) return;
+  chAutoOff();
+  chPrepare(true).then(ok => { if (ok === false) return; checkLibreTranslateConnection(); retryAllGloss(); });
+}
+function chAutoOff() { chAutoArmed = false; ["pointerdown", "keydown", "touchend"].forEach(n => document.removeEventListener(n, chAutoGo, true)); }
+function chArmAuto() { if (chAutoArmed) return; chAutoArmed = true; ["pointerdown", "keydown", "touchend"].forEach(n => document.addEventListener(n, chAutoGo, true)); }
+async function chPrepareRun(auto) { // 번역 칩을 눌렀을 때: 모델을 하나씩 차례로 받음(여러 개를 한꺼번에 시작하면 브라우저가 클릭 한 번으로는 하나만 허락해서 나머지가 조용히 실패함)
   if (!CH_OK) return;
   chErr.clear(); chUnav.clear(); // 눌렀을 때는 "못 한다"는 기억을 버리고 새로 확인
-  if (await chStatus() !== "download") return;
-  showToast("번역 모델을 받기 시작해요. 처음 한 번만 걸려요.");
+  if (await chStatus() !== "download") { chAutoOff(); chAutoSaid = false; return; }
+  if (!auto) showToast("번역 모델을 받기 시작해요. 처음 한 번만 걸려요.");
+  let got = 0, errored = false;
   for (const p of chPairsLast) {
     if (p.s !== "downloadable" && p.s !== "downloading") continue;
     const t = await chGet(p.f, p.t, true);
-    if (!t) break; // 실패했거나 클릭 효력이 끝남: 남은 건 칩을 다시 누르면 이어서 받음
+    if (!t) { errored = chErr.has(p.f + ">" + p.t); break; } // 실패했거나 클릭 효력이 끝남: 남은 건 아래에서 이어받기를 걸어 둠
+    got++;
   }
   if (await chStatus() === "download") {
     const n = chPairsLast.filter(p => p.s === "downloadable" || p.s === "downloading").length;
-    showToast("받을 번역 모델이 " + n + "개 남았어요. 위쪽 번역 칩을 한 번 더 눌러 주세요.", true);
-  }
+    if (!errored && got > 0) { // 하나라도 받았고 오류가 아니면: 다음 클릭·키 입력 때 자동으로 이어서 받음
+      chArmAuto();
+      if (!chAutoSaid) { chAutoSaid = true; showToast("번역 모델 " + n + "개가 남았어요. 아무 곳이나 한 번 누르거나 키를 누르면 이어서 받아요."); }
+    } else {
+      chAutoOff();
+      showToast("받을 번역 모델이 " + n + "개 남았어요. 위쪽 번역 칩을 한 번 더 눌러 주세요.", true);
+    }
+  } else { chAutoOff(); chAutoSaid = false; showToast("번역 모델을 모두 받았어요."); }
 }
 
 // ---- 지금 어떤 번역 방식이 켜져 있는지: 번역 안내 창과 위쪽 칩에 같이 보여 줌 ----
