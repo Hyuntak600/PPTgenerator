@@ -51,6 +51,8 @@
     "번역 모델을 모두 받았어요.":"All translation models are downloaded.","받을 번역 모델이 남았어요":"Translation models remain",
     "성경 DB에서 편집 중인 구절":"Verses you're editing in Bible DB","눌러서 이 구절을 고르기":"Click to pick this passage","이 구절에는 아직 불러올 내용이 없어요.":"This passage has no content to import yet.",
     "성경 DB 모드를 처음 상태로 되돌려요: 내가 고친 구절, 불러와 둔 구절들, 위쪽 성경·장·절 선택을 모두 초기화해요. 슬라이드 만들기 모드의 원고·백업·설정은 그대로예요":"Resets Bible DB mode to its starting state: your edited verses, the loaded verses and the book/chapter/verse picker at the top. Your script, backups and settings in Make slides mode stay as they are",
+    "일치율:":"Match:","일치":"Match","주의":"Caution","불일치":"Mismatch","계산 중…":"Calculating…","비교할 언어 없음":"Nothing to compare","번역 실패":"Translation failed","번역문끼리 단어가 얼마나 겹치는지 봐요 (90% 이상 일치 · 80% 이상 주의)":"Shows how many words the translations share (90%+ match · 80%+ caution)",
+    "슬라이드 자동 나눔":"Auto-split slides","글자가 줄어든 슬라이드를 찾아, 문장 수가 언어마다 같으면 2문장씩 나눠요. 되돌리기: Ctrl/⌘+Z":"Finds slides whose text was shrunk and, if every language has the same number of sentences, splits them two sentences at a time. Undo: Ctrl/⌘+Z","오른쪽 슬라이드가 보이는 상태에서 눌러 주세요.":"Press this while the slides on the right are visible.","글자가 줄어든 슬라이드가 없어요.":"No slides have shrunk text.",
     "처음 상태예요. 지울 내용이 없어요.":"Already in the starting state. Nothing to delete.","성경 DB를 처음 상태로 되돌렸어요.":"Bible DB was reset to its starting state.",
     "성경 구절 모음 지우기":"Clear verse collection","구절 모음 지우기":"Clear collection",
     "지금 만들던 왼쪽 원고와 오른쪽 슬라이드만 비우고 새로 시작해요. 백업·설정·번역 캐시와 성경 구절 모음 버튼은 그대로 남고, 지우기 직전 내용은 🛡️ 백업·복구에서 되돌릴 수 있어요":"Clears only the left script and right slides you're working on and starts fresh. Backups, settings, the translation cache and the verse-collection buttons stay, and what you had just before clearing can be restored from 🛡️ Backup·Restore.",
@@ -212,6 +214,9 @@
   const RX = [
     [/^번역 모델 (\d+)개가 남았어요\. 아무 곳이나 한 번 누르거나 키를 누르면 이어서 받아요\.$/, n => n + " translation model(s) left. Click anywhere or press a key to continue downloading."],
     [/^받을 번역 모델이 (\d+)개 남았어요\. 위쪽 번역 칩을 한 번 더 눌러 주세요\.$/, n => n + " translation model(s) left. Click the translation chip at the top once more."],
+    [/^(번역문끼리[^\n]*)\n가장 안 맞는 쌍: (.+) ↔ (.+) \((\d+)%\)$/s, (a, x, y, n) => T(a) + "\nWeakest pair: " + L(x) + " ↔ " + L(y) + " (" + n + "%)"],
+    [/^슬라이드 (\d+)장을 (\d+)장으로 나눴어요\.(?: 언어마다 문장 수가 달라 건너뛴 슬라이드: ([^.]+)\.)?(?: 2문장 이하라 그대로 둔 슬라이드: ([^.]+)\.)? \(되돌리기: Ctrl\/⌘\+Z\)$/, (a, b, k, sh) => "Split " + a + (a === "1" ? " slide" : " slides") + " into " + b + "." + (k ? " Skipped (sentence counts differ between languages): " + k + "." : "") + (sh ? " Left as is (2 sentences or fewer): " + sh + "." : "") + " (Undo: Ctrl/⌘+Z)"],
+    [/^나눌 수 있는 슬라이드가 없어요\.(?: 언어마다 문장 수가 달라 건너뛴 슬라이드: ([^.]+)\.)?(?: 2문장 이하라 그대로 둔 슬라이드: ([^.]+)\.)?$/, (k, sh) => "No slides can be split." + (k ? " Skipped (sentence counts differ between languages): " + k + "." : "") + (sh ? " Left as is (2 sentences or fewer): " + sh + "." : "")],
     [/^(\d+)개 한꺼번에 추가$/, n => "Add " + n + " at once"],
     [/^추가할 구절 (\d+)개$/, n => "Passages to add: " + n],
     [/^받는 중 (\d+)%$/, n => "Downloading " + n + "%"],
@@ -255,7 +260,6 @@
     [/^고친 구절을 모두 지우고 원래 내용으로 되돌려요\..*내가 고친 구절 (\d+)개\(아직 안 보낸 것 (\d+)개\)를 지워요\..*$/s, (n, u) => "This deletes all edited verses and restores the original text.\n\n· Deletes your " + n + " edited verses (" + u + " not sent yet).\n· The loaded verse-collection buttons and the book/chapter/verse picker at the top stay.\n· Your script, backups and settings in Make slides mode stay too.\n\nDeleted items can't be restored. If there are edits you haven't sent, send them first with Copy DB code. Continue?"],
     [/^고친 구절 (\d+)개를 지우고 원래 내용으로 되돌렸어요\.$/, n => "Deleted " + n + " edited verses and restored the original text."],
     [/^불러와 둔 성경 구절 모음 버튼 (\d+)개 중,.*$/s, n => "Of the " + n + " loaded verse-collection buttons, only the currently selected (blue) one stays; all others are removed.\n\n· Your edited verses stay as they are.\n· Your script, backups and settings stay too.\n\nContinue?"],
-,
     [/^아직 안 보낸 수정 (\d+)절을 날짜와 상관없이 모두 모았어요\..*?(?: \(이미 보낸 (\d+)절 포함\))?$/s, (n, m) => "Gathered all " + n + (n === "1" ? " edited verse" : " edited verses") + " not yet sent, whatever the date. Copy them, send them to the administrator by email (" + APP_CONFIG.adminEmail + ") or KakaoTalk, then press [✅ Mark as sent]. Verses you edit again after that are collected again." + (m ? " (including " + m + " already sent)" : "")],
     [/^아직 안 보낸 수정이 없어요 ✓(?: \(아래는 이미 보낸 (\d+)절이에요\)| \(이미 보낸 (\d+)절은 .*\))?$/s, (a, b) => "Nothing is waiting to be sent ✓" + (a ? " (below are the " + a + " already sent)" : b ? " (the " + b + " already sent can be shown by checking [Include already sent])" : "")],
     [/^(\d+)절을 보낸 것으로 표시했어요\..*$/s, n => "Marked " + n + (n === "1" ? " verse" : " verses") + " as sent. Only verses you edit again will be collected again."]
@@ -1072,6 +1076,13 @@
     if (appMode !== "slide") return;
     if (document.documentElement.getAttribute("data-view") === "slides") { showToast("편집 화면에서 쓸 수 있어요.", true); return; }
     filterOtherLanguages();
+  });
+  const splitBtn = document.getElementById("autoSplitBtn"); // [슬라이드 자동 나눔]: 글자가 줄어든 슬라이드를 문장 단위로 나눔(03-slides.js의 autoSplitLongSlides)
+  if (splitBtn) splitBtn.addEventListener("click", e => {
+    if (e.detail > 0) splitBtn.blur();
+    if (appMode !== "slide") return;
+    if (document.documentElement.getAttribute("data-view") === "slides") { showToast("편집 화면에서 쓸 수 있어요.", true); return; }
+    autoSplitLongSlides();
   });
   const logBtn = document.getElementById("filterLogBtn"); // 데이터 ▾ → [섞인 언어 삭제 기록]: 지난번에 지운 글자를 다시 봄
   if (logBtn) logBtn.addEventListener("click", e => { if (e.detail > 0) logBtn.blur(); if (typeof window.openFilterLog === "function") window.openFilterLog(); });

@@ -17,6 +17,10 @@
 :root{--bible:#7a4fc4;}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bible:#b39af0;}}
 :root[data-theme="dark"]{--bible:#b39af0;}
+/* 슬라이드 밑 [일치율] 신호등 색: 녹색 = 일치, 주황 = 주의, 빨강 = 불일치 */
+:root{--cm-ok:#1f9d57; --cm-warn:#d98e04; --cm-bad:#d0463b; --cm-off:#aab1c3;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cm-ok:#4cc38a; --cm-warn:#f0b44a; --cm-bad:#ff7b6e; --cm-off:#4a5268;}}
+:root[data-theme="dark"]{--cm-ok:#4cc38a; --cm-warn:#f0b44a; --cm-bad:#ff7b6e; --cm-off:#4a5268;}
 *{box-sizing:border-box;}
 html,body{height:100%;margin:0;}
 body{
@@ -352,6 +356,21 @@ html[data-mode="db"] .box.vfirst::before{content:""; position:absolute; left:0; 
 .chk-text.empty{color:var(--sub); font-style:italic;}
 .chk-text.busy{opacity:.5;}
 .chk-text.err{color:#b34035; font-style:italic;}
+
+/* 슬라이드 밑 확인 패널 오른쪽 위: 언어끼리 번역이 얼마나 같은지(일치율) 신호등 */
+.chk-match{order:-1; align-self:flex-end; display:inline-flex; align-items:center; gap:.45em; font-size:.72rem; line-height:1.2; color:var(--sub); margin:0 0 2px; cursor:help; user-select:none;}
+.chk-match .cm-lamp{flex:none; width:.7em; height:.7em; border-radius:50%; background:var(--cm-off);}
+.chk-match .cm-label{font-weight:600;}
+.chk-match .cm-val{font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums;}
+.chk-match[data-state="ok"] .cm-lamp{background:var(--cm-ok); box-shadow:0 0 0 2px color-mix(in srgb,var(--cm-ok) 25%,transparent), 0 0 7px var(--cm-ok);}
+.chk-match[data-state="warn"] .cm-lamp{background:var(--cm-warn); box-shadow:0 0 0 2px color-mix(in srgb,var(--cm-warn) 25%,transparent), 0 0 7px var(--cm-warn);}
+.chk-match[data-state="bad"] .cm-lamp{background:var(--cm-bad); box-shadow:0 0 0 2px color-mix(in srgb,var(--cm-bad) 25%,transparent), 0 0 7px var(--cm-bad);}
+.chk-match[data-state="ok"] .cm-state{color:var(--cm-ok); font-weight:700;}
+.chk-match[data-state="warn"] .cm-state{color:var(--cm-warn); font-weight:700;}
+.chk-match[data-state="bad"] .cm-state{color:var(--cm-bad); font-weight:700;}
+.chk-match[data-state="wait"] .cm-lamp{animation:cmPulse 1.2s ease-in-out infinite;}
+@keyframes cmPulse{50%{opacity:.35;}}
+@media (prefers-reduced-motion: reduce){.chk-match[data-state="wait"] .cm-lamp{animation:none;}}
 
 /* ===== 디자인 다듬기 (기능은 그대로, 겉모습만) ===== */
 body{font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif; letter-spacing:-.005em; -webkit-font-smoothing:antialiased;}
@@ -1662,6 +1681,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
       <button type="button" class="btn quiet" id="undoBtn" title="이전으로 되돌리기 (Ctrl/⌘+Z)" disabled>↶</button>
       <button type="button" class="btn quiet" id="redoBtn" title="다시 하기 (Ctrl/⌘+Shift+Z)" disabled>↷</button>
       <button type="button" class="btn quiet slide-only" id="filterLangBtn" title="각 언어 칸에 섞여 있는 다른 언어 줄(원문 등)을 자동으로 지워요. 되돌리기: Ctrl/⌘+Z">섞인 언어 자동 삭제</button>
+       <button type="button" class="btn quiet slide-only" id="autoSplitBtn" title="글자가 줄어든 슬라이드를 찾아, 문장 수가 언어마다 같으면 2문장씩 나눠요. 되돌리기: Ctrl/⌘+Z">슬라이드 자동 나눔</button>
     </div>
     <div class="toolbar-right">
       <details class="settings-more" id="settingsMore">
