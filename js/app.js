@@ -1402,6 +1402,13 @@ function runAutoSplit(rows, sel, per) { // sel = 나눌 언어 코드 Set, per =
   const skipTxt = (mismatch.length ? " 언어마다 문장 수가 달라 건너뛴 슬라이드: " + list(mismatch) + "." : "");
   if (!jobs.length) { showToast("나눌 수 있는 슬라이드가 없어요." + skipTxt, true, 6500); return; }
 
+  // ②-0 안전 점검: 나누기는 줄(조각)만 바꾸고 글자는 절대 지우지 않는다. 계획대로 이어 붙인 글이 원래 글과 공백 빼고 똑같지 않으면 아무것도 바꾸지 않고 멈춘다.
+  const bare = t => String(t).replace(/\s+/g, "");
+  const textSnap = () => { const o = {}; LANGS.forEach(({ code }) => { const col = left.querySelector(':scope > .col[data-lang="' + code + '"]'); o[code] = col ? bare([...col.querySelectorAll(":scope > .box")].map(b => (b._ta ? b._ta.value : "")).join("")) : ""; }); return o; };
+  const planLoses = jobs.some(job => Object.keys(job.per).some(c => { let at = 0; const joined = job.plan.map(n => { const t = job.per[c].slice(at, at + n).join(""); at += n; return t; }).join(""); return at < job.per[c].length || bare(joined) !== bare(job.per[c].join("")); }));
+  if (planLoses) { showToast("글자가 빠질 수 있어서 나누지 않았어요. 아무것도 바뀌지 않았어요.", true, 6500); return; }
+  const textBefore = textSnap();
+
   // ② 실제로 나눈다
   const before = serializeState(); if (textCount(before) > 0) pushBackup(before, "슬라이드 자동 나눔 직전", true);
   pushUndo("슬라이드 자동 나눔");
@@ -1446,6 +1453,12 @@ function runAutoSplit(rows, sel, per) { // sel = 나눌 언어 코드 Set, per =
   } finally { isRestoring = false; }
   left.querySelectorAll(":scope > .col").forEach(col => resetColSelPreview(col));
   renumberColumn(left.querySelector(":scope > .col"));
+  const textAfter = textSnap(); // 끝난 뒤에도 언어마다 글자(공백 제외)가 나누기 전과 똑같아야 한다. 다르면 바로 되돌림
+  if (LANGS.some(({ code }) => textAfter[code] !== textBefore[code])) {
+    const snap = undoStack.pop(); if (snap) applySnap(snap); updateUndoBtn(); syncSlides(); refreshInfo(); keep();
+    showToast("나누는 중 글자가 달라져서 원래대로 되돌렸어요. 아무것도 바뀌지 않았어요.", true, 6500);
+    return;
+  }
   syncSlides(); refreshInfo(); saveStateDebounced();
   keep();
   showToast("슬라이드 " + jobs.length + "장을 " + made + "장으로 나눴어요." + skipTxt + " (되돌리기: Ctrl/⌘+Z)", false, skipTxt ? 6500 : 4000);
