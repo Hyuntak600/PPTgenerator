@@ -1117,16 +1117,11 @@
 //  - 삭제 기록(openFilterLog): [삭제하기]를 눌렀을 때 남겨 둔 기록을 같은 모양으로 다시 보여 줌(읽기만). 지운 뒤에도 크로스체크용
 (function initFilterPreview() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const RULES = [
-    "<b>줄 단위</b>로 판단해요. 조각 안에서 다른 언어로 보이는 줄만 지우고, 나머지 줄은 그대로 둬요.",
-    "<b>글자 종류</b>로 가려요. 한국어 칸은 한글이, 중국어 칸은 한자가, 영어·인니 칸은 알파벳이 줄의 절반 이상이어야 남아요(한글·한자는 글자 하나를 알파벳 2.5자로 쳐요).",
-    "영어·인니 칸의 알파벳 줄은 <b>대표 낱말</b>(영어: the·and·of…, 인니: yang·dan·di…)로 한 번 더 가려요. 반대 언어 낱말이 더 많거나, 낱말이 7개 이상인데 이 칸 언어 낱말이 하나도 없으면 지워요.",
-    "<b>괄호·따옴표 안</b>은 줄의 언어를 가릴 때 세지 않아요(예: 영어 줄 끝의 “(요한복음 3:16)”).",
-    "한국어·중국어 칸의 알파벳뿐인 줄, 영어·인니 칸의 한글·한자뿐인 짧은 줄(아멘 등), 어느 칸에서든 그리스어·히브리어 같은 <b>그 밖의 문자</b> 줄은 지워요.",
-    "숫자·기호뿐인 줄이나 아주 짧은 줄은 판단하지 않고 <b>남겨요</b>.",
-    "지우고 나서 글이 하나도 안 남는 <b>조각은 조각째</b> 지워요(칸의 마지막 조각이면 빈 조각으로 남아요). <b>성경에서 불러온 조각</b>은 건드리지 않아요.",
-    "한 칸에서 남는 줄이 10% 미만이면 칸을 잘못 고른 것으로 보고 <b>그 칸은 건너뛰어요</b>.",
-    "지운 뒤에는 Ctrl/⌘+Z로 되돌릴 수 있고, 지운 글자는 <b>데이터 ▾ → 섞인 언어 삭제 기록</b>에 그대로 남아요(최근 5번까지). 지우기 직전 원고는 자동 백업에도 남아요.",
+  const RULES = [ // 4개 제목 · 제목마다 최대 2문장
+    { h: "줄 단위로 판단", t: "조각 안에서 다른 언어로 보이는 줄만 지우고 나머지 줄은 그대로 둬요. 괄호·따옴표 안은 세지 않고, 숫자·기호뿐인 줄이나 아주 짧은 줄은 판단하지 않고 남겨요." },
+    { h: "언어 가리는 법", t: "한국어 칸은 한글, 중국어 칸은 한자, 영어·인니 칸은 알파벳이 줄의 절반 이상이어야 남고(영어·인니는 대표 낱말로 한 번 더 확인해요), 그 칸에 안 맞는 글자뿐인 줄과 그리스어·히브리어 같은 그 밖의 문자 줄은 지워요." },
+    { h: "조각 처리", t: "지우고 나서 글이 하나도 안 남는 조각은 조각째 지우고(칸의 마지막 조각이면 빈 조각으로 남아요), 성경에서 불러온 조각은 건드리지 않아요. 한 칸에서 남는 줄이 10% 미만이면 칸을 잘못 고른 것으로 보고 그 칸은 건너뛰어요." },
+    { h: "되돌리기", t: "Ctrl/⌘+Z로 되돌릴 수 있고, 지운 글자는 데이터 ▾ → 섞인 언어 삭제 기록에 최근 5번까지 남아요. 지우기 직전 원고는 자동 백업에도 남아요." },
   ];
 
   // 창 틀: 겹창 + 닫기 처리(Esc·바깥 클릭 = 닫기, 닫으면 열기 전 자리로 포커스). 반환값 close(ok)를 부르면 닫히고 api.after(ok)가 불림
@@ -1189,9 +1184,9 @@
   window.openFilterPreview = function (plan, onConfirm) {
     const none = !plan.dropTotal;
     const md = frame("섞인 언어 자동 삭제 · 미리 보기", none ? "지울 글자가 없어요. 다른 언어로 보이는 줄이 없어서 아무것도 지워지지 않아요." : "아직 아무것도 지워지지 않았어요. 회색으로 표시된 글자가 [삭제하기]를 누르면 지워질 글자예요. 조각과 글자를 확인한 뒤 눌러 주세요.");
-    const rules = el("details", "fp-rules"); rules.open = true;
+    const rules = el("details", "fp-rules"); // 기본은 접혀 있음
     rules.appendChild(el("summary", "", "지우는 기준"));
-    const ul = el("ul"); RULES.forEach(t => { const li = el("li"); li.innerHTML = t; ul.appendChild(li); }); rules.appendChild(ul);
+    const ul = el("ul"); RULES.forEach(r => { const li = el("li"); li.append(el("b", "", r.h), el("br"), document.createTextNode(r.t)); ul.appendChild(li); }); rules.appendChild(ul);
     const act = el("div", "copy-actions");
     const no = el("button", "btn" + (none ? " primary" : ""), none ? "닫기" : "취소"); no.type = "button";
     const yes = el("button", "btn mc-danger", "삭제하기"); yes.type = "button";
@@ -1259,6 +1254,10 @@
     });
     perBox.appendChild(perSeg);
     perBox.appendChild(el("span", "as-per-help", "2문장씩 나눠도 글자가 너무 크면 1문장씩을 고르세요."));
+    let stop = true; // 문장 수가 다른 슬라이드를 만나면 거기서 멈춤(기본 켜짐): 고친 뒤 다시 누르면 이어서 나눔
+    const stopLab = el("label", "as-lang"), stopCb = el("input"); stopCb.type = "checkbox"; stopCb.checked = true;
+    stopCb.addEventListener("change", () => { stop = stopCb.checked; render(); });
+    stopLab.append(stopCb, el("span", "", "문장 수가 다른 슬라이드를 만나면 거기서 멈추기 (고친 뒤 다시 누르면 이어서 나눠요)"));
     const wrap = el("div", "as-wrap"), table = el("table", "as-table"), thead = el("thead"), hr = el("tr"), tbody = el("tbody");
     hr.appendChild(el("th", "as-num", "슬라이드"));
     hr.appendChild(el("th", "as-fit", "글자 상태")); // 줄어듦(자동 축소) / 널널함을 맨 앞에 보여 줌
@@ -1276,7 +1275,7 @@
     function render() { // 고른 언어가 바뀔 때마다 슬라이드별 결과를 다시 계산(원고는 안 건드림)
       tbody.textContent = "";
       let n = 0, made = 0;
-      ctx.analyze(sel, per).forEach(r => {
+      ctx.analyze(sel, per, stop).forEach(r => {
         const tr = el("tr", "as-" + r.state);
         tr.appendChild(el("td", "as-num", String(r.row.num)));
         const fit = el("td", "as-fit"), badge = el("span", "as-fitb " + (r.row.shrunk ? "shrunk" : "roomy"), r.row.shrunk ? "줄어듦" : "널널함");
@@ -1287,17 +1286,18 @@
           const c = r.row.per[l.code], on = sel.has(l.code);
           tr.appendChild(el("td", "as-cnt" + (on ? "" : " off") + (on && c && r.state === "mismatch" ? " diff" : ""), c ? String(c.length) : "–"));
         });
-        tr.appendChild(el("td", "as-res", r.state === "split" ? "나눔 " + r.plan.join("+") : r.state === "mismatch" ? "문장 수가 달라 건너뜀" : r.state === "none" ? "고른 언어에 글이 없음" : "–"));
+        tr.appendChild(el("td", "as-res", r.state === "split" ? r.plan.join("+") : r.state === "mismatch" ? (stop ? "문장 수가 달라 여기서 멈춤" : "문장 수가 달라 건너뜀") : r.state === "wait" ? "멈춘 뒤라 대기" : r.state === "none" ? "고른 언어에 글이 없음" : "–"));
         tbody.appendChild(tr);
         if (r.state === "split") { n++; made += r.plan.length; }
       });
-      sum.textContent = n ? "슬라이드 " + n + "장을 " + made + "장으로 나눠요" : "나눌 수 있는 슬라이드가 없어요.";
+      const waitN = tbody.querySelectorAll(".as-wait").length;
+      sum.textContent = (n ? "슬라이드 " + n + "장을 " + made + "장으로 나눠요" : "나눌 수 있는 슬라이드가 없어요.") + (waitN ? " (멈춘 뒤 " + waitN + "장은 고친 다음에 이어서)" : "");
       yes.disabled = !n;
     }
     render();
-    md.append(fitSum, pick, perBox, wrap, note, sum, act);
+    md.append(fitSum, pick, perBox, stopLab, wrap, note, sum, act);
     const sheet = mount(md, yes.disabled ? no : yes);
-    sheet.after = ok => { if (ok) ctx.run(new Set(sel), per); };
+    sheet.after = ok => { if (ok) ctx.run(new Set(sel), per, stop); };
     no.addEventListener("click", () => sheet.close(false));
     yes.addEventListener("click", () => sheet.close(true));
   };

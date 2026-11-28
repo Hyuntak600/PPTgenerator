@@ -1377,9 +1377,13 @@ function prepareAutoSplit() { // 창에 넘길 정보 { rows(글자가 줄어든
   const shrunkRows = rows.filter(t => t.shrunk);
   if (!shrunkRows.length) { showToast("글자가 줄어든 슬라이드가 없어요."); return null; }
   const langs = LANGS.filter(({ code }) => shrunkRows.some(t => t.per[code])).map(({ code, label }) => ({ code, label }));
-  return { rows, langs, shrunkCount: shrunkRows.length, roomyCount: rows.length - shrunkRows.length, analyze: (sel, per) => analyzeAutoSplit(rows, sel, per), run: (sel, per) => runAutoSplit(rows, sel, per) };
+  return { rows, langs, shrunkCount: shrunkRows.length, roomyCount: rows.length - shrunkRows.length, analyze: (sel, per, stop) => analyzeAutoSplit(rows, sel, per, stop), run: (sel, per, stop) => runAutoSplit(rows, sel, per, stop) };
 }
-function analyzeAutoSplit(rows, sel, per) { // per = 한 슬라이드에 넣을 문장 수(2 = 기본, 1 = 문장 하나씩) // 계획만 세운다(원고는 안 건드림). 슬라이드마다 state: roomy(널널해서 그대로) · split(나눔) · mismatch(고른 언어끼리 문장 수가 달라 건너뜀) · short(2문장 이하) · none(고른 언어에 글이 없음)
+function analyzeAutoSplit(rows, sel, per, stop) { // stop = true 이면 문장 수가 다른 슬라이드(mismatch)를 처음 만난 곳에서 멈추고, 그 뒤 슬라이드는 state: wait(대기)로 둔다 — 고친 뒤 다시 누르면 이어서 나뉨
+  let halted = false;
+  return analyzeOne(rows, sel, per).map(r => { if (halted && r.state === "split") return { ...r, state: "wait" }; if (stop && r.state === "mismatch") halted = true; return r; });
+}
+function analyzeOne(rows, sel, per) { // // per = 한 슬라이드에 넣을 문장 수(2 = 기본, 1 = 문장 하나씩) // 계획만 세운다(원고는 안 건드림). 슬라이드마다 state: roomy(널널해서 그대로) · split(나눔) · mismatch(고른 언어끼리 문장 수가 달라 건너뜀) · short(2문장 이하) · none(고른 언어에 글이 없음)
   return rows.map(t => {
     if (!t.shrunk) return { row: t, state: "roomy" }; // 널널한 슬라이드는 문장 수와 상관없이 건드리지 않음
     const have = Object.keys(t.per).filter(c => sel.has(c));
@@ -1390,17 +1394,20 @@ function analyzeAutoSplit(rows, sel, per) { // per = 한 슬라이드에 넣을 
     return plan.length < 2 ? { row: t, state: "short", n } : { row: t, state: "split", plan, have };
   });
 }
-function runAutoSplit(rows, sel, per) { // sel = 나눌 언어 코드 Set, per = 한 슬라이드에 넣을 문장 수(1이면 문장 하나씩)
+function runAutoSplit(rows, sel, per, stop) { // sel = 나눌 언어 코드 Set, per = 한 슬라이드에 넣을 문장 수(1이면 문장 하나씩)
   // ① 계획
   const jobs = [], mismatch = [], short = [];
-  analyzeAutoSplit(rows, sel, per).forEach(r => {
+  let haltedAt = 0, waiting = 0;
+  analyzeAutoSplit(rows, sel, per, stop).forEach(r => {
+    if (r.state === "wait") { waiting++; return; }
+    if (r.state === "mismatch" && stop && !haltedAt) haltedAt = r.row.num;
     if (r.state === "mismatch") { mismatch.push(r.row.num); try { console.info("[슬라이드 자동 나눔] " + r.row.num + "번: 고른 언어끼리 문장 수가 달라 건너뜀", Object.fromEntries(Object.keys(r.row.per).map(c => [c, r.row.per[c].length]))); } catch (e) { /* 무시 */ } }
     else if (r.state === "short") short.push(r.row.num);
     else if (r.state === "split") { const per = {}; r.have.forEach(c => { per[c] = r.row.per[c]; }); jobs.push({ num: r.row.num, by: r.row.by, per, plan: r.plan }); } // 고르지 않은 언어는 per에 없음 → 글은 그대로, 빈 조각만 끼움
   });
   const list = a => a.slice(0, 8).join(", ") + (a.length > 8 ? "…" : "");
-  const skipTxt = (mismatch.length ? " 언어마다 문장 수가 달라 건너뛴 슬라이드: " + list(mismatch) + "." : "");
-  if (!jobs.length) { showToast("나눌 수 있는 슬라이드가 없어요." + skipTxt, true, 6500); return; }
+  const skipTxt = haltedAt ? " " + haltedAt + "번 슬라이드에서 언어마다 문장 수가 달라 멈췄어요(뒤 " + waiting + "장 대기). 그 슬라이드를 고친 뒤 다시 누르면 이어서 나눠요." : (mismatch.length ? " 언어마다 문장 수가 달라 건너뛴 슬라이드: " + list(mismatch) + "." : "");
+  if (!jobs.length) { showToast((haltedAt ? "" : "나눌 수 있는 슬라이드가 없어요.") + skipTxt, true, 6500); return; }
 
   // ②-0 안전 점검: 나누기는 줄(조각)만 바꾸고 글자는 절대 지우지 않는다. 계획대로 이어 붙인 글이 원래 글과 공백 빼고 똑같지 않으면 아무것도 바꾸지 않고 멈춘다.
   const bare = t => String(t).replace(/\s+/g, "");
@@ -1666,7 +1673,7 @@ function newRow() {
   const badge = document.createElement("div");
   badge.className = "fit-badge";
   badge.style.display = "none";
-  row.appendChild(badge);
+  grip.insertBefore(badge, delBtn); // 검은 슬라이드 안이 아니라 위쪽 흰 바(슬라이드 N · 크기 · 정렬 줄)의 오른쪽에 둠
   row._badge = badge;
   const refTag = document.createElement("div");
   refTag.className = "ref-tag";
@@ -2706,6 +2713,10 @@ function koStem(w, strict) { // 조사를 떼고, 서술어(-합니다·-하고 
   else if (r.length >= 3 && KO_PARTICLE_ONE.test(r)) r = r.slice(0, -1);
   return r;
 }
+// 영어는 품사 분석기가 없어서, 동사·부사로 보이는 낱말(-ed · -ly로 끝나는 말, 말 전하는 동사)을 빼 "명사 위주"로 만든다(예외 낱말은 남김)
+const NOT_NOUNISH_EN = new Set("said say says told tell".split(" "));
+const KEEP_ED_LY_EN = new Set("united hundred speed seed feed breed need indeed shed bed red wed sled italy family assembly july supply reply apply rally ally belly bully jelly lily".split(" "));
+const nounishEn = w => !NOT_NOUNISH_EN.has(w) && (KEEP_ED_LY_EN.has(w) || !(w.length > 4 && /(?:ed|ly)$/.test(w)));
 function simTokens(sentence, mode, strict) {
   const t = String(sentence).normalize("NFKC").toLowerCase();
   if (mode === "cjk") { // 띄어쓰기로 단어가 안 갈리는 글(중국어·일본어): 두 글자 묶음
@@ -2716,7 +2727,7 @@ function simTokens(sentence, mode, strict) {
   const out = [];
   t.split(/[^\p{L}\p{N}]+/u).filter(Boolean).forEach(w => {
     if (mode === "ko") { const k = koStem(w, strict); if (k && !(strict && SIM_STOP_KO.has(k))) out.push(k); }
-    else if (!(strict && SIM_STOP_EN.has(w))) out.push(strict ? enStem(w) : w);
+    else if (!(strict && (SIM_STOP_EN.has(w) || !nounishEn(w)))) out.push(strict ? enStem(w) : w);
   });
   return out;
 }
@@ -2813,14 +2824,17 @@ function edgeMove(a, b) { // 두세 단어짜리 구절이 한쪽의 맨 앞(뒤
   }
   return null;
 }
+// 문장 구조 감점 항목별 켜고 끄기(false = 감점 안 함). 번역 표현 차이로 오탐이 많은 항목(주어·앞부분·순서·수식)은 끔 — 되살리려면 true로
+const STRUCT_ON = { neg: false, num: false, subj: false, lead: false, info: false, order: false, mod: false }; // 지금은 일치율을 "명사 겹침 + 정보량(길이·문장 수)"으로만 계산(matchDetail) — 예전 구조 감점은 모두 끔
 function structPair(a, b, mode) { // 문장 하나씩 비교 → { f: 0.25~1, why: [이유…] }
   const why = []; let f = 1;
   const hit = (k, txt) => { f *= k; if (!why.includes(txt)) why.push(txt); };
   const neg = mode === "ko" ? NEG_KO : NEG_EN;
-  if (neg.test(a.raw) !== neg.test(b.raw)) hit(0.5, "한쪽에만 부정(안·not)이 있어요");
-  const nums = t => (t.match(/\d+(?:[.,]\d+)*/g) || []).join("|");
-  if (nums(a.raw) !== nums(b.raw)) hit(0.7, "숫자가 달라요");
-  if (mode === "en") {
+  const negOf = t => neg.test(mode === "ko" ? t : t.replace(/\b(?:not|never|cannot|(?:can|could|would|did|was|were|is|are|do|does)n['’]?t|unable to)\b[^.!?;]*?\buntil\b/gi, " only until")); // "~할 수 없었다 … 때까지" = "only … when"(부정 아님)
+  if (STRUCT_ON.neg && negOf(a.raw) !== negOf(b.raw)) hit(0.5, "한쪽에만 부정(안·not)이 있어요");
+  const nums = t => (t.replace(/(\d{1,2}):00\b/g, "$1").match(/\d+(?:[.,:]\d+)*/g) || []).join("|"); // 10:00 PM = 10 pm
+  if (STRUCT_ON.num && nums(a.raw) !== nums(b.raw)) hit(0.7, "숫자가 달라요");
+  if (!STRUCT_ON.subj) { /* 주어 비교 끔 */ } else if (mode === "en") {
     const pa = enLeadPron(a.raw), pb = enLeadPron(b.raw);
     if (pa && pb && pa !== pb) hit(0.6, "주어(대명사)가 달라 보여요");
   } else if (mode === "ko") {
@@ -2830,15 +2844,15 @@ function structPair(a, b, mode) { // 문장 하나씩 비교 → { f: 0.25~1, wh
   const ua = a.u, ub = b.u;
   if (ua.length && ub.length && mode !== "cjk") {
     const mv = edgeMove(ua, ub), rua = mv ? mv.x : ua, rub = mv ? mv.y : ub, mvn = mv ? mv.len : 0;
-    if (!mv && !ua.slice(0, 2).some(x => ub.slice(0, 2).some(y => simFuzzyEq(x, y)))) hit(0.85, "문장 앞부분(주어 자리) 단어가 달라요");
+    if (STRUCT_ON.lead && !mv && !ua.slice(0, 2).some(x => ub.slice(0, 2).some(y => simFuzzyEq(x, y)))) hit(0.85, "문장 앞부분(주어 자리) 단어가 달라요");
     const ia = infoAmount(a, mode), ib = infoAmount(b, mode), ir = Math.min(ia, ib) / Math.max(ia, ib, 1);
-    if (Math.max(ia, ib) >= 4 && ir < 0.75) hit(Math.max(0.3, 1 - 1.2 * (0.75 - ir)), "정보량이 달라요(한쪽 내용이 더 많거나 적어요: " + Math.round(ia) + "↔" + Math.round(ib) + ")");
+    if (STRUCT_ON.info && Math.max(ia, ib) >= 4 && ir < 0.75) hit(Math.max(0.3, 1 - 1.2 * (0.75 - ir)), "정보량이 달라요(한쪽 내용이 더 많거나 적어요: " + Math.round(ia) + "↔" + Math.round(ib) + ")");
     const c = commonCount(rua, rub) + mvn; // 짝이 맞은 단어끼리만 순서를 본다(안 맞은 단어는 번역 차이일 수 있어서 제외)
-    if (c >= 3) {
+    if ((STRUCT_ON.order || STRUCT_ON.mod) && c >= 3) {
       const order = (lcsLen(rua, rub) + mvn) / c;
-      if (order < 0.99) hit(0.4 + 0.6 * order * order, "단어 순서(누가 무엇을 했는지)가 달라요");
+      if (STRUCT_ON.order && order < 0.99) hit(0.4 + 0.6 * order * order, "단어 순서(누가 무엇을 했는지)가 달라요");
       const [x, y] = rua.length <= rub.length ? [rua, rub] : [rub, rua], st = adjStat(x, y), r = st.total >= 2 ? st.hit / st.total : 1;
-      if (r < 0.85) hit(0.5 + 0.5 * (r / 0.85), "수식 관계(붙어 있는 단어 짝)가 달라요");
+      if (STRUCT_ON.mod && r < 0.85) hit(0.5 + 0.5 * (r / 0.85), "수식 관계(붙어 있는 단어 짝)가 달라요");
     }
   }
   return { f: Math.max(0.25, f), why };
@@ -2860,20 +2874,66 @@ function wholeInfoRatio(x, y) { // 문장 수가 다른 두 글의 전체 정보
   const ia = infoAmount({ raw: x.raw, u: x.units }, mx), ib = infoAmount({ raw: y.raw, u: y.units }, my);
   return Math.min(ia, ib) / Math.max(ia, ib, 1);
 }
+const NOUN_W = 0.7; // 일치율의 70% = 명사(핵심 단어) 겹침, 나머지 30% = 정보량(글 길이·문장 수)이 비슷한 정도. 정보량이 같으면 명사 겹침 점수가 그대로 나옴
+// 문장 수가 다른 두 번역(예: 영어 2문장 ↔ 중국어·한국어 1문장)의 "단어 분배" 점검 — 문장이 합쳐지거나 나뉘는 건 번역에서 흔하므로, 아래 두 가지가 괜찮으면 문장 수 차이로 깎지 않는다.
+//  ① 분배: 문장이 더 많은 쪽의 문장마다 그 단어(40% 이상)가 다른 쪽 글에 들어 있어야 함(어느 한 문장이 통째로 빠지지 않았는지)
+//  ② 덩어리 순서: 문장별로 겹친 단어의 위치가 서로 섞이지 않고 덩어리로 놓여 있는지. 앞뒤가 바뀐 것(문장·절 순서 뒤집힘)은 같은 값으로 쳐서 감점하지 않음
+function mergeCheck(x, y) {
+  const sx = x.units.sents || [], sy = y.units.sents || [];
+  if (!sx.length || !sy.length || sx.length === sy.length) return null; // 번역문의 문장 수가 같으면 해당 없음
+  const [multi, one] = sx.length > sy.length ? [sx, y.units] : [sy, x.units], used = new Array(one.length).fill(false);
+  const pos = multi.map(sent => { const at = []; sent.forEach(t => { for (let j = 0; j < one.length; j++) if (!used[j] && simFuzzyEq(t, one[j])) { used[j] = true; at.push(j); break; } }); return at; });
+  const cover = multi.map((sent, i) => pos[i].length / sent.length);
+  const bad = multi.findIndex((sent, i) => sent.length >= 2 && cover[i] < 0.4);
+  const med = a => { const b = [...a].sort((p, q) => p - q); return b.length ? b[b.length >> 1] : -1; };
+  const order = pos.map((a, i) => i).filter(i => pos[i].length).sort((i, k) => med(pos[i]) - med(pos[k])); // 겹친 위치의 가운데 값 순으로 문장을 늘어놓고
+  let ok = 0, all = 0; // 앞 덩어리 단어가 뒤 덩어리 단어보다 먼저 나오는 쌍의 비율 (섞여 있으면 0.5에 가까움)
+  for (let a = 0; a < order.length; a++) for (let b = a + 1; b < order.length; b++) pos[order[a]].forEach(p => pos[order[b]].forEach(q => { all++; if (p < q) ok++; }));
+  const coh = all ? ok / all : 1;
+  return { ok: bad < 0, bad, minCover: bad < 0 ? 1 : cover[bad], coh, c01: Math.max(0, Math.min(1, (coh - 0.5) / 0.5)) };
+}
+// 점수 곡선(S자): 단어 겹침이 어느 정도 이상이면 점수를 크게 끌어올리고, 낮은 구간은 거의 그대로 둔다(0→0, 1→1). 원점수 → 표시 점수 예: 0.3→0.30 · 0.4→0.47 · 0.5→0.63 · 0.65→0.83 · 0.75→0.91 · 0.9→0.98
+//  MATCH_CURVE_K = 가파른 정도(클수록 더 가파름) · MATCH_CURVE_C = 가운데 위치(작을수록 더 일찍 올라감). 곡선을 끄려면 MATCH_CURVE_ON = false
+const MATCH_CURVE_ON = true, MATCH_CURVE_K = 6, MATCH_CURVE_C = 0.4;
+function matchCurve(d) {
+  if (!MATCH_CURVE_ON) return d;
+  const sg = v => 1 / (1 + Math.exp(-MATCH_CURVE_K * (v - MATCH_CURVE_C))), lo = sg(0), hi = sg(1);
+  return Math.max(0, Math.min(1, (sg(d) - lo) / (hi - lo)));
+}
 function matchDetail(x, y) {
-  let d = bagDice(x.units, y.units); const why = [];
-  if (x.raw && y.raw) { const st = structFactor(x.raw, y.raw); d *= st.f; why.push(...st.why); }
+  const noun = bagDice(x.units, y.units), why = [];
+  const lenR = wholeInfoRatio(x, y); // 글 전체 정보량 비율(0~1) — 중국어·일본어 모드이거나 두 글의 모드가 다르면 null
+  const lenOk = lenR === null || lenR >= INFO_SAME;
+  const mc = x.n !== y.n ? mergeCheck(x, y) : null;
+  const merged = !!(mc && mc.ok && lenOk); // 문장이 합쳐졌거나 나뉘었어도 단어가 문장별로 고르게 들어 있고 분량도 비슷
+  const nR = merged ? 1 : Math.min(x.n, y.n) / Math.max(x.n, y.n); // 원문 문장 수 비율(합쳐진 경우는 감점 안 함)
+  const info = (lenR === null ? 1 : lenR) * 0.65 + nR * 0.35; // 길이 65% · 문장 수 35%
+  let d = noun * (NOUN_W + (1 - NOUN_W) * info);
+  if (merged) d *= 0.92 + 0.08 * mc.c01; // 덩어리 순서가 뒤섞였을 때만 최대 8% 감점
+  // 줄이 한 문장씩 밀렸는지: 번역문의 문장 수가 같을 때(2문장 이상) 같은 번째 문장끼리 짝지어 보고, 어느 한 짝이 거의 안 겹치면(30% 미만) 다른 슬라이드의 문장이 섞였을 가능성이 커서 깎는다
+  let shift = null; const sxs = x.units.sents || [], sys = y.units.sents || [];
+  if (sxs.length >= 2 && sxs.length === sys.length) sxs.forEach((sa, i) => { if (sa.length < 2 || sys[i].length < 2) return; const p = simPair(sa, sys[i]); if (p < 0.3 && (!shift || p < shift.p)) shift = { i, p }; });
+  if (shift) d *= 0.6 + 0.4 * (shift.p / 0.3);
+  // 순서 바뀜: 문장 수가 같을 때, 한쪽 i번째 문장이 반대쪽 같은 번째보다 다른 번째 문장과 확실히 더 닮았으면(차이 0.2 이상, 겹침 40% 이상) 문장이 밀렸거나 순서가 뒤바뀐 것으로 본다. 의미는 번역자가 맞췄다고 보고 "배열"만 확인
+  let cross = null;
+  if (sxs.length >= 2 && sxs.length === sys.length) {
+    const chk = (A, B) => A.forEach((sa, i) => { if (sa.length < 2) return; const own = B[i].length < 2 ? 0 : simPair(sa, B[i]); B.forEach((sb, j) => { if (j === i || sb.length < 2) return; const o = simPair(sa, sb); if (o >= 0.4 && o > own + 0.2 && (!cross || o - own > cross.gap)) cross = { i, j, gap: o - own }; }); });
+    chk(sxs, sys); chk(sys, sxs);
+  }
+  if (cross) d *= 0.8;
+  const dropped = x.n !== y.n && !merged && mc && !mc.ok;
+  if (dropped) d *= 0.6 + 0.4 * mc.minCover; // 한 문장이 통째로 빠진 경우는 그 문장이 안 보일수록 더 깎음(최대 40%)
+  d = matchCurve(d); // 곡선은 위 감점을 모두 반영한 뒤에 씌우고, 아래 "일치로는 못 올라가게 막기"는 곡선 뒤에 적용
+  if (lenR !== null && lenR < INFO_SAME) why.push("정보량이 달라요(한쪽 내용이 더 많거나 적어요: 약 " + Math.round(lenR * 100) + "% 분량)");
+  if (shift) { d = Math.min(d, MATCH_OK - 0.01); why.push(shift.i + 1 + "번째 문장끼리 내용이 달라요(줄이 어긋나 다른 슬라이드 문장이 섞였을 수 있어요)"); }
+  if (cross) { d = Math.min(d, MATCH_OK - 0.01); why.push(cross.i + 1 + "번째 문장이 " + (cross.j + 1) + "번째 문장과 더 닮았어요(문장이 밀렸거나 순서가 바뀌었을 수 있어요)"); }
   if (x.n !== y.n) {
-    const ir = wholeInfoRatio(x, y); // 글 전체 정보량 비율(0~1). 비교할 수 없으면 null
-    if (ir !== null && ir >= INFO_SAME) { // 문장은 합쳐지거나 나뉘었지만 내용 분량은 비슷 → 문장 수 비율로는 깎지 않고, "일치"로만 못 올라가게 막음(슬라이드는 문장 단위로 맞추므로)
+    if (merged) { d = Math.min(d, MATCH_OK - 0.01); why.push("문장 수가 달라요(" + x.n + "↔" + y.n + "): 단어는 문장별로 고르게 들어 있지만 줄바꿈·문장 나눔을 확인하세요" + (mc.c01 < 0.5 ? " (단어 위치도 많이 섞여 있어요)" : "")); }
+    else { // 슬라이드는 문장 단위로 맞추므로 분배가 안 맞으면 "일치"로는 못 올라가게 막음
       d = Math.min(d, MATCH_OK - 0.01);
-      why.push("문장이 합쳐졌거나 나뉘었어요(" + x.n + "↔" + y.n + "), 내용 분량은 비슷해요");
-    } else {
-      d = Math.min(d * Math.min(x.n, y.n) / Math.max(x.n, y.n), MATCH_OK - 0.01);
-      why.push("문장 수가 달라요(" + x.n + "↔" + y.n + ")" + (ir !== null ? ", 한쪽 내용이 빠졌을 수 있어요" : ""));
+      why.push(mc && !mc.ok ? "한쪽 " + (mc.bad + 1) + "번째 문장의 내용이 다른 쪽에 거의 없어요(" + x.n + "↔" + y.n + ")" : "문장 수가 달라요(" + x.n + "↔" + y.n + ")" + (lenR !== null && lenR < INFO_SAME ? ", 한쪽 내용이 빠졌을 수 있어요" : ""));
     }
   }
-  else if (why.length) d = Math.min(d, 1); // 구조 이유가 있으면 점수는 이미 깎여 있음
   return { d, why };
 }
 function matchScore(x, y) { return matchDetail(x, y).d; }
@@ -5204,7 +5264,7 @@ function ctPickText(sel) {
         const block = el("div", "slide-block"), grip = el("div", "slide-grip");
         grip.appendChild(el("span", "sg-title", "슬라이드 " + (i + 1)));
         const row = el("div", "row"), badge = el("div", "fit-badge");
-        badge.style.display = "none"; row.appendChild(badge); row._badge = badge;
+        badge.style.display = "none"; grip.appendChild(badge); row._badge = badge; // 실제 슬라이드와 같게: 흰 바 오른쪽
         ORDER.forEach(c => {
           const t = pieces[c][i], slot = el("div", "slot" + (t ? "" : " empty"));
           slot.dataset.lang = c; slot.appendChild(el("div", "slot-main", t || labelOf(c))); // 비어 있으면 실제처럼 언어 이름만 흐리게

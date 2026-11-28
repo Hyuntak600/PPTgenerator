@@ -237,6 +237,9 @@ html[data-mode="db"] .box.vfirst::before{content:""; position:absolute; left:0; 
 }
 /* 실제 적용 pt가 권장 범위(툴바 기준 글자 크기 ~ +5pt, 기본 80이면 80~85)를 벗어나면 배지를 눈에 띄게 강조 */
 .fit-badge.out-of-range{background:rgba(179,64,53,.75); color:#fff;}
+/* 배지는 슬라이드 위 흰 바(.slide-grip)의 오른쪽에 둔다. 실제 바에서는 .sg-warn이 이미 오른쪽으로 밀어 주므로 바로 뒤에 붙임 */
+.slide-grip .fit-badge{margin-left:auto;}
+.slide-grip .sg-warn + .fit-badge{margin-left:0;}
 
 /* 시작 화면 / 안내 모달 공통 */
 .patch-overlay{
