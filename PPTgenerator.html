@@ -232,8 +232,8 @@ html[data-mode="db"] .box.vfirst::before{content:""; position:absolute; left:0; 
 
 /* 슬라이드 축척(autofit) 계산 결과 배지: 지금 이 슬라이드에서 실제로 쓰이는(축소된) 글자 크기 표시 */
 .fit-badge{
-  position:absolute; top:6px; right:8px; font-size:.62rem; color:#cfd8d4;
-  background:rgba(0,0,0,.4); padding:2px 7px; border-radius:10px; pointer-events:none; z-index:2;
+  flex:none; white-space:nowrap; font-size:.62rem; color:var(--sub);
+  background:color-mix(in srgb,var(--ink) 7%,transparent); padding:2px 7px; border-radius:10px; pointer-events:none;
 }
 /* 실제 적용 pt가 권장 범위(툴바 기준 글자 크기 ~ +5pt, 기본 80이면 80~85)를 벗어나면 배지를 눈에 띄게 강조 */
 .fit-badge.out-of-range{background:rgba(179,64,53,.75); color:#fff;}
@@ -677,8 +677,8 @@ header{padding:9px 18px 10px; background:color-mix(in srgb,var(--panel) 72%,tran
 .sg-reset{width:20px; height:20px; padding:0; border-radius:50%; display:inline-grid; place-items:center; transition:background-color .12s,color .12s;}
 .sg-reset:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);}
 .sg-warn{color:color-mix(in srgb,#ff3b30 75%,var(--ink));}
-/* 슬라이드 위 글자 크기 배지: 검은 화면 위의 유리 알약 */
-.fit-badge{background:rgba(255,255,255,.15); color:rgba(255,255,255,.88); font-weight:500; font-variant-numeric:tabular-nums; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);}
+/* 슬라이드 제목줄 오른쪽 끝의 글자 크기 배지 */
+.fit-badge{font-weight:500; font-variant-numeric:tabular-nums;}
 .fit-badge.out-of-range{background:rgba(255,69,58,.86); color:#fff;}
 /* 슬라이드 밑 언어별 대조 카드: 언어 이름이 그 언어의 색으로 */
 .slide-check{border-radius:11px; padding:8px 12px; gap:5px;}
@@ -847,13 +847,11 @@ html[data-mode="db"] .slide-only{display:none !important;}
 :root[data-slide-bold="1"] .ref-tag{font-weight:bold;} /* 구절 표시도 슬라이드 글씨처럼 "굵게" 설정을 따름 */
 .row[data-align="center"] .ref-tag{text-align:center;}
 .row[data-align="right"] .ref-tag{text-align:right;}
-html[data-mode="db"] .row[data-align="right"] .fit-badge{top:auto; bottom:6px;} /* 오른쪽 정렬이면 구절 라벨이 오른쪽 위에 오므로 배지는 아래로 */
 html[data-mode="db"] .ref-tag{display:block;}
 html[data-mode="db"] .ref-tag:empty{display:none;}
 /* 슬라이드 만들기 모드: 성경에서 불러온 슬라이드도 DB 모드처럼 위쪽에 구절 표시(정렬을 따라 오른쪽 위) */
 .row[data-hasref="1"] .ref-tag{display:block;}
 .row[data-hasref="1"] .ref-tag:empty{display:none;}
-.row[data-hasref="1"][data-align="right"] .fit-badge{top:auto; bottom:6px;}
 .row[data-hasref="1"]::before{height:calc(var(--ref-h) * 1cqh + var(--font-cqh, 10.2) * 1cqh * var(--fit-scale, 1) * var(--pad-y, 0));}
 html[data-mode="db"] .row::before{height:calc(var(--ref-h) * 1cqh + var(--font-cqh, 10.2) * 1cqh * var(--fit-scale, 1) * var(--pad-y, 0));}
 
@@ -942,9 +940,7 @@ html[lang="en"] .patch-modal h3{margin-top:1.15em;}
 #howtoOverlay .patch-modal :is(p,ol){font-size:.8rem; line-height:1.6;}
 #howtoOverlay .patch-modal ol{padding-left:1.3em;}
 </style>
-<script src="js/13-bible-compat.js?v=20261002f"></script>
 <script src="bibleDB/bibledb.js"></script>
-<script src="js/14-bible-fallback.js?v=20261002f"></script>
 <script>try{var __t=localStorage.getItem("subtitleTheme");if(__t==="dark"||__t==="light")document.documentElement.setAttribute("data-theme",__t);}catch(e){}try{if(localStorage.getItem("subtitleSlideBold")!=="0")document.documentElement.setAttribute("data-slide-bold","1");}catch(e){document.documentElement.setAttribute("data-slide-bold","1");}</script>
 <script>
 /* 브라우저 축소 보정: 크롬은 확대·축소하면 innerWidth(CSS px)만 바뀌고 outerWidth(화면 px)는 그대로예요.

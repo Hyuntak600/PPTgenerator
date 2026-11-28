@@ -1618,6 +1618,10 @@ function newRow() {
   block._ref = gripRef; block._mv = mv; block._up = upBtn; block._down = downBtn;
   grip.appendChild(buildSlideControls(block));
   grip.appendChild(gripWarn);
+  const badge = document.createElement("div"); // 자동 축소 결과 배지: 슬라이드 위 제목줄 오른쪽 끝에 둠
+  badge.className = "fit-badge";
+  badge.style.display = "none";
+  grip.appendChild(badge);
   const delBtn = document.createElement("button");
   delBtn.type = "button"; delBtn.className = "sg-del"; delBtn.hidden = true; delBtn.textContent = "✕";
   delBtn.title = "이 성경 슬라이드 지우기"; delBtn.setAttribute("aria-label", "이 성경 슬라이드 지우기");
@@ -1629,10 +1633,6 @@ function newRow() {
 
   const row = document.createElement("div");
   row.className = "row";
-  const badge = document.createElement("div");
-  badge.className = "fit-badge";
-  badge.style.display = "none";
-  row.appendChild(badge);
   row._badge = badge;
   const refTag = document.createElement("div");
   refTag.className = "ref-tag";
@@ -5044,7 +5044,7 @@ function ctPickText(sel) {
         const block = el("div", "slide-block"), grip = el("div", "slide-grip");
         grip.appendChild(el("span", "sg-title", "슬라이드 " + (i + 1)));
         const row = el("div", "row"), badge = el("div", "fit-badge");
-        badge.style.display = "none"; row.appendChild(badge); row._badge = badge;
+        badge.style.display = "none"; grip.appendChild(badge); row._badge = badge;
         ORDER.forEach(c => {
           const t = pieces[c][i], slot = el("div", "slot" + (t ? "" : " empty"));
           slot.dataset.lang = c; slot.appendChild(el("div", "slot-main", t || labelOf(c))); // 비어 있으면 실제처럼 언어 이름만 흐리게
