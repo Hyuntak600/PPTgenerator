@@ -1247,11 +1247,17 @@
     });
     let per = 2; // 한 슬라이드에 넣을 문장 수: 2문장씩(기본) / 1문장씩(2문장씩 나눠도 글자가 너무 클 때)
     const perBox = el("div", "as-per"); perBox.appendChild(el("span", "as-pick-label", "한 슬라이드에 넣을 문장 수"));
-    [[2, "2문장씩"], [1, "1문장씩"]].forEach(([v, text]) => {
-      const lab = el("label", "as-lang as-peropt"), rd = el("input"); rd.type = "radio"; rd.name = "asPer"; rd.checked = v === per;
-      rd.addEventListener("change", () => { if (rd.checked) { per = v; render(); } });
-      lab.append(rd, el("span", "", text)); perBox.appendChild(lab);
+    const perSeg = el("span", "seg"); perSeg.setAttribute("role", "group"); perSeg.setAttribute("aria-label", "한 슬라이드에 넣을 문장 수");
+    [[2, "2문장씩"], [1, "1문장씩"]].forEach(([v, text]) => { // 앱의 다른 곳(.seg)과 같은 토글 모양
+      const bt = el("button", "as-peropt" + (v === per ? " active" : ""), text); bt.type = "button"; bt.setAttribute("aria-pressed", v === per ? "true" : "false");
+      bt.addEventListener("click", () => {
+        if (per === v) return; per = v;
+        perSeg.querySelectorAll("button").forEach(x => { const on = x === bt; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+        render();
+      });
+      perSeg.appendChild(bt);
     });
+    perBox.appendChild(perSeg);
     perBox.appendChild(el("span", "as-per-help", "2문장씩 나눠도 글자가 너무 크면 1문장씩을 고르세요."));
     const wrap = el("div", "as-wrap"), table = el("table", "as-table"), thead = el("thead"), hr = el("tr"), tbody = el("tbody");
     hr.appendChild(el("th", "as-num", "슬라이드"));
@@ -1281,7 +1287,7 @@
           const c = r.row.per[l.code], on = sel.has(l.code);
           tr.appendChild(el("td", "as-cnt" + (on ? "" : " off") + (on && c && r.state === "mismatch" ? " diff" : ""), c ? String(c.length) : "–"));
         });
-        tr.appendChild(el("td", "as-res", r.state === "roomy" ? "널널해서 그대로 둠" : r.state === "split" ? "나눔 " + r.plan.join("+") : r.state === "mismatch" ? "문장 수가 달라 건너뜀" : r.state === "short" ? (per === 2 && r.n === 2 ? "2문장이라 그대로 둠 (1문장씩을 고르면 나눠요)" : per === 1 ? "1문장이라 그대로 둠" : "2문장 이하라 그대로 둠") : "고른 언어에 글이 없음"));
+        tr.appendChild(el("td", "as-res", r.state === "split" ? "나눔 " + r.plan.join("+") : r.state === "mismatch" ? "문장 수가 달라 건너뜀" : r.state === "none" ? "고른 언어에 글이 없음" : "–"));
         tbody.appendChild(tr);
         if (r.state === "split") { n++; made += r.plan.length; }
       });

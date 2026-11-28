@@ -1318,7 +1318,10 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 .as-lang:has(input:checked){border-color:var(--lang-color); background:color-mix(in srgb,var(--lang-color) 12%,transparent);}
 .as-lang input{margin:0; accent-color:var(--lang-color);}
 .as-per{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 10px; font-size:.88rem;}
-.as-per .as-lang{--lang-color:var(--accent);}
+.as-per .seg{background:color-mix(in srgb,var(--ink) 7%,transparent);}
+.as-per .seg button{color:color-mix(in srgb,var(--ink) 68%,transparent); -webkit-user-select:none; user-select:none;}
+.as-per .seg button:hover{color:var(--ink);}
+.as-per .seg button.active{background:var(--seg-on); color:var(--ink); box-shadow:0 .5px 1px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.05);}
 .as-per-help{color:var(--sub); font-size:.8rem;}
 .as-dot{width:.6em; height:.6em; border-radius:50%; background:var(--lang-color);}
 .as-wrap{overflow:auto; max-height:42vh; border:.5px solid var(--line); border-radius:10px;}

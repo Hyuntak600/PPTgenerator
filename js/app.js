@@ -1399,7 +1399,7 @@ function runAutoSplit(rows, sel, per) { // sel = 나눌 언어 코드 Set, per =
     else if (r.state === "split") { const per = {}; r.have.forEach(c => { per[c] = r.row.per[c]; }); jobs.push({ num: r.row.num, by: r.row.by, per, plan: r.plan }); } // 고르지 않은 언어는 per에 없음 → 글은 그대로, 빈 조각만 끼움
   });
   const list = a => a.slice(0, 8).join(", ") + (a.length > 8 ? "…" : "");
-  const skipTxt = (mismatch.length ? " 언어마다 문장 수가 달라 건너뛴 슬라이드: " + list(mismatch) + "." : "") + (short.length ? (per === 1 ? " 1문장이라 그대로 둔 슬라이드: " : " 2문장 이하라 그대로 둔 슬라이드: ") + list(short) + "." : "");
+  const skipTxt = (mismatch.length ? " 언어마다 문장 수가 달라 건너뛴 슬라이드: " + list(mismatch) + "." : "");
   if (!jobs.length) { showToast("나눌 수 있는 슬라이드가 없어요." + skipTxt, true, 6500); return; }
 
   // ② 실제로 나눈다
