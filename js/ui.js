@@ -51,7 +51,12 @@
     "번역 모델을 모두 받았어요.":"All translation models are downloaded.","받을 번역 모델이 남았어요":"Translation models remain",
     "성경 DB에서 편집 중인 구절":"Verses you're editing in Bible DB","눌러서 이 구절을 고르기":"Click to pick this passage","이 구절에는 아직 불러올 내용이 없어요.":"This passage has no content to import yet.",
     "성경 DB 모드를 처음 상태로 되돌려요: 내가 고친 구절, 불러와 둔 구절들, 위쪽 성경·장·절 선택을 모두 초기화해요. 슬라이드 만들기 모드의 원고·백업·설정은 그대로예요":"Resets Bible DB mode to its starting state: your edited verses, the loaded verses and the book/chapter/verse picker at the top. Your script, backups and settings in Make slides mode stay as they are",
-    "일치율:":"Match:","일치":"Match","주의":"Caution","불일치":"Mismatch","계산 중…":"Calculating…","비교할 언어 없음":"Nothing to compare","번역 실패":"Translation failed","번역문끼리 단어가 얼마나 겹치는지 봐요 (90% 이상 일치 · 80% 이상 주의)":"Shows how many words the translations share (90%+ match · 80%+ caution)",
+    "일치율:":"Match:","일치":"Match","주의":"Caution","불일치":"Mismatch","계산 중…":"Calculating…","비교할 언어 없음":"Nothing to compare","번역 실패":"Translation failed","번역문끼리 핵심 단어(명사 위주)가 얼마나 겹치는지 봐요 (65% 이상 일치 · 40% 이상 주의)":"Shows how many key words (mostly nouns) the translations share (65%+ match · 40%+ caution)",
+    "전체 조각 삭제":"Delete all pieces","언어별 전체 조각 삭제":"Delete all pieces by language","칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z":"Deletes all text in this column (Bible verse rows stay). Undo: Ctrl/⌘+Z","칸에 지울 글이 없어요.":"Nothing to delete in this column.","칸의 글을 모두 지웠어요. (되돌리기: Ctrl/⌘+Z)":"Deleted all text in this column. (Undo: Ctrl/⌘+Z)",
+    "글자 상태":"Text fit","줄어듦":"Shrunk","널널함":"Roomy","널널해서 그대로 둠":"Left as is: plenty of room",
+    "기준 언어와 겹치는 단어":"Word shared with the reference language",
+    "한 슬라이드에 넣을 문장 수":"Sentences per slide","2문장씩":"2 sentences each","1문장씩":"1 sentence each","2문장씩 나눠도 글자가 너무 크면 1문장씩을 고르세요.":"If the text is still too large with 2 sentences, choose 1 sentence each.","2문장이라 그대로 둠 (1문장씩을 고르면 나눠요)":"Left as is: 2 sentences (choose 1 sentence each to split)","1문장이라 그대로 둠":"Left as is: 1 sentence",
+    "되돌리기":"Undo","다시 하기":"Redo","글자가 많으면 슬라이드마다 자동으로 줄어들어요. 슬라이드 위쪽 칸으로 그 슬라이드만 따로 정할 수도 있어요.":"Long text shrinks automatically per slide. You can also set one slide separately with the box above it.","모든 슬라이드의 기본 정렬이에요. 슬라이드 위쪽 버튼으로 그 슬라이드만 따로 바꿀 수 있어요.":"This is the default alignment for all slides. Use the buttons above a slide to change just that slide.",
     "슬라이드 자동 나눔":"Auto-split slides","글자가 줄어든 슬라이드를 문장 단위로 나눠요. 창에서 나눌 언어를 고를 수 있어요. 되돌리기: Ctrl/⌘+Z":"Splits slides whose text was shrunk into sentences. You can choose the languages to split in the window. Undo: Ctrl/⌘+Z","오른쪽 슬라이드가 보이는 상태에서 눌러 주세요.":"Press this while the slides on the right are visible.","글자가 줄어든 슬라이드가 없어요.":"No slides have shrunk text.","결과":"Result","나누기":"Split","나눌 언어":"Languages to split","기준":"Ref.","글자가 줄어든 슬라이드를 문장 단위로 나눠요. 나눌 언어를 고르면, 고른 언어끼리 문장 수가 같은 슬라이드만 나뉘어요. 아직 아무것도 바뀌지 않았고, [나누기]를 눌러야 나뉘어요.":"Splits slides whose text was shrunk into sentences. Choose the languages to split; only slides where the chosen languages have the same number of sentences are split. Nothing has changed yet — press [Split] to apply.","고르지 않은 언어는 글을 그대로 두고, 줄(슬라이드)이 어긋나지 않게 빈 조각만 뒤에 끼워 넣어요.":"Languages you don't choose keep their text as it is; only empty pieces are added after it so the rows (slides) stay aligned.","문장 수가 달라 건너뜀":"Skipped: sentence counts differ","2문장 이하라 그대로 둠":"Left as is: 2 sentences or fewer","고른 언어에 글이 없음":"No text in the chosen languages","나눌 수 있는 슬라이드가 없어요.":"No slides can be split.","비교 기준 언어(미리보기 번역 언어)":"Reference language (preview translation language)","다른 언어 평균 일치율":"Average match with the other languages",
     "처음 상태예요. 지울 내용이 없어요.":"Already in the starting state. Nothing to delete.","성경 DB를 처음 상태로 되돌렸어요.":"Bible DB was reset to its starting state.",
     "성경 구절 모음 지우기":"Clear verse collection","구절 모음 지우기":"Clear collection",
@@ -212,6 +217,13 @@
   const L = x => EN[x] || x;
   const undoName = a => EN[a] || a.replace(/^(\d+)개 조각 삭제$/, (m, n) => "Delete " + n + " pieces");
   const RX = [
+    [/^글자가 줄어든 슬라이드 (\d+)장 · 널널한 슬라이드 (\d+)장 \(줄어든 슬라이드만 나눠요\)$/, (a, b) => a + " slide(s) with shrunk text · " + b + " roomy slide(s) (only shrunk slides are split)"],
+    [/^글자가 너무 많아서 자동으로 (\d+)%까지 줄었어요$/, p => "Text was too long, so it was automatically shrunk to " + p + "%"],
+    [/^(.+) 칸에 지울 글이 없어요\.$/, l => "Nothing to delete in the " + l + " column."],
+    [/^(.+) 칸의 글을 모두 지웠어요\. \(되돌리기: Ctrl\/⌘\+Z\)$/, l => "Deleted all text in the " + l + " column. (Undo: Ctrl/⌘+Z)"],
+    [/^(.+) 전체 조각 삭제$/, l => "Delete all " + l + " pieces"],
+    [/^(.+) 칸의 글 (\d+)조각을 전부 지울까요\?( \(성경 구절 줄은 그대로 남아요\))?\n다른 언어 칸은 그대로예요\. 되돌리기: Ctrl\/⌘\+Z 또는 🛡️ 백업·복구$/, (l, n, r) => "Delete all " + n + " pieces of text in the " + l + " column?" + (r ? " (Bible verse rows stay.)" : "") + "\nOther language columns stay as they are. Undo: Ctrl/⌘+Z or 🛡️ Backup & restore"],
+    [/^(.+) 칸의 글을 전부 지워요\(성경 구절 줄은 그대로\)\. 되돌리기: Ctrl\/⌘\+Z$/, l => "Deletes all text in the " + l + " column (Bible verse rows stay). Undo: Ctrl/⌘+Z"],
     [/^나눔 ([\d+]+)$/, p => "Split " + p],
     [/^슬라이드 (\d+)장을 (\d+)장으로 나눠요$/, (a, b) => "Split " + a + (a === "1" ? " slide" : " slides") + " into " + b],
     [/^(.+) 기준 일치율$/, l => "Match with " + l + " (reference)"],
@@ -744,6 +756,7 @@
 // 툴팁 줄 숨기기/다시 보기: 줄 맨 오른쪽 ✕ = 숨김, 위쪽 도움말 ▾ → [툴팁] = 다시 보임(원래 모양 그대로).
 //  - 03-slides.js가 줄의 hidden 속성을 계속 풀어 놓으므로, 숨김은 <html data-tips="off">(CSS)로 처리함
 //  - 고른 상태는 이 브라우저에 기억(localStorage "subtitleTipsHidden"). 첫 화면 깜빡임을 막으려고 같은 값을 HTML에서도 먼저 읽음
+//  - 기본값은 "숨김": 저장된 값이 없으면 숨기고, 도움말 → 툴팁으로 켰을 때만 "0"이 저장되어 보임
 (function initTipsToggle() {
   const x = document.getElementById("tipsCloseBtn"), back = document.getElementById("tipsToggleBtn");
   if (!x || !back) return;
@@ -1087,6 +1100,14 @@
     if (document.documentElement.getAttribute("data-view") === "slides") { showToast("편집 화면에서 쓸 수 있어요.", true); return; }
     autoSplitLongSlides();
   });
+  const lcGroup = document.getElementById("langClearGroup"); // [언어별 전체 조각 삭제]: 고른 언어 칸의 글만 전부 지움(03-slides.js의 clearLanguageAll)
+  if (lcGroup) lcGroup.addEventListener("click", e => {
+    const b = e.target.closest("button[data-lang]"); if (!b) return;
+    if (e.detail > 0) b.blur();
+    if (appMode !== "slide") return;
+    if (document.documentElement.getAttribute("data-view") === "slides") { showToast("편집 화면에서 쓸 수 있어요.", true); return; }
+    clearLanguageAll(b.dataset.lang);
+  });
   const logBtn = document.getElementById("filterLogBtn"); // 데이터 ▾ → [섞인 언어 삭제 기록]: 지난번에 지운 글자를 다시 봄
   if (logBtn) logBtn.addEventListener("click", e => { if (e.detail > 0) logBtn.blur(); if (typeof window.openFilterLog === "function") window.openFilterLog(); });
 })();
@@ -1224,13 +1245,23 @@
       lab.append(cb, el("span", "as-dot"), el("span", "", l.label));
       pick.appendChild(lab);
     });
+    let per = 2; // 한 슬라이드에 넣을 문장 수: 2문장씩(기본) / 1문장씩(2문장씩 나눠도 글자가 너무 클 때)
+    const perBox = el("div", "as-per"); perBox.appendChild(el("span", "as-pick-label", "한 슬라이드에 넣을 문장 수"));
+    [[2, "2문장씩"], [1, "1문장씩"]].forEach(([v, text]) => {
+      const lab = el("label", "as-lang as-peropt"), rd = el("input"); rd.type = "radio"; rd.name = "asPer"; rd.checked = v === per;
+      rd.addEventListener("change", () => { if (rd.checked) { per = v; render(); } });
+      lab.append(rd, el("span", "", text)); perBox.appendChild(lab);
+    });
+    perBox.appendChild(el("span", "as-per-help", "2문장씩 나눠도 글자가 너무 크면 1문장씩을 고르세요."));
     const wrap = el("div", "as-wrap"), table = el("table", "as-table"), thead = el("thead"), hr = el("tr"), tbody = el("tbody");
     hr.appendChild(el("th", "as-num", "슬라이드"));
+    hr.appendChild(el("th", "as-fit", "글자 상태")); // 줄어듦(자동 축소) / 널널함을 맨 앞에 보여 줌
     ctx.langs.forEach(l => { const th = el("th", "as-th", l.label); th.dataset.lang = l.code; hr.appendChild(th); });
     hr.appendChild(el("th", "as-res", "결과"));
     thead.appendChild(hr); table.append(thead, tbody); wrap.appendChild(table);
     const note = el("p", "patch-sub as-note", "고르지 않은 언어는 글을 그대로 두고, 줄(슬라이드)이 어긋나지 않게 빈 조각만 뒤에 끼워 넣어요.");
     const sum = el("div", "fp-sum as-sum");
+    const fitSum = el("p", "patch-sub as-fitsum", "글자가 줄어든 슬라이드 " + ctx.shrunkCount + "장 · 널널한 슬라이드 " + ctx.roomyCount + "장 (줄어든 슬라이드만 나눠요)");
     const act = el("div", "copy-actions");
     const no = el("button", "btn", "취소"); no.type = "button";
     const yes = el("button", "btn primary", "나누기"); yes.type = "button";
@@ -1239,14 +1270,18 @@
     function render() { // 고른 언어가 바뀔 때마다 슬라이드별 결과를 다시 계산(원고는 안 건드림)
       tbody.textContent = "";
       let n = 0, made = 0;
-      ctx.analyze(sel).forEach(r => {
+      ctx.analyze(sel, per).forEach(r => {
         const tr = el("tr", "as-" + r.state);
         tr.appendChild(el("td", "as-num", String(r.row.num)));
+        const fit = el("td", "as-fit"), badge = el("span", "as-fitb " + (r.row.shrunk ? "shrunk" : "roomy"), r.row.shrunk ? "줄어듦" : "널널함");
+        if (r.row.shrunk) badge.title = "글자가 너무 많아서 자동으로 " + Math.round(r.row.scale * 100) + "%까지 줄었어요";
+        fit.appendChild(badge); if (r.row.shrunk) fit.appendChild(el("span", "as-fitp", Math.round(r.row.scale * 100) + "%"));
+        tr.appendChild(fit);
         ctx.langs.forEach(l => {
           const c = r.row.per[l.code], on = sel.has(l.code);
           tr.appendChild(el("td", "as-cnt" + (on ? "" : " off") + (on && c && r.state === "mismatch" ? " diff" : ""), c ? String(c.length) : "–"));
         });
-        tr.appendChild(el("td", "as-res", r.state === "split" ? "나눔 " + r.plan.join("+") : r.state === "mismatch" ? "문장 수가 달라 건너뜀" : r.state === "short" ? "2문장 이하라 그대로 둠" : "고른 언어에 글이 없음"));
+        tr.appendChild(el("td", "as-res", r.state === "roomy" ? "널널해서 그대로 둠" : r.state === "split" ? "나눔 " + r.plan.join("+") : r.state === "mismatch" ? "문장 수가 달라 건너뜀" : r.state === "short" ? (per === 2 && r.n === 2 ? "2문장이라 그대로 둠 (1문장씩을 고르면 나눠요)" : per === 1 ? "1문장이라 그대로 둠" : "2문장 이하라 그대로 둠") : "고른 언어에 글이 없음"));
         tbody.appendChild(tr);
         if (r.state === "split") { n++; made += r.plan.length; }
       });
@@ -1254,9 +1289,9 @@
       yes.disabled = !n;
     }
     render();
-    md.append(pick, wrap, note, sum, act);
+    md.append(fitSum, pick, perBox, wrap, note, sum, act);
     const sheet = mount(md, yes.disabled ? no : yes);
-    sheet.after = ok => { if (ok) ctx.run(new Set(sel)); };
+    sheet.after = ok => { if (ok) ctx.run(new Set(sel), per); };
     no.addEventListener("click", () => sheet.close(false));
     yes.addEventListener("click", () => sheet.close(true));
   };

@@ -1028,7 +1028,8 @@ html[data-theme="dark"] .howto-eng .pk-down{color:#ff6b61;}
 </style>
 <style>
 /* 되돌리기 · 다시 하기 화살표: 작아서 잘 안 보이던 것을 크게 */
-#undoBtn,#redoBtn{font-size:1.25rem !important; line-height:1; padding:1px 9px !important; font-weight:600;}
+#undoBtn,#redoBtn{font-weight:500;}
+#undoBtn .ar,#redoBtn .ar{font-size:1.2em; line-height:1; margin-right:5px; font-weight:600;}
 .toolbar-right .btn.quiet{color:color-mix(in srgb,var(--ink) 70%,transparent);}
 .toolbar-right .btn.quiet:hover{color:var(--ink); background:color-mix(in srgb,var(--ink) 8%,transparent);}
 .toolbar-right .btn.quiet.danger:hover{color:#ff3b30;}
@@ -1142,7 +1143,7 @@ html .head-top .btn,html .toolbar .btn,html .right-head .btn,html .toolbar-right
   box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:6px;
   min-height:var(--ctl-h); padding:0 9px; font-size:var(--ui-fs); line-height:1.2; border-radius:var(--ctl-r); white-space:nowrap;}
 html .toolbar .btn.step{width:var(--ctl-h); padding:0; font-size:1.15rem;}
-html #undoBtn,html #redoBtn{padding:0 8px; font-size:1.05rem;}
+html #undoBtn,html #redoBtn{padding:0 10px; font-size:var(--ui-fs);}
 html .head-top .lt-chip{min-height:var(--ctl-h); font-size:var(--ui-fs);}
 html .seg button{font-size:var(--ui-fs);}
 html .field{font-size:var(--ui-fs);}
@@ -1256,7 +1257,15 @@ html .col .box,html .col .box textarea{min-width:0; max-width:100%;}
 
 /* 도구 줄: 왼쪽 = 글자 크기·정렬·찾기·되돌리기·섞인 언어 삭제, 오른쪽 = 설정 */
 .tb-edit{display:flex; align-items:center; gap:4px;}
+.lang-clear{display:flex; align-items:center; gap:2px; margin-left:6px; padding-left:8px; border-left:1px solid rgba(128,128,128,.35);}
+.lang-clear .lc-label{font-size:12px; opacity:.65; margin-right:2px; white-space:nowrap;}
+.lang-clear .btn{padding-left:8px; padding-right:8px;}
 .toolbar-right .settings-panel{left:auto; right:0;}
+.head-top .settings-more{display:inline-block;}
+.settings-panel .set-num{display:inline-flex; align-items:center; gap:7px; font-size:.8rem; color:var(--sub);}
+.settings-panel input[type=number]{width:64px; box-sizing:border-box; text-align:center; font:inherit; font-variant-numeric:tabular-nums; padding:4px 8px; border-radius:7px; border:1px solid var(--line); background:var(--panel); color:var(--ink);}
+.settings-panel input[type=number]:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+.head-top .settings-panel{left:0; right:auto; z-index:60;}
 
 /* 시작 안내 압축판: 설명 카드는 튜토리얼 위 한 줄 흐름으로 합치고, 글자·여백을 줄여 튜토리얼이 첫 화면에 크게 보이게 */
 html .wel-modal{padding:20px 26px 18px; --px:26px; --pb:18px;}
@@ -1312,6 +1321,9 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 .as-lang{display:inline-flex; align-items:center; gap:.45em; padding:5px 12px; border:.5px solid var(--line); border-radius:999px; cursor:pointer; user-select:none;}
 .as-lang:has(input:checked){border-color:var(--lang-color); background:color-mix(in srgb,var(--lang-color) 12%,transparent);}
 .as-lang input{margin:0; accent-color:var(--lang-color);}
+.as-per{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 10px; font-size:.88rem;}
+.as-per .as-lang{--lang-color:var(--accent);}
+.as-per-help{color:var(--sub); font-size:.8rem;}
 .as-dot{width:.6em; height:.6em; border-radius:50%; background:var(--lang-color);}
 .as-wrap{overflow:auto; max-height:42vh; border:.5px solid var(--line); border-radius:10px;}
 .as-table{width:100%; border-collapse:collapse; font-size:.84rem;}
@@ -1325,6 +1337,14 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 .as-split .as-res{color:var(--cm-ok); font-weight:600;}
 .as-mismatch .as-res{color:var(--cm-warn);}
 .as-short .as-res,.as-none .as-res{color:var(--sub);}
+.as-roomy .as-res{color:var(--sub);}
+.as-roomy td{opacity:.55;}
+.as-table .as-fit{text-align:left; white-space:nowrap;}
+.as-fitb{display:inline-block; padding:1px 8px; border-radius:999px; font-size:.78rem; font-weight:600;}
+.as-fitb.shrunk{color:var(--cm-warn); background:color-mix(in srgb,var(--cm-warn) 14%,transparent);}
+.as-fitb.roomy{color:var(--sub); background:color-mix(in srgb,var(--sub) 12%,transparent);}
+.as-fitp{margin-left:6px; font-variant-numeric:tabular-nums; color:var(--sub); font-size:.78rem;}
+.as-fitsum{margin:0 0 8px; font-weight:600;}
 .as-note{margin:10px 0 4px;}
 .as-sum{margin:6px 0 0; font-weight:600;}
 /* 슬라이드 밑 언어별 일치 표시: 기준 언어(미리보기 번역 언어, 기본 English)와 비교해 줄마다 색 밑줄·하이라이트 + 퍼센트. 오른쪽 위 전체 일치율은 그대로 */
@@ -1334,6 +1354,9 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 .chk-line[data-lm="ok"] .chk-text,.chk-line[data-lm="warn"] .chk-text,.chk-line[data-lm="bad"] .chk-text{background:color-mix(in srgb,var(--lm) 16%,transparent); text-decoration:underline; text-decoration-color:var(--lm); text-decoration-thickness:2px; text-underline-offset:3px; text-decoration-skip-ink:none; border-radius:3px; -webkit-box-decoration-break:clone; box-decoration-break:clone;}
 .chk-pct{flex:none; margin-left:auto; padding-left:8px; font-size:.7rem; font-weight:700; line-height:1.6; font-variant-numeric:tabular-nums; color:var(--lm,var(--sub)); cursor:help; user-select:none;}
 .chk-pct[hidden]{display:none;}
+.chk-text .mh{color:#1f6feb; font-weight:700; background:color-mix(in srgb,#1f6feb 16%,transparent); border-radius:3px; text-decoration-color:#1f6feb;}
+:root[data-theme="dark"] .chk-text .mh{color:#6cb0ff; background:color-mix(in srgb,#6cb0ff 20%,transparent); text-decoration-color:#6cb0ff;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chk-text .mh{color:#6cb0ff; background:color-mix(in srgb,#6cb0ff 20%,transparent); text-decoration-color:#6cb0ff;}}
 .chk-line[data-lm="ref"] .chk-pct{font-weight:600; color:var(--sub);}
 </style>
 </head>
@@ -1679,49 +1702,23 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
       <button type="button" class="btn quiet" id="howtoReopenBtn" title="번역 미리보기에 쓰는 번역 서버 설치 방법"><svg class="ic ic-server" aria-hidden="true"><use href="#i-server"/></svg>서버 안내</button>
       <button type="button" class="btn quiet" id="tipsToggleBtn" title="숨겨 둔 툴팁 줄(단축키 안내)을 다시 보여 줘요"><svg class="ic ic-bolt" aria-hidden="true"><use href="#i-bolt"/></svg>툴팁</button>
     </div></details>
-    <button type="button" class="btn quiet lt-chip" id="ltChip" data-state="check" title="눌러서 번역 서버 연결을 다시 확인"><i></i><span>번역 서버 확인 중</span></button>
-    <div class="head-actions">
-      <span class="btn quiet danger" id="saveWarn" hidden title="브라우저 저장소를 쓸 수 없어요. 백업·복구에서 파일로 저장해 두세요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>자동 저장 안 됨</span>
-      <button type="button" class="btn quiet danger" id="storageWarn" hidden title="브라우저 저장 공간이 거의 찼거나 자동 백업을 줄였어요. 눌러서 백업·복구를 열고 파일로 저장해 두세요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>저장 공간 부족</button>
-      <button type="button" class="btn primary db-only" id="dbCodeBtn" title="수정한 구절을 관리자에게 보낼 코드로 복사해요"><svg class="ic ic-code" aria-hidden="true"><use href="#i-code"/></svg>DB 코드 복사</button>
-      <button type="button" class="btn" id="copyAllBtn" title="슬라이드 전체 글자를 메모장처럼 보여 주는 창을 열어요 (복사는 창 안의 복사 버튼)"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>복사</button>
-      <details class="hmenu end" id="dataMenu"><summary class="btn" title="삭제 · 백업·복구">삭제</summary><div class="hmenu-panel">
-      <button type="button" class="btn slide-only" id="bkOpenBtn" title="자동 백업 목록에서 되돌리거나, 원고를 파일로 저장·불러와요"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg>백업·복구</button>
-      <button type="button" class="btn slide-only" id="filterLogBtn" title="[섞인 언어 자동 삭제]로 지운 글자를 그대로 남겨 둔 기록이에요. 지운 뒤에도 맞게 지웠는지 확인할 수 있어요"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>섞인 언어 삭제 기록</button>
-      <hr class="slide-only">
-      <button type="button" class="btn quiet danger wipe slide-only" id="resetBtn" title="지금 만들던 왼쪽 원고와 오른쪽 슬라이드만 비우고 새로 시작해요. 백업·설정·번역 캐시와 성경 구절 모음 버튼은 그대로 남고, 지우기 직전 내용은 🛡️ 백업·복구에서 되돌릴 수 있어요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>작업 내용 지우기</button>
-      <hr class="db-only">
-      <button type="button" class="btn quiet danger wipe db-only" id="dbResetBtn" title="내가 고친 구절만 지우고 원래 내용으로 되돌려요. 화면에 불러와 둔 성경 구절 모음 버튼과 위쪽 성경·장·절 선택은 그대로예요. 슬라이드 만들기 모드의 원고·백업·설정도 그대로예요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>작업 내용 지우기</button>
-      <button type="button" class="btn quiet danger wipe" id="verseClearBtn" title="화면에 불러와 둔 성경 구절 모음 버튼을 지워요. 지금 선택된 파란색 버튼 하나만 남고 나머지는 모두 없어져요. 내가 고친 구절은 그대로 있어요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>성경 구절 모음 지우기</button>
-      <button type="button" class="btn quiet danger wipe" id="wipeBtn" title="⚠ 이 PC에 저장된 데이터(원고·자동 백업·번역 캐시·설정)와 화면에 불러와 둔 성경 구절 모음 버튼을 모두 지우고, 화면을 새로 불러와요. 내가 고친 성경 구절은 지워지지 않아요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>모든 데이터 삭제</button>
-    </div></details>
-    </div>
-  </div>
-  <div class="toolbar">
-    <label class="field" title="슬라이드의 기준(목표) 글자 크기예요. 글자가 많으면 슬라이드마다 자동으로 줄어들어요. 슬라이드 위쪽 칸으로 그 슬라이드만 따로 정할 수도 있어요">
-      <span>기준 글자 크기</span>
-      <input type="number" id="fontSizeInput" min="20" max="150" value="80">
-      <span>pt</span>
-    </label>
-    <div class="field" title="모든 슬라이드의 기본 정렬이에요. 슬라이드 위쪽 버튼으로 그 슬라이드만 따로 바꿀 수 있어요">
-      <span>기본 정렬</span>
-      <span class="seg" id="alignSeg">
-        <button type="button" data-align="left" class="active">왼쪽</button>
-        <button type="button" data-align="center">가운데</button>
-        <button type="button" data-align="right">오른쪽</button>
-      </span>
-    </div>
-    <div class="tb-edit">
-      <button type="button" class="btn quiet slide-only" id="findBtn" aria-expanded="false" title="원고에서 글자를 찾아요 (Ctrl/⌘+Shift+F)"><svg class="ic ic-search" aria-hidden="true"><use href="#i-search"/></svg>찾기</button>
-      <button type="button" class="btn quiet" id="undoBtn" title="이전으로 되돌리기 (Ctrl/⌘+Z)" disabled>↶</button>
-      <button type="button" class="btn quiet" id="redoBtn" title="다시 하기 (Ctrl/⌘+Shift+Z)" disabled>↷</button>
-      <button type="button" class="btn quiet slide-only" id="filterLangBtn" title="각 언어 칸에 섞여 있는 다른 언어 줄(원문 등)을 자동으로 지워요. 되돌리기: Ctrl/⌘+Z">섞인 언어 자동 삭제</button>
-       <button type="button" class="btn quiet slide-only" id="autoSplitBtn" title="글자가 줄어든 슬라이드를 문장 단위로 나눠요. 창에서 나눌 언어를 고를 수 있어요. 되돌리기: Ctrl/⌘+Z">슬라이드 자동 나눔</button>
-    </div>
-    <div class="toolbar-right">
       <details class="settings-more" id="settingsMore">
       <summary class="btn quiet"><svg class="ic ic-sliders" aria-hidden="true"><use href="#i-sliders"/></svg>설정</summary>
       <div class="settings-panel">
+        <div class="setting" title="슬라이드의 기준(목표) 글자 크기예요. 글자가 많으면 슬라이드마다 자동으로 줄어들어요. 슬라이드 위쪽 칸으로 그 슬라이드만 따로 정할 수도 있어요">
+          <label class="sl" for="fontSizeInput">기준 글자 크기</label>
+          <span class="set-num"><input type="number" id="fontSizeInput" min="20" max="150" value="80"><span>pt</span></span>
+          <p class="help">글자가 많으면 슬라이드마다 자동으로 줄어들어요. 슬라이드 위쪽 칸으로 그 슬라이드만 따로 정할 수도 있어요.</p>
+        </div>
+        <div class="setting" title="모든 슬라이드의 기본 정렬이에요. 슬라이드 위쪽 버튼으로 그 슬라이드만 따로 바꿀 수 있어요">
+          <span class="sl">기본 정렬</span>
+          <span class="seg" id="alignSeg">
+            <button type="button" data-align="left" class="active">왼쪽</button>
+            <button type="button" data-align="center">가운데</button>
+            <button type="button" data-align="right">오른쪽</button>
+          </span>
+          <p class="help">모든 슬라이드의 기본 정렬이에요. 슬라이드 위쪽 버튼으로 그 슬라이드만 따로 바꿀 수 있어요.</p>
+        </div>
         <div class="setting">
           <span class="sl">선택한 글자 번역 언어</span>
           <span class="seg" id="previewLangSeg">
@@ -1759,6 +1756,32 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
         </div>
       </div>
     </details>
+    <button type="button" class="btn quiet slide-only" id="findBtn" aria-expanded="false" title="원고에서 글자를 찾아요 (Ctrl/⌘+Shift+F)"><svg class="ic ic-search" aria-hidden="true"><use href="#i-search"/></svg>찾기</button>
+    <button type="button" class="btn quiet lt-chip" id="ltChip" data-state="check" title="눌러서 번역 서버 연결을 다시 확인"><i></i><span>번역 서버 확인 중</span></button>
+    <div class="head-actions">
+      <span class="btn quiet danger" id="saveWarn" hidden title="브라우저 저장소를 쓸 수 없어요. 백업·복구에서 파일로 저장해 두세요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>자동 저장 안 됨</span>
+      <button type="button" class="btn quiet danger" id="storageWarn" hidden title="브라우저 저장 공간이 거의 찼거나 자동 백업을 줄였어요. 눌러서 백업·복구를 열고 파일로 저장해 두세요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>저장 공간 부족</button>
+      <button type="button" class="btn primary db-only" id="dbCodeBtn" title="수정한 구절을 관리자에게 보낼 코드로 복사해요"><svg class="ic ic-code" aria-hidden="true"><use href="#i-code"/></svg>DB 코드 복사</button>
+      <button type="button" class="btn" id="copyAllBtn" title="슬라이드 전체 글자를 메모장처럼 보여 주는 창을 열어요 (복사는 창 안의 복사 버튼)"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>복사</button>
+      <details class="hmenu end" id="dataMenu"><summary class="btn" title="삭제 · 백업·복구">삭제</summary><div class="hmenu-panel">
+      <button type="button" class="btn slide-only" id="bkOpenBtn" title="자동 백업 목록에서 되돌리거나, 원고를 파일로 저장·불러와요"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg>백업·복구</button>
+      <button type="button" class="btn slide-only" id="filterLogBtn" title="[섞인 언어 자동 삭제]로 지운 글자를 그대로 남겨 둔 기록이에요. 지운 뒤에도 맞게 지웠는지 확인할 수 있어요"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>섞인 언어 삭제 기록</button>
+      <hr class="slide-only">
+      <button type="button" class="btn quiet danger wipe slide-only" id="resetBtn" title="지금 만들던 왼쪽 원고와 오른쪽 슬라이드만 비우고 새로 시작해요. 백업·설정·번역 캐시와 성경 구절 모음 버튼은 그대로 남고, 지우기 직전 내용은 🛡️ 백업·복구에서 되돌릴 수 있어요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>작업 내용 지우기</button>
+      <hr class="db-only">
+      <button type="button" class="btn quiet danger wipe db-only" id="dbResetBtn" title="내가 고친 구절만 지우고 원래 내용으로 되돌려요. 화면에 불러와 둔 성경 구절 모음 버튼과 위쪽 성경·장·절 선택은 그대로예요. 슬라이드 만들기 모드의 원고·백업·설정도 그대로예요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>작업 내용 지우기</button>
+      <button type="button" class="btn quiet danger wipe" id="verseClearBtn" title="화면에 불러와 둔 성경 구절 모음 버튼을 지워요. 지금 선택된 파란색 버튼 하나만 남고 나머지는 모두 없어져요. 내가 고친 구절은 그대로 있어요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>성경 구절 모음 지우기</button>
+      <button type="button" class="btn quiet danger wipe" id="wipeBtn" title="⚠ 이 PC에 저장된 데이터(원고·자동 백업·번역 캐시·설정)와 화면에 불러와 둔 성경 구절 모음 버튼을 모두 지우고, 화면을 새로 불러와요. 내가 고친 성경 구절은 지워지지 않아요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>모든 데이터 삭제</button>
+    </div></details>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="tb-edit">
+      <button type="button" class="btn quiet" id="undoBtn" title="이전으로 되돌리기 (Ctrl/⌘+Z)" disabled><span class="ar" aria-hidden="true">↶</span>되돌리기</button>
+      <button type="button" class="btn quiet" id="redoBtn" title="다시 하기 (Ctrl/⌘+Shift+Z)" disabled><span class="ar" aria-hidden="true">↷</span>다시 하기</button>
+      <button type="button" class="btn quiet slide-only" id="filterLangBtn" title="각 언어 칸에 섞여 있는 다른 언어 줄(원문 등)을 자동으로 지워요. 되돌리기: Ctrl/⌘+Z">섞인 언어 자동 삭제</button>
+       <button type="button" class="btn quiet slide-only" id="autoSplitBtn" title="글자가 줄어든 슬라이드를 문장 단위로 나눠요. 창에서 나눌 언어를 고를 수 있어요. 되돌리기: Ctrl/⌘+Z">슬라이드 자동 나눔</button>
+       <span class="lang-clear slide-only" id="langClearGroup" role="group" aria-label="언어별 전체 조각 삭제"><span class="lc-label">전체 조각 삭제</span><button type="button" class="btn quiet danger" data-lang="ko" title="한국어 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">한국어</button><button type="button" class="btn quiet danger" data-lang="zh" title="中文 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">中文</button><button type="button" class="btn quiet danger" data-lang="en" title="English 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">English</button><button type="button" class="btn quiet danger" data-lang="id" title="Indonesia 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">Indonesia</button></span>
     </div>
   </div>
   <div class="toolbar dbbar db-only" id="dbBar">
@@ -1778,7 +1801,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     <button type="button" id="ltStatusClose">닫기</button>
   </span>
 </div>
-<script>try{if(localStorage.getItem("subtitleTipsHidden")==="1")document.documentElement.setAttribute("data-tips","off");}catch(e){}</script>
+<script>/* 툴팁 줄은 기본이 숨김. 위쪽 도움말 → 툴팁으로 직접 켠 경우("0")에만 보임 */try{if(localStorage.getItem("subtitleTipsHidden")!=="0")document.documentElement.setAttribute("data-tips","off");}catch(e){document.documentElement.setAttribute("data-tips","off");}</script>
 <div class="tips" id="tipsBar">
 <div class="tips-list">  <span><kbd>Enter</kbd> 문장 나누기</span>
   <span>조각 맨 앞에서 <kbd>Backspace</kbd> 앞 조각과 합치기</span>
