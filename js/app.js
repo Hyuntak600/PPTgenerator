@@ -1327,33 +1327,53 @@ function sentenceChunkPlan(n) { // 문장 n개를 몇 문장씩 묶을지: 3 →
   if (n === 4) plan.push(2, 2); else if (n === 3) plan.push(2, 1); else if (n > 0) plan.push(n);
   return plan;
 }
+// 버튼을 누르면 먼저 창이 뜬다(ui.js의 openAutoSplitDialog): 나눌 언어를 고르고, 슬라이드별 문장 수·결과를 미리 본 뒤 [나누기]를 눌러야 실제로 나뉜다.
+//  - 문장 수 대조는 "고른 언어끼리"만 한다. 고르지 않은 언어는 글을 그대로 두고, 줄(슬라이드) 맞춤용 빈 조각만 뒤에 끼워 넣는다.
 function autoSplitLongSlides() {
-  if (appMode !== "slide") return;
+  const ctx = prepareAutoSplit();
+  if (!ctx) return;
+  if (typeof window.openAutoSplitDialog === "function") window.openAutoSplitDialog(ctx);
+  else ctx.run(new Set(ctx.langs.map(l => l.code))); // 창을 못 쓰면 예전처럼 글이 있는 모든 언어로 바로 나눔
+}
+function prepareAutoSplit() { // 창에 넘길 정보 { rows(글자가 줄어든 슬라이드), langs(그 슬라이드들에 글이 있는 언어), analyze(sel), run(sel) } — 지금 나눌 수 없으면 알림만 띄우고 null
+  if (appMode !== "slide") return null;
   syncSlides(); recomputeAllFits(); // 왼쪽 글과 글자 크기 계산을 먼저 최신으로
   const blocks = [...right.children];
-  if (!blocks.length || !right.clientHeight || !blocks[0]._row.clientHeight) { showToast("오른쪽 슬라이드가 보이는 상태에서 눌러 주세요.", true); return; }
-  const rows0 = buildRowMap(), targets = [];
+  if (!blocks.length || !right.clientHeight || !blocks[0]._row.clientHeight) { showToast("오른쪽 슬라이드가 보이는 상태에서 눌러 주세요.", true); return null; }
+  const rows0 = buildRowMap(), rows = [];
   blocks.forEach((b, i) => {
     const r = rows0[i]; if (!r || r.anchor) return;
     const sc = parseFloat(b._row.style.getPropertyValue("--fit-scale"));
-    if (sc < 0.995) targets.push({ num: i + 1, by: r.by });  // 자동 축소가 걸린 슬라이드만
-  });
-  if (!targets.length) { showToast("글자가 줄어든 슬라이드가 없어요."); return; }
-
-  // ① 계획만 세운다(원고는 아직 안 건드림)
-  const jobs = [], mismatch = [], short = [];
-  targets.forEach(t => {
-    const per = {}, counts = new Set();
+    if (!(sc < 0.995)) return;  // 자동 축소가 걸린 슬라이드만
+    const per = {};
     LANGS.forEach(({ code }) => {
-      const box = t.by[code];
+      const box = r.by[code];
       if (!box || box.dataset.ref || !NON_BLANK.test(box._ta.value)) return; // 비어 있는 언어는 세지 않음
-      per[code] = splitSentences(box._ta.value); counts.add(per[code].length);
+      per[code] = splitSentences(box._ta.value);
     });
-    if (!counts.size) return;
-    if (counts.size > 1) { mismatch.push(t.num); try { console.info("[슬라이드 자동 나눔] " + t.num + "번: 언어별 문장 수가 달라 건너뜀", Object.fromEntries(Object.keys(per).map(c => [c, per[c].length]))); } catch (e) { /* 무시 */ } return; }
+    if (Object.keys(per).length) rows.push({ num: i + 1, by: r.by, per });
+  });
+  if (!rows.length) { showToast("글자가 줄어든 슬라이드가 없어요."); return null; }
+  const langs = LANGS.filter(({ code }) => rows.some(t => t.per[code])).map(({ code, label }) => ({ code, label }));
+  return { rows, langs, analyze: sel => analyzeAutoSplit(rows, sel), run: sel => runAutoSplit(rows, sel) };
+}
+function analyzeAutoSplit(rows, sel) { // 계획만 세운다(원고는 안 건드림). 슬라이드마다 state: split(나눔) · mismatch(고른 언어끼리 문장 수가 달라 건너뜀) · short(2문장 이하) · none(고른 언어에 글이 없음)
+  return rows.map(t => {
+    const have = Object.keys(t.per).filter(c => sel.has(c));
+    if (!have.length) return { row: t, state: "none" };
+    const counts = new Set(have.map(c => t.per[c].length));
+    if (counts.size > 1) return { row: t, state: "mismatch" };
     const plan = sentenceChunkPlan([...counts][0]);
-    if (plan.length < 2) { short.push(t.num); return; }
-    jobs.push({ num: t.num, by: t.by, per, plan });
+    return plan.length < 2 ? { row: t, state: "short" } : { row: t, state: "split", plan, have };
+  });
+}
+function runAutoSplit(rows, sel) { // sel = 나눌 언어 코드 Set
+  // ① 계획
+  const jobs = [], mismatch = [], short = [];
+  analyzeAutoSplit(rows, sel).forEach(r => {
+    if (r.state === "mismatch") { mismatch.push(r.row.num); try { console.info("[슬라이드 자동 나눔] " + r.row.num + "번: 고른 언어끼리 문장 수가 달라 건너뜀", Object.fromEntries(Object.keys(r.row.per).map(c => [c, r.row.per[c].length]))); } catch (e) { /* 무시 */ } }
+    else if (r.state === "short") short.push(r.row.num);
+    else if (r.state === "split") { const per = {}; r.have.forEach(c => { per[c] = r.row.per[c]; }); jobs.push({ num: r.row.num, by: r.row.by, per, plan: r.plan }); } // 고르지 않은 언어는 per에 없음 → 글은 그대로, 빈 조각만 끼움
   });
   const list = a => a.slice(0, 8).join(", ") + (a.length > 8 ? "…" : "");
   const skipTxt = (mismatch.length ? " 언어마다 문장 수가 달라 건너뛴 슬라이드: " + list(mismatch) + "." : "") + (short.length ? " 2문장 이하라 그대로 둔 슬라이드: " + list(short) + "." : "");
@@ -1374,7 +1394,7 @@ function autoSplitLongSlides() {
         const segs = job.per[code]; let texts = null;
         if (segs) { let at = 0; texts = job.plan.map(c => { const t = segs.slice(at, at + c).join("").trim(); at += c; return t; }); box._ta.value = texts[0]; autoGrowSoon(box._ta); }
         let prev = box;
-        for (let j = 1; j < k; j++) prev = addBox(box.parentElement, code, texts ? texts[j] : "", prev).closest(".box"); // 글 없는 언어는 빈 조각으로 줄 맞춤
+        for (let j = 1; j < k; j++) prev = addBox(box.parentElement, code, texts ? texts[j] : "", prev).closest(".box"); // 안 나눈 언어(글 없음·고르지 않음)는 빈 조각으로 줄 맞춤
       });
       while (slideOpts.length <= idx) slideOpts.push({ size: 0, align: "" });
       slideOpts.splice(idx + 1, 0, ...Array.from({ length: k - 1 }, () => ({ ...slideOpts[idx] }))); // 나뉜 슬라이드는 같은 설정, 뒤 슬라이드 설정은 내용을 따라 밀림
@@ -1610,8 +1630,13 @@ function newRow() {
     textEl.className = "chk-text empty";
     textEl.textContent = "(비어있음)";
 
+    const pctEl = document.createElement("span"); // 기준 언어와 얼마나 같은지(퍼센트 · 색은 updateMatchBadge가 채움)
+    pctEl.className = "chk-pct"; pctEl.hidden = true;
+
     line.appendChild(langEl);
     line.appendChild(textEl);
+    line.appendChild(pctEl);
+    line._pct = pctEl;
     line._text = textEl;
     block._lines[code] = line;
     check.appendChild(line);
@@ -2593,8 +2618,27 @@ function updateMatchBadge(check) {
     if (el._state.textContent !== word) el._state.textContent = word;
     if (el.title !== tip) el.title = tip;
   };
-  if (pending) { show("wait", "…", "계산 중…", MATCH_TIP); return; }
-  if (items.length < 2) { show("none", "–", failed ? "번역 실패" : "비교할 언어 없음", MATCH_TIP); return; }
+  // 줄마다 기준 언어와 얼마나 같은지: 색 밑줄·하이라이트(녹색 일치 · 주황 주의 · 빨강 불일치) + 퍼센트. marks = { 언어: {st, txt, tip} } (null이면 모두 지움)
+  const paint = marks => check.querySelectorAll(".chk-line").forEach(line => {
+    const p = line._pct; if (!p) return;
+    const m = marks && marks[line.dataset.lang], st = m ? m.st : "", txt = m ? m.txt : "", tip = m ? m.tip : "";
+    if ((line.dataset.lm || "") !== st) { if (st) line.dataset.lm = st; else delete line.dataset.lm; }
+    if (p.textContent !== txt) p.textContent = txt;
+    if (p.title !== tip) p.title = tip;
+    p.hidden = !m;
+  });
+  if (pending) { paint(null); show("wait", "…", "계산 중…", MATCH_TIP); return; }
+  if (items.length < 2) { paint(null); show("none", "–", failed ? "번역 실패" : "비교할 언어 없음", MATCH_TIP); return; }
+  const ref = items.find(it => it.code === dragPreviewLang) || null, marks = {}; // 기준 = 미리보기 번역 언어(기본 English). 그 언어가 슬라이드에 없으면 나머지 언어 평균과 비교
+  items.forEach(it => {
+    if (it === ref) { marks[it.code] = { st: "ref", txt: "기준", tip: "비교 기준 언어(미리보기 번역 언어)" }; return; }
+    let d;
+    if (ref) d = bagDice(ref.units, it.units);
+    else { let t = 0; items.forEach(o => { if (o !== it) t += bagDice(o.units, it.units); }); d = t / (items.length - 1); }
+    marks[it.code] = { st: d >= MATCH_OK ? "ok" : d >= MATCH_WARN ? "warn" : "bad", txt: Math.round(d * 100) + "%", tip: ref ? labelOf(ref.code) + " 기준 일치율" : "다른 언어 평균 일치율" };
+  });
+  paint(marks);
+  // 오른쪽 위 전체 일치율(모든 쌍의 평균)은 그대로
   let sum = 0, pairs = 0, worst = null;
   for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
     const d = bagDice(items[i].units, items[j].units);

@@ -1300,6 +1300,41 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 .fp-bar{display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:.84rem;}
 .fp-bar select{max-width:100%; font-size:.84rem;}
 .patch-modal .copy-actions > .fp-clear{margin-right:auto;}
+/* [슬라이드 자동 나눔] 창: 나눌 언어 고르기 + 슬라이드별 문장 수·결과 표 */
+.as-modal{max-width:min(780px,96vw);}
+.as-pick{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 10px; font-size:.88rem;}
+.as-pick-label{font-weight:600;}
+.as-lang,.as-th{--lang-color:var(--line);}
+.as-lang[data-lang="ko"],.as-th[data-lang="ko"]{--lang-color:var(--ko);}
+.as-lang[data-lang="zh"],.as-th[data-lang="zh"]{--lang-color:var(--zh);}
+.as-lang[data-lang="en"],.as-th[data-lang="en"]{--lang-color:var(--en);}
+.as-lang[data-lang="id"],.as-th[data-lang="id"]{--lang-color:var(--id);}
+.as-lang{display:inline-flex; align-items:center; gap:.45em; padding:5px 12px; border:.5px solid var(--line); border-radius:999px; cursor:pointer; user-select:none;}
+.as-lang:has(input:checked){border-color:var(--lang-color); background:color-mix(in srgb,var(--lang-color) 12%,transparent);}
+.as-lang input{margin:0; accent-color:var(--lang-color);}
+.as-dot{width:.6em; height:.6em; border-radius:50%; background:var(--lang-color);}
+.as-wrap{overflow:auto; max-height:42vh; border:.5px solid var(--line); border-radius:10px;}
+.as-table{width:100%; border-collapse:collapse; font-size:.84rem;}
+.as-table th,.as-table td{padding:6px 10px; text-align:center; border-bottom:.5px solid var(--line);}
+.as-table th{position:sticky; top:0; z-index:1; background:var(--panel); font-weight:600; border-top:3px solid var(--lang-color,var(--line));}
+.as-table .as-num,.as-table .as-res{text-align:left;}
+.as-table .as-num{white-space:nowrap;}
+.as-cnt{font-variant-numeric:tabular-nums;}
+.as-cnt.off{color:var(--sub); opacity:.5;}
+.as-cnt.diff{color:var(--cm-warn); font-weight:700;}
+.as-split .as-res{color:var(--cm-ok); font-weight:600;}
+.as-mismatch .as-res{color:var(--cm-warn);}
+.as-short .as-res,.as-none .as-res{color:var(--sub);}
+.as-note{margin:10px 0 4px;}
+.as-sum{margin:6px 0 0; font-weight:600;}
+/* 슬라이드 밑 언어별 일치 표시: 기준 언어(미리보기 번역 언어, 기본 English)와 비교해 줄마다 색 밑줄·하이라이트 + 퍼센트. 오른쪽 위 전체 일치율은 그대로 */
+.chk-line[data-lm="ok"]{--lm:var(--cm-ok);}
+.chk-line[data-lm="warn"]{--lm:var(--cm-warn);}
+.chk-line[data-lm="bad"]{--lm:var(--cm-bad);}
+.chk-line[data-lm="ok"] .chk-text,.chk-line[data-lm="warn"] .chk-text,.chk-line[data-lm="bad"] .chk-text{background:color-mix(in srgb,var(--lm) 16%,transparent); text-decoration:underline; text-decoration-color:var(--lm); text-decoration-thickness:2px; text-underline-offset:3px; text-decoration-skip-ink:none; border-radius:3px; -webkit-box-decoration-break:clone; box-decoration-break:clone;}
+.chk-pct{flex:none; margin-left:auto; padding-left:8px; font-size:.7rem; font-weight:700; line-height:1.6; font-variant-numeric:tabular-nums; color:var(--lm,var(--sub)); cursor:help; user-select:none;}
+.chk-pct[hidden]{display:none;}
+.chk-line[data-lm="ref"] .chk-pct{font-weight:600; color:var(--sub);}
 </style>
 </head>
 <body>
@@ -1681,7 +1716,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
       <button type="button" class="btn quiet" id="undoBtn" title="이전으로 되돌리기 (Ctrl/⌘+Z)" disabled>↶</button>
       <button type="button" class="btn quiet" id="redoBtn" title="다시 하기 (Ctrl/⌘+Shift+Z)" disabled>↷</button>
       <button type="button" class="btn quiet slide-only" id="filterLangBtn" title="각 언어 칸에 섞여 있는 다른 언어 줄(원문 등)을 자동으로 지워요. 되돌리기: Ctrl/⌘+Z">섞인 언어 자동 삭제</button>
-       <button type="button" class="btn quiet slide-only" id="autoSplitBtn" title="글자가 줄어든 슬라이드를 찾아, 문장 수가 언어마다 같으면 2문장씩 나눠요. 되돌리기: Ctrl/⌘+Z">슬라이드 자동 나눔</button>
+       <button type="button" class="btn quiet slide-only" id="autoSplitBtn" title="글자가 줄어든 슬라이드를 문장 단위로 나눠요. 창에서 나눌 언어를 고를 수 있어요. 되돌리기: Ctrl/⌘+Z">슬라이드 자동 나눔</button>
     </div>
     <div class="toolbar-right">
       <details class="settings-more" id="settingsMore">
@@ -1786,7 +1821,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script defer src="js/app.js?v=af24ec2a"></script>
-<script defer src="js/ui.js?v=aa3d8c70"></script>
+<script defer src="js/app.js?v=bfdf6d66"></script>
+<script defer src="js/ui.js?v=22dc5425"></script>
 </body>
 </html>

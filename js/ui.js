@@ -52,7 +52,7 @@
     "성경 DB에서 편집 중인 구절":"Verses you're editing in Bible DB","눌러서 이 구절을 고르기":"Click to pick this passage","이 구절에는 아직 불러올 내용이 없어요.":"This passage has no content to import yet.",
     "성경 DB 모드를 처음 상태로 되돌려요: 내가 고친 구절, 불러와 둔 구절들, 위쪽 성경·장·절 선택을 모두 초기화해요. 슬라이드 만들기 모드의 원고·백업·설정은 그대로예요":"Resets Bible DB mode to its starting state: your edited verses, the loaded verses and the book/chapter/verse picker at the top. Your script, backups and settings in Make slides mode stay as they are",
     "일치율:":"Match:","일치":"Match","주의":"Caution","불일치":"Mismatch","계산 중…":"Calculating…","비교할 언어 없음":"Nothing to compare","번역 실패":"Translation failed","번역문끼리 단어가 얼마나 겹치는지 봐요 (90% 이상 일치 · 80% 이상 주의)":"Shows how many words the translations share (90%+ match · 80%+ caution)",
-    "슬라이드 자동 나눔":"Auto-split slides","글자가 줄어든 슬라이드를 찾아, 문장 수가 언어마다 같으면 2문장씩 나눠요. 되돌리기: Ctrl/⌘+Z":"Finds slides whose text was shrunk and, if every language has the same number of sentences, splits them two sentences at a time. Undo: Ctrl/⌘+Z","오른쪽 슬라이드가 보이는 상태에서 눌러 주세요.":"Press this while the slides on the right are visible.","글자가 줄어든 슬라이드가 없어요.":"No slides have shrunk text.",
+    "슬라이드 자동 나눔":"Auto-split slides","글자가 줄어든 슬라이드를 문장 단위로 나눠요. 창에서 나눌 언어를 고를 수 있어요. 되돌리기: Ctrl/⌘+Z":"Splits slides whose text was shrunk into sentences. You can choose the languages to split in the window. Undo: Ctrl/⌘+Z","오른쪽 슬라이드가 보이는 상태에서 눌러 주세요.":"Press this while the slides on the right are visible.","글자가 줄어든 슬라이드가 없어요.":"No slides have shrunk text.","결과":"Result","나누기":"Split","나눌 언어":"Languages to split","기준":"Ref.","글자가 줄어든 슬라이드를 문장 단위로 나눠요. 나눌 언어를 고르면, 고른 언어끼리 문장 수가 같은 슬라이드만 나뉘어요. 아직 아무것도 바뀌지 않았고, [나누기]를 눌러야 나뉘어요.":"Splits slides whose text was shrunk into sentences. Choose the languages to split; only slides where the chosen languages have the same number of sentences are split. Nothing has changed yet — press [Split] to apply.","고르지 않은 언어는 글을 그대로 두고, 줄(슬라이드)이 어긋나지 않게 빈 조각만 뒤에 끼워 넣어요.":"Languages you don't choose keep their text as it is; only empty pieces are added after it so the rows (slides) stay aligned.","문장 수가 달라 건너뜀":"Skipped: sentence counts differ","2문장 이하라 그대로 둠":"Left as is: 2 sentences or fewer","고른 언어에 글이 없음":"No text in the chosen languages","나눌 수 있는 슬라이드가 없어요.":"No slides can be split.","비교 기준 언어(미리보기 번역 언어)":"Reference language (preview translation language)","다른 언어 평균 일치율":"Average match with the other languages",
     "처음 상태예요. 지울 내용이 없어요.":"Already in the starting state. Nothing to delete.","성경 DB를 처음 상태로 되돌렸어요.":"Bible DB was reset to its starting state.",
     "성경 구절 모음 지우기":"Clear verse collection","구절 모음 지우기":"Clear collection",
     "지금 만들던 왼쪽 원고와 오른쪽 슬라이드만 비우고 새로 시작해요. 백업·설정·번역 캐시와 성경 구절 모음 버튼은 그대로 남고, 지우기 직전 내용은 🛡️ 백업·복구에서 되돌릴 수 있어요":"Clears only the left script and right slides you're working on and starts fresh. Backups, settings, the translation cache and the verse-collection buttons stay, and what you had just before clearing can be restored from 🛡️ Backup·Restore.",
@@ -212,6 +212,9 @@
   const L = x => EN[x] || x;
   const undoName = a => EN[a] || a.replace(/^(\d+)개 조각 삭제$/, (m, n) => "Delete " + n + " pieces");
   const RX = [
+    [/^나눔 ([\d+]+)$/, p => "Split " + p],
+    [/^슬라이드 (\d+)장을 (\d+)장으로 나눠요$/, (a, b) => "Split " + a + (a === "1" ? " slide" : " slides") + " into " + b],
+    [/^(.+) 기준 일치율$/, l => "Match with " + l + " (reference)"],
     [/^번역 모델 (\d+)개가 남았어요\. 아무 곳이나 한 번 누르거나 키를 누르면 이어서 받아요\.$/, n => n + " translation model(s) left. Click anywhere or press a key to continue downloading."],
     [/^받을 번역 모델이 (\d+)개 남았어요\. 위쪽 번역 칩을 한 번 더 눌러 주세요\.$/, n => n + " translation model(s) left. Click the translation chip at the top once more."],
     [/^(번역문끼리[^\n]*)\n가장 안 맞는 쌍: (.+) ↔ (.+) \((\d+)%\)$/s, (a, x, y, n) => T(a) + "\nWeakest pair: " + L(x) + " ↔ " + L(y) + " (" + n + "%)"],
@@ -1205,6 +1208,57 @@
         showToast("삭제 기록을 지웠어요.");
       });
     });
+  };
+
+  // [슬라이드 자동 나눔] 창: 나눌 언어를 고르면(고른 언어끼리 문장 수가 같은 슬라이드만 나뉨) 슬라이드별 문장 수와 결과를 미리 보여 준다. [나누기]를 눌러야 실제로 나뉜다.
+  //  ctx = app.js의 prepareAutoSplit()이 준 { rows, langs, analyze(sel), run(sel) }
+  window.openAutoSplitDialog = function (ctx) {
+    const md = frame("슬라이드 자동 나눔", "글자가 줄어든 슬라이드를 문장 단위로 나눠요. 나눌 언어를 고르면, 고른 언어끼리 문장 수가 같은 슬라이드만 나뉘어요. 아직 아무것도 바뀌지 않았고, [나누기]를 눌러야 나뉘어요.");
+    md.classList.add("as-modal");
+    const sel = new Set(ctx.langs.map(l => l.code));
+    const pick = el("div", "as-pick"); pick.appendChild(el("span", "as-pick-label", "나눌 언어"));
+    ctx.langs.forEach(l => {
+      const lab = el("label", "as-lang"); lab.dataset.lang = l.code;
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = true;
+      cb.addEventListener("change", () => { if (cb.checked) sel.add(l.code); else sel.delete(l.code); render(); });
+      lab.append(cb, el("span", "as-dot"), el("span", "", l.label));
+      pick.appendChild(lab);
+    });
+    const wrap = el("div", "as-wrap"), table = el("table", "as-table"), thead = el("thead"), hr = el("tr"), tbody = el("tbody");
+    hr.appendChild(el("th", "as-num", "슬라이드"));
+    ctx.langs.forEach(l => { const th = el("th", "as-th", l.label); th.dataset.lang = l.code; hr.appendChild(th); });
+    hr.appendChild(el("th", "as-res", "결과"));
+    thead.appendChild(hr); table.append(thead, tbody); wrap.appendChild(table);
+    const note = el("p", "patch-sub as-note", "고르지 않은 언어는 글을 그대로 두고, 줄(슬라이드)이 어긋나지 않게 빈 조각만 뒤에 끼워 넣어요.");
+    const sum = el("div", "fp-sum as-sum");
+    const act = el("div", "copy-actions");
+    const no = el("button", "btn", "취소"); no.type = "button";
+    const yes = el("button", "btn primary", "나누기"); yes.type = "button";
+    act.append(no, yes);
+
+    function render() { // 고른 언어가 바뀔 때마다 슬라이드별 결과를 다시 계산(원고는 안 건드림)
+      tbody.textContent = "";
+      let n = 0, made = 0;
+      ctx.analyze(sel).forEach(r => {
+        const tr = el("tr", "as-" + r.state);
+        tr.appendChild(el("td", "as-num", String(r.row.num)));
+        ctx.langs.forEach(l => {
+          const c = r.row.per[l.code], on = sel.has(l.code);
+          tr.appendChild(el("td", "as-cnt" + (on ? "" : " off") + (on && c && r.state === "mismatch" ? " diff" : ""), c ? String(c.length) : "–"));
+        });
+        tr.appendChild(el("td", "as-res", r.state === "split" ? "나눔 " + r.plan.join("+") : r.state === "mismatch" ? "문장 수가 달라 건너뜀" : r.state === "short" ? "2문장 이하라 그대로 둠" : "고른 언어에 글이 없음"));
+        tbody.appendChild(tr);
+        if (r.state === "split") { n++; made += r.plan.length; }
+      });
+      sum.textContent = n ? "슬라이드 " + n + "장을 " + made + "장으로 나눠요" : "나눌 수 있는 슬라이드가 없어요.";
+      yes.disabled = !n;
+    }
+    render();
+    md.append(pick, wrap, note, sum, act);
+    const sheet = mount(md, yes.disabled ? no : yes);
+    sheet.after = ok => { if (ok) ctx.run(new Set(sel)); };
+    no.addEventListener("click", () => sheet.close(false));
+    yes.addEventListener("click", () => sheet.close(true));
   };
 })();
 ;
