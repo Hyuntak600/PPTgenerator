@@ -943,7 +943,43 @@ html[lang="en"] .patch-modal h3{margin-top:1.15em;}
 #howtoOverlay .patch-modal :is(p,ol){font-size:.8rem; line-height:1.6;}
 #howtoOverlay .patch-modal ol{padding-left:1.3em;}
 </style>
+<script>
+/* 성경 DB 옛 경로 보정: bibledb.js가 내놓는 "bible/…" 경로를 "bibleDB/…"로 고쳐서 요청 */
+(function () {
+  "use strict";
+  var LEGACY_REWRITE = true;
+  window.__bibleLegacyRewrite = LEGACY_REWRITE;
+  if (!LEGACY_REWRITE) return;
+
+  function fix(u) {
+    if (typeof u !== "string") return u;
+    if (/^(https?:)?\/\//i.test(u) && u.indexOf(location.origin) !== 0) return u; // 다른 사이트 주소는 건드리지 않음
+    var r = u.replace(/(^|\/)bible\//g, "$1bibleDB/");
+    if (r !== u) note(u, r);
+    return r;
+  }
+  // 옛 경로를 실제로 고친 적이 있으면 콘솔에 한 번만 알려 줘요(고친 적이 한 번도 없으면 이 장치는 필요 없는 것).
+  var noted = false;
+  function note(from, to) {
+    window.__bibleLegacyHits = (window.__bibleLegacyHits || 0) + 1;
+    if (noted) return; noted = true;
+    try { console.warn("[성경 DB] 옛 경로를 고쳐서 불러왔어요: " + from + " → " + to + " (bibledb.js 안의 \"bible/\" 경로를 \"bibleDB/\"로 바꾸면 이 장치를 끌 수 있어요)"); } catch (e) { /* 무시 */ }
+  }
+  try {
+    var d = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+    if (d && d.set) Object.defineProperty(HTMLScriptElement.prototype, "src", { get: d.get, set: function (v) { d.set.call(this, fix(v)); }, configurable: true, enumerable: d.enumerable });
+    var sa = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (n, v) { if (this.tagName === "SCRIPT" && String(n).toLowerCase() === "src") v = fix(v); return sa.call(this, n, v); };
+    if (window.fetch) { var f = window.fetch; window.fetch = function (u, o) { return f.call(this, typeof u === "string" ? fix(u) : u, o); }; }
+    var xo = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (m, u) { var a = [].slice.call(arguments); a[1] = fix(u); return xo.apply(this, a); };
+  } catch (e) { /* 무시 */ }
+})();
+</script>
 <script src="bibleDB/bibledb.js"></script>
+<script>/* bibledb.js가 만드는 장 파일 주소도 같은 규칙으로 보정 */
+(function(){var B=window.BibleDB;if(!B||typeof B.path!=="function"||B.__p)return;var o=B.path;
+B.path=function(){var r=o.apply(this,arguments);return typeof r==="string"?r.replace(/(^|\/)bible\//,"$1bibleDB/"):r;};B.__p=1;})();</script>
 <script>try{var __t=localStorage.getItem("subtitleTheme");if(__t==="dark"||__t==="light")document.documentElement.setAttribute("data-theme",__t);}catch(e){}try{if(localStorage.getItem("subtitleSlideBold")!=="0")document.documentElement.setAttribute("data-slide-bold","1");}catch(e){document.documentElement.setAttribute("data-slide-bold","1");}</script>
 <script>
 /* 브라우저 축소 보정: 크롬은 확대·축소하면 innerWidth(CSS px)만 바뀌고 outerWidth(화면 px)는 그대로예요.
