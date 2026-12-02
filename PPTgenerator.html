@@ -235,7 +235,7 @@ html[data-mode="db"] .box.vfirst::before{content:""; position:absolute; left:0; 
   flex:none; white-space:nowrap; font-size:.62rem; color:var(--sub);
   background:color-mix(in srgb,var(--ink) 7%,transparent); padding:2px 7px; border-radius:10px; pointer-events:none;
 }
-/* 실제 적용 pt가 권장 범위(툴바 기준 글자 크기 ~ +5pt, 기본 80이면 80~85)를 벗어나면 배지를 눈에 띄게 강조 */
+/* 실제 적용 pt가 기준 글자 크기(기본 85)보다 작아지면 배지를 눈에 띄게 강조 */
 .fit-badge.out-of-range{background:rgba(179,64,53,.75); color:#fff;}
 /* 배지는 슬라이드 위 흰 바(.slide-grip)의 오른쪽에 둔다. 실제 바에서는 .sg-warn이 이미 오른쪽으로 밀어 주므로 바로 뒤에 붙임 */
 .slide-grip .fit-badge{margin-left:auto;}
@@ -607,6 +607,10 @@ header{padding:9px 18px 10px; background:color-mix(in srgb,var(--panel) 72%,tran
 #copyAllBtn{background:linear-gradient(color-mix(in srgb,var(--accent) 82%,#fff),var(--accent)); color:#fff; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.2),inset 0 .5px 0 rgba(255,255,255,.38);}
 #copyAllBtn:hover{filter:brightness(1.06);}
 #copyAllBtn:active{filter:brightness(.92); transform:scale(.985);}
+
+#dataMenu>summary{background:linear-gradient(#ff5a4f,#e0352b); color:#fff; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.2),inset 0 .5px 0 rgba(255,255,255,.38);}
+#dataMenu>summary:hover{filter:brightness(1.06);}
+#dataMenu[open]>summary{background:linear-gradient(#ff5a4f,#e0352b); filter:brightness(.92);}
 /* 둘째 줄: 가는 선으로 나뉜 보조 도구 막대 */
 .toolbar{margin-top:9px; padding-top:9px; gap:8px 20px; border-top:.5px solid color-mix(in srgb,var(--line) 70%,transparent);}
 .field{font-size:.75rem; -webkit-user-select:none; user-select:none;}
@@ -943,6 +947,33 @@ html[lang="en"] .patch-modal h3{margin-top:1.15em;}
 #howtoOverlay .patch-modal :is(p,ol){font-size:.8rem; line-height:1.6;}
 #howtoOverlay .patch-modal ol{padding-left:1.3em;}
 </style>
+<style>
+/* 성경 DB 모드 윗줄 정리: ① 오른쪽 "슬라이드 구성" 줄(언어 칩·설정·슬라이드만)을 없애고 되돌리기·다시 하기 줄 오른쪽으로 올림
+   (위쪽 줄 순서는 [되돌리기·다시 하기 줄] → [성경·장·절 줄]로 원래대로) */
+html[data-mode="db"] .toolbar > #composeBar{
+  margin-left:auto; padding:0; border:0; background:none; box-shadow:none;
+  flex:0 1 auto; min-width:0; container-type:normal; /* inline-size 컨테이너는 너비가 0으로 계산되므로 해제 */
+}
+html[data-mode="db"] .toolbar > #composeBar .rh-title{display:none;}
+html[data-mode="db"] .toolbar > #composeBar .rh-chips{flex:0 1 auto;}
+html[data-mode="db"] .toolbar > #composeBar .compose-panel{left:auto; right:0; width:430px; max-width:calc(100vw - 32px);}
+/* 언어 칩·버튼은 슬라이드 만들기 모드의 좁은 줄처럼 작게(손잡이·색 점·꼬리표 없이) */
+html[data-mode="db"] .toolbar > #composeBar .rh-chip :is(.grip,.tag,i){display:none;}
+html[data-mode="db"] .toolbar > #composeBar .rh-chip{padding:1px 6px; font-size:.7rem; gap:4px;}
+html[data-mode="db"] .toolbar > #composeBar #viewOnlyBtn{padding:2px 6px;}
+html[data-mode="db"] .toolbar > #composeBar #composeToggle{padding-inline:6px;}
+/* 성경 DB 모드: 되돌리기·다시 하기는 아이콘만, 성경·장·절 줄(#dbBar)은 같은 줄로 합침 */
+html[data-mode="db"] #undoBtn, html[data-mode="db"] #redoBtn{font-size:0; padding:0 8px;}
+html[data-mode="db"] #undoBtn .ar, html[data-mode="db"] #redoBtn .ar{font-size:calc(var(--ui-fs,.82rem) * 1.35); margin-right:0;}
+html[data-mode="db"] .toolbar > #dbBar{display:contents;}
+</style>
+<style>
+/* 브라우저를 축소해도 왼쪽 조각 칸의 글자 크기는 100%일 때와 같게 유지:
+   축소하면 글자도 함께 작아지므로, 축소 비율(--zoomfix)만큼 키워서 화면에 보이는 크기를 맞춰요. (100%·확대에서는 --zoomfix가 1이라 그대로) */
+html .left .box textarea{font-size:calc(14.5px / var(--zoomfix,1)); padding:calc(20px / var(--zoomfix,1)) calc(10px / var(--zoomfix,1)) calc(8px / var(--zoomfix,1));}
+html .left .box-num{font-size:calc(.72rem / var(--zoomfix,1));}
+html[data-mode="db"] .left .box-num[data-vl]::after{font-size:calc(.72rem / var(--zoomfix,1));}
+</style>
 <script>
 /* 성경 DB 옛 경로 보정: bibledb.js가 내놓는 "bible/…" 경로를 "bibleDB/…"로 고쳐서 요청 */
 (function () {
@@ -980,6 +1011,22 @@ html[lang="en"] .patch-modal h3{margin-top:1.15em;}
 <script>/* bibledb.js가 만드는 장 파일 주소도 같은 규칙으로 보정 */
 (function(){var B=window.BibleDB;if(!B||typeof B.path!=="function"||B.__p)return;var o=B.path;
 B.path=function(){var r=o.apply(this,arguments);return typeof r==="string"?r.replace(/(^|\/)bible\//,"$1bibleDB/"):r;};B.__p=1;})();</script>
+<script>/* Gemini 키 전용 링크: https://내주소/?key=... 로 열면 키를 이 브라우저(localStorage "subtitleGeminiKey")에 저장하고,
+   주소창에서 key 부분을 바로 지워요. 이 파일에는 키를 적지 않아요. [자동 번역] 창은 열 때 저장된 키를 읽어 입력칸에 채워요.
+   다른 스크립트보다 먼저 실행돼야 해서 <head> 앞쪽에 둬요. */
+(function(){
+  try{
+    var u=new URL(location.href), k=u.searchParams.get("key");
+    if(k===null) return;                                   /* ?key= 가 없으면 아무것도 안 함: 기존 저장 키/직접 입력 그대로 */
+    u.searchParams.delete("key");                          /* 키를 읽은 직후 주소창에서 지움(다른 주소 조각은 그대로) */
+    history.replaceState(null,"",u.pathname+u.search+u.hash);
+    k=k.trim();
+    if(/^[A-Za-z0-9_.\-]{20,200}$/.test(k)){               /* 키 모양일 때만 저장(AIza… 와 점이 들어간 AQ.… 형식 모두 허용) */
+      try{localStorage.setItem("subtitleGeminiKey",k);window.__keyFromLink=true;}catch(e){console.warn("[Gemini 키] 이 브라우저에 저장하지 못했어요(저장소 차단 상태).");}
+    }else if(k){console.warn("[Gemini 키] 주소의 key 값이 키 모양이 아니라서 저장하지 않았어요.");}
+  }catch(e){}
+})();
+</script>
 <script>try{var __t=localStorage.getItem("subtitleTheme");if(__t==="dark"||__t==="light")document.documentElement.setAttribute("data-theme",__t);}catch(e){}try{if(localStorage.getItem("subtitleSlideBold")!=="0")document.documentElement.setAttribute("data-slide-bold","1");}catch(e){document.documentElement.setAttribute("data-slide-bold","1");}</script>
 <script>
 /* 브라우저 축소 보정: 크롬은 확대·축소하면 innerWidth(CSS px)만 바뀌고 outerWidth(화면 px)는 그대로예요.
@@ -1236,6 +1283,15 @@ html .hmenu-panel .btn:hover{background:color-mix(in srgb,var(--ink) 9%,transpar
 /* DB 코드 복사 창 · 전체 텍스트(복사) 창: 글을 크게 볼 수 있게 창과 글상자를 키움 */
 #dbCodeOverlay .copy-modal,#copyOverlay .copy-modal{width:min(1100px,94vw); max-width:none; max-height:94vh;}
 #dbCodeOverlay .copy-text,#copyOverlay .copy-text{height:min(66vh,780px); min-height:240px; font-size:.95rem; line-height:1.5;}
+html #copyOverlay .copy-modal{width:min(520px,94vw); max-height:90vh;}
+html #copyOverlay #ctSub{display:none;}
+html #copyOverlay .copy-text{height:150px; min-height:110px; font-size:.85rem; line-height:1.45;}
+html #copyOverlay #copyDocsBtn{background:linear-gradient(#3d9bff,#0a6fe0); color:#fff; border:0; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.2),inset 0 .5px 0 rgba(255,255,255,.38);}
+html #copyOverlay #copyDocsBtn:hover{filter:brightness(1.06);}
+html #copyOverlay #copyDocsBtn:active{filter:brightness(.92); transform:scale(.985);}
+html #copyOverlay #copyCloseBtn{background:linear-gradient(#ff5a4f,#e0352b); color:#fff; border:0; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.2),inset 0 .5px 0 rgba(255,255,255,.38);}
+html #copyOverlay #copyCloseBtn:hover{filter:brightness(1.06);}
+html #copyOverlay #copyCloseBtn:active{filter:brightness(.92); transform:scale(.985);}
 /* 말풍선 통일(js/22-tooltip.js): 브라우저 기본 title 설명창 대신 쓰는 앱 말풍선 */
 .tip-pop{position:fixed; left:0; top:0; z-index:2147483000; max-width:min(300px,86vw); padding:7px 11px; border-radius:9px; font-size:.82rem; line-height:1.45; font-weight:500; white-space:pre-line; overflow-wrap:anywhere; pointer-events:none;
   color:var(--panel); background:color-mix(in srgb,var(--ink) 90%,transparent); -webkit-backdrop-filter:blur(10px) saturate(1.4); backdrop-filter:blur(10px) saturate(1.4); box-shadow:0 8px 22px rgba(0,0,0,.28);
@@ -1473,7 +1529,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
       <li data-en="You can now import verses from the Bible DB in Make slides mode too: use &lt;b&gt;&lt;svg class='ic ic-book' aria-hidden='true'&gt;&lt;use href='#i-book'/&gt;&lt;/svg&gt;Import Bible&lt;/b&gt; at the start of the toolbar at the top to add them to the end of your script. Pick the book, chapter, start verse and end verse from the dropdowns and everything in between is added. Verses with several pages appear as 16 (a) · 16 (b), but slides show only the number. Verses with no content are dimmed and can’t be chosen.">슬라이드 만들기 모드에서도 위쪽 도구 줄 맨 앞의 <b><svg class="ic ic-book" aria-hidden="true"><use href="#i-book"/></svg>성경 불러오기</b>로 성경 DB의 구절을 원고 맨 뒤에 넣을 수 있어요. 성경·장·시작 절·끝 절을 드롭다운으로 고르면 그 사이 구절이 들어가요. 여러 페이지짜리 절은 16 (a)·16 (b)처럼 나뉘어 보이지만 슬라이드에는 숫자만 표시돼요. 내용이 없는 절은 흐리게 보이고 고를 수 없어요.</li>
       <li data-en="The Bible, Chapter and Verse dropdowns in Bible DB mode are now Mac-style menus, and the &lt;b&gt;‹ ›&lt;/b&gt; buttons next to Chapter and Verse move to the previous/next chapter or verse.">성경 DB 모드의 성경·장·절 드롭다운이 맥 스타일 메뉴로 바뀌었고, 장과 절 옆의 <b>‹ ›</b> 버튼으로 이전/다음 장·절로 넘어갈 수 있어요.</li>
       <li data-en="&lt;b&gt;&lt;svg class='ic ic-book' aria-hidden='true'&gt;&lt;use href='#i-book'/&gt;&lt;/svg&gt;Bible DB mode&lt;/b&gt; swaps the top &lt;b&gt;&lt;svg class='ic ic-info' aria-hidden='true'&gt;&lt;use href='#i-info'/&gt;&lt;/svg&gt;Getting started&lt;/b&gt; button for &lt;b&gt;&lt;svg class='ic ic-info' aria-hidden='true'&gt;&lt;use href='#i-info'/&gt;&lt;/svg&gt;Guide&lt;/b&gt; with short instructions (it opens by itself only the first time you enter). Edits are not updated in the program automatically, so press &lt;b&gt;&lt;svg class='ic ic-code' aria-hidden='true'&gt;&lt;use href='#i-code'/&gt;&lt;/svg&gt;Copy DB code&lt;/b&gt; and send it to the administrator (&lt;admin-email&gt;&lt;/admin-email&gt;). &lt;b&gt;&lt;svg class='ic ic-trash' aria-hidden='true'&gt;&lt;use href='#i-trash'/&gt;&lt;/svg&gt;Delete all data&lt;/b&gt; works in both modes: it deletes the script, automatic backups, translation cache, settings and the loaded verse-collection buttons saved on this PC. Your own verse edits are never deleted.">성경 DB 모드에서는 위쪽 <b><svg class="ic ic-info" aria-hidden="true"><use href="#i-info"/></svg>시작 안내</b> 버튼이 <b><svg class="ic ic-info" aria-hidden="true"><use href="#i-info"/></svg>사용 안내</b>로 바뀌어 작업 안내를 볼 수 있어요(처음 들어갈 때 한 번만 저절로 열려요). 구절은 수정할 수 있지만 프로그램에 자동 업데이트되지는 않으니, 작업 후 <b><svg class="ic ic-code" aria-hidden="true"><use href="#i-code"/></svg>DB 코드 복사</b>로 관리자(<admin-email></admin-email>)에게 보내 주세요. 슬라이드를 만들 때는 <b><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>전체 텍스트 복사</b>를 쓰면 돼요. <b><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>모든 데이터 삭제</b>는 두 모드 모두에서 이 PC에 저장된 원고·백업·번역 캐시·설정과 불러와 둔 성경 구절 모음 버튼을 지워요. 내가 수정한 구절은 절대 지우지 않아요.</li>
-      <li data-en="Set a &lt;b&gt;font size (pt)&lt;/b&gt; and &lt;b&gt;left / center / right alignment&lt;/b&gt; for each slide separately. The &lt;b&gt;Base font size&lt;/b&gt; at the top (default &lt;b&gt;80pt&lt;/b&gt;) is the target size for every slide. The toolbar’s &lt;b&gt;Default alignment&lt;/b&gt; is the global default.">슬라이드마다 <b>글자 크기(pt)</b>와 <b>왼쪽 / 가운데 / 오른쪽 정렬</b>을 따로 정할 수 있어요. 위쪽 <b>기준 글자 크기</b>(기본 <b>80pt</b>)는 모든 슬라이드의 목표 크기예요. 툴바의 <b>기본 정렬</b>은 전체 기본값이에요.</li>
+      <li data-en="Set a &lt;b&gt;font size (pt)&lt;/b&gt; and &lt;b&gt;left / center / right alignment&lt;/b&gt; for each slide separately. The &lt;b&gt;Base font size&lt;/b&gt; at the top (default &lt;b&gt;85pt&lt;/b&gt;) is the target size for every slide. The toolbar’s &lt;b&gt;Default alignment&lt;/b&gt; is the global default.">슬라이드마다 <b>글자 크기(pt)</b>와 <b>왼쪽 / 가운데 / 오른쪽 정렬</b>을 따로 정할 수 있어요. 위쪽 <b>기준 글자 크기</b>(기본 <b>85pt</b>)는 모든 슬라이드의 목표 크기예요. 툴바의 <b>기본 정렬</b>은 전체 기본값이에요.</li>
       <li data-en="&lt;b&gt;&lt;svg class='ic ic-clipboard' aria-hidden='true'&gt;&lt;use href='#i-clipboard'/&gt;&lt;/svg&gt;Copy full text&lt;/b&gt; doesn’t copy just by opening the window. Press &lt;b&gt;Copy&lt;/b&gt; inside the window to copy."><b><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>전체 텍스트 복사</b>는 창을 여는 것만으로는 복사하지 않아요. 창 안의 <b>복사</b>를 눌러야 복사돼요.</li>
       <li data-en="In the copied text, one slide is one paragraph, and only the text of each language appears.">복사 글은 슬라이드 한 장이 한 문단이고, 언어별 글만 나와요.</li>
       <li data-en="When you drag over text, the translation language is set to &lt;b&gt;English&lt;/b&gt; from the start (you can change it to Korean in the detailed settings).">글자를 드래그했을 때의 번역 결과 언어가 처음부터 <b>English</b>로 설정돼요(세부 설정에서 한국어로 바꿀 수 있어요).</li>
@@ -1606,7 +1662,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 
 <div class="patch-overlay" id="copyOverlay">
   <div class="patch-modal copy-modal" role="dialog" aria-modal="true" aria-labelledby="copyTitle" tabindex="-1">
-    <h2 id="copyTitle">전체 텍스트</h2>
+    <h2 id="copyTitle">복사하기</h2>
     <p class="patch-sub" id="ctSub"></p>
     <div class="copy-pick slide-only" id="ctSlidePick">
       <div class="field"><span>슬라이드</span><select id="ssFrom" title="시작 슬라이드"></select><select id="ssTo" title="끝 슬라이드"></select></div>
@@ -1618,7 +1674,8 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     </div>
     <textarea id="copyText" class="copy-text" spellcheck="false"></textarea>
     <div class="copy-actions">
-      <button type="button" class="btn primary" id="copyTextBtn">복사</button>
+      <button type="button" class="btn primary" id="copyTextBtn" title="아래 글을 클립보드로 복사해요">클립보드로 복사</button>
+      <button type="button" class="btn" id="copyDocsBtn" title="아래 글을 Docs(Word·구글 문서)에서 열 수 있는 .docx 파일로 저장해요. 저장 위치를 고르는 창이 떠요">Docs 파일로 저장</button>
       <button class="patch-close-btn" id="copyCloseBtn">닫기</button>
     </div>
   </div>
@@ -1739,6 +1796,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     <details class="hmenu" id="helpMenu"><summary class="btn quiet" title="사용법 · 서버 설치 안내">도움말</summary><div class="hmenu-panel">
       <button type="button" class="btn quiet" id="patchReopenBtn" title="사용법 · 번역 체험 · 최신 패치노트 · 개발자 노트"><svg class="ic ic-info" aria-hidden="true"><use href="#i-info"/></svg>시작 안내</button>
       <button type="button" class="btn quiet" id="howtoReopenBtn" title="번역 미리보기에 쓰는 번역 서버 설치 방법"><svg class="ic ic-server" aria-hidden="true"><use href="#i-server"/></svg>서버 안내</button>
+      <button type="button" class="btn quiet" id="autoTransHelpBtn" title="[자동 번역] 창 사용법 · Gemini 키 받는 법"><svg class="ic ic-sparkles" aria-hidden="true"><use href="#i-sparkles"/></svg>자동 번역 안내</button>
       <button type="button" class="btn quiet" id="tipsToggleBtn" title="숨겨 둔 툴팁 줄(단축키 안내)을 다시 보여 줘요"><svg class="ic ic-bolt" aria-hidden="true"><use href="#i-bolt"/></svg>툴팁</button>
     </div></details>
       <details class="settings-more" id="settingsMore">
@@ -1746,8 +1804,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
       <div class="settings-panel">
         <div class="setting" title="슬라이드의 기준(목표) 글자 크기예요. 글자가 많으면 슬라이드마다 자동으로 줄어들어요. 슬라이드 위쪽 칸으로 그 슬라이드만 따로 정할 수도 있어요">
           <label class="sl" for="fontSizeInput">기준 글자 크기</label>
-          <span class="set-num"><input type="number" id="fontSizeInput" min="20" max="150" value="80"><span>pt</span></span>
-          <p class="help">글자가 많으면 슬라이드마다 자동으로 줄어들어요. 슬라이드 위쪽 칸으로 그 슬라이드만 따로 정할 수도 있어요.</p>
+          <span class="set-num"><input type="number" id="fontSizeInput" min="20" max="150" value="85"><span>pt</span></span>
         </div>
         <div class="setting" title="모든 슬라이드의 기본 정렬이에요. 슬라이드 위쪽 버튼으로 그 슬라이드만 따로 바꿀 수 있어요">
           <span class="sl">기본 정렬</span>
@@ -1756,7 +1813,6 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
             <button type="button" data-align="center">가운데</button>
             <button type="button" data-align="right">오른쪽</button>
           </span>
-          <p class="help">모든 슬라이드의 기본 정렬이에요. 슬라이드 위쪽 버튼으로 그 슬라이드만 따로 바꿀 수 있어요.</p>
         </div>
         <div class="setting">
           <span class="sl">선택한 글자 번역 언어</span>
@@ -1764,7 +1820,6 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
             <button type="button" data-lang="ko">한국어</button>
             <button type="button" data-lang="en" class="active">English</button>
           </span>
-          <p class="help">드래그한 글자를 이 언어로 번역해 보여줘요.</p>
         </div>
         <div class="setting">
           <label class="sl" for="canvasHeightSelect">ProPresenter 캔버스 크기</label>
@@ -1775,7 +1830,6 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
             <option value="custom">직접 입력…</option>
           </select>
           <span class="canvas-custom" id="canvasCustomWrap" style="display:none;"><input type="number" id="canvasWidthCustom" min="200" max="10000" value="1920" aria-label="가로" title="가로"><span class="x">×</span><input type="number" id="canvasHeightCustom" min="200" max="10000" value="1080" aria-label="세로" title="세로"></span>
-          <p class="help">출력 해상도예요 (1pt = 1px).</p>
         </div>
         <div class="setting">
           <span class="sl">슬라이드 글자 굵기</span>
@@ -1783,7 +1837,6 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
             <button type="button" data-bold="0">보통</button>
             <button type="button" data-bold="1" class="active">굵게</button>
           </span>
-          <p class="help">기본은 프로프레젠터와 같은 <b>굵게</b>예요.</p>
         </div>
               <div class="setting">
           <span class="sl">화면 색</span>
@@ -1801,7 +1854,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
       <span class="btn quiet danger" id="saveWarn" hidden title="브라우저 저장소를 쓸 수 없어요. 백업·복구에서 파일로 저장해 두세요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>자동 저장 안 됨</span>
       <button type="button" class="btn quiet danger" id="storageWarn" hidden title="브라우저 저장 공간이 거의 찼거나 자동 백업을 줄였어요. 눌러서 백업·복구를 열고 파일로 저장해 두세요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>저장 공간 부족</button>
       <button type="button" class="btn primary db-only" id="dbCodeBtn" title="수정한 구절을 관리자에게 보낼 코드로 복사해요"><svg class="ic ic-code" aria-hidden="true"><use href="#i-code"/></svg>DB 코드 복사</button>
-      <button type="button" class="btn" id="copyAllBtn" title="슬라이드 전체 글자를 메모장처럼 보여 주는 창을 열어요 (복사는 창 안의 복사 버튼)"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>복사</button>
+      <button type="button" class="btn" id="copyAllBtn" title="슬라이드 전체 글자를 보여 주는 창을 열어요 (창 안에서 클립보드로 복사하거나 Docs 파일로 저장해요)"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>복사</button>
       <details class="hmenu end" id="dataMenu"><summary class="btn" title="삭제 · 백업·복구">삭제</summary><div class="hmenu-panel">
       <button type="button" class="btn slide-only" id="bkOpenBtn" title="자동 백업 목록에서 되돌리거나, 원고를 파일로 저장·불러와요"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg>백업·복구</button>
       <button type="button" class="btn slide-only" id="filterLogBtn" title="[섞인 언어 자동 삭제]로 지운 글자를 그대로 남겨 둔 기록이에요. 지운 뒤에도 맞게 지웠는지 확인할 수 있어요"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>섞인 언어 삭제 기록</button>
@@ -1818,6 +1871,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     <div class="tb-edit">
       <button type="button" class="btn quiet" id="undoBtn" title="이전으로 되돌리기 (Ctrl/⌘+Z)" disabled><span class="ar" aria-hidden="true">↶</span>되돌리기</button>
       <button type="button" class="btn quiet" id="redoBtn" title="다시 하기 (Ctrl/⌘+Shift+Z)" disabled><span class="ar" aria-hidden="true">↷</span>다시 하기</button>
+      <button type="button" class="btn quiet slide-only" id="autoTransBtn" title="한국어를 넣으면 中文·English·Indonesia로 자동 번역해서 보여 줘요. 창에서 고쳐 본 뒤 각 언어 칸에 넣을 수 있어요">자동 번역</button>
       <button type="button" class="btn quiet slide-only" id="filterLangBtn" title="각 언어 칸에 섞여 있는 다른 언어 줄(원문 등)을 자동으로 지워요. 되돌리기: Ctrl/⌘+Z">섞인 언어 자동 삭제</button>
        <button type="button" class="btn quiet slide-only" id="autoSplitBtn" title="글자가 줄어든 슬라이드를 문장 단위로 나눠요. 창에서 나눌 언어를 고를 수 있어요. 되돌리기: Ctrl/⌘+Z">슬라이드 자동 나눔</button>
        <span class="lang-clear slide-only" id="langClearGroup" role="group" aria-label="언어별 전체 조각 삭제"><span class="lc-label">전체 조각 삭제</span><button type="button" class="btn quiet danger" data-lang="ko" title="한국어 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">한국어</button><button type="button" class="btn quiet danger" data-lang="zh" title="中文 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">中文</button><button type="button" class="btn quiet danger" data-lang="en" title="English 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">English</button><button type="button" class="btn quiet danger" data-lang="id" title="Indonesia 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">Indonesia</button></span>
@@ -1883,7 +1937,31 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script defer src="js/app.js?v=bfdf6d66"></script>
+<script>
+/* 성경 DB 모드에서만 ① "슬라이드 구성" 줄(#composeBar)과 ② 성경·장·절 줄(#dbBar)을 되돌리기 줄 안으로 옮겨 한 줄로 만들고,
+   슬라이드 만들기 모드로 돌아오면 원래 자리로 되돌려요. 줄 전체를 그대로 옮기므로 안의 버튼·칩·선택 칸·설정 창의 동작은 그대로예요. */
+(function(){
+  var root=document.documentElement, bar=document.getElementById("composeBar"), dbBar=document.getElementById("dbBar"),
+      undo=document.getElementById("undoBtn"), right=document.getElementById("right");
+  var tb=undo&&undo.closest(".toolbar"), wrap=bar&&bar.parentNode, hdr=tb&&tb.parentNode;
+  if(!bar||!tb||!wrap||!right||!hdr)return;
+  function sync(){
+    var db=root.getAttribute("data-mode")==="db";
+    if(db){
+      if(dbBar&&dbBar.parentNode!==tb)tb.appendChild(dbBar);
+      if(bar.parentNode!==tb)tb.appendChild(bar); // 항상 맨 뒤(오른쪽 끝)
+    }else{
+      if(bar.parentNode===tb)wrap.insertBefore(bar,right);
+      if(dbBar&&dbBar.parentNode===tb)hdr.appendChild(dbBar);
+    }
+  }
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:["data-mode"]});
+  sync();
+})();
+</script>
+<script defer src="js/app.js?v=base85c"></script>
 <script defer src="js/ui.js?v=22dc5425"></script>
+<script defer src="js/17-translate.js"></script>
+<script defer src="js/18-copy-menu.js"></script>
 </body>
 </html>

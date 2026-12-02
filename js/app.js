@@ -2616,8 +2616,8 @@ function applyLangLayout() {
 // 슬라이드별 자동 축소(autofit): 실제 들어간 글자량에 맞춰 표시 크기를 줄이고,
 // 그 결과(실제 적용된 pt)를 슬라이드 오른쪽 위 배지로 보여준다
 // ---------------------------------------------------------------------
-// 기준 글자 크기(기본 80pt): 슬라이드마다 따로 바꾸지 않으면 이 값이 목표, 글자가 많으면 자동 축소
-const BASE_FONT_PT = 80; // 기본값(툴바 "기준 글자 크기" 칸이 비었을 때도 이 값)
+// 기준 글자 크기(기본 85pt): 슬라이드마다 따로 바꾸지 않으면 이 값이 목표, 글자가 많으면 자동 축소
+const BASE_FONT_PT = 85; // 기본값(툴바 "기준 글자 크기" 칸이 비었을 때도 이 값)
 const fontSizeInput = document.getElementById("fontSizeInput");
 function getFontSizeInputValue() {
   const v = parseInt(fontSizeInput.value, 10);
@@ -3138,9 +3138,9 @@ function computeFitScale(row) {
   badge.textContent = scale < 0.995
     ? `${tag}${totalLines}줄 · ${targetPt}pt → ${effPt}pt로 축소`
     : `${tag}${totalLines}줄 · ${effPt}pt (여유)`;
-  // 권장 범위(기준 글자 크기 ~ +5pt, 기본 80이면 80~85pt)를 벗어난 실제 적용 크기는 눈에 띄게 경고 표시(직접 정한 크기는 경고하지 않음)
+  // 기준 글자 크기(기본 85pt)보다 작게 줄어든 실제 적용 크기는 눈에 띄게 표시(직접 정한 크기는 표시하지 않음)
   const basePt = getFontSizeInputValue();
-  badge.classList.toggle("out-of-range", !isCustom && (effPt < basePt || effPt > basePt + 5));
+  badge.classList.toggle("out-of-range", !isCustom && effPt < basePt);
 }
 
 function recomputeAllFits() {
@@ -3318,6 +3318,7 @@ function serializeState() {
     hiddenLangs: [...hiddenSet],
     langOrder: [...langOrder],
     baseFontPt: getFontSizeInputValue(),
+    baseFontVer: 2, // 2 = 기본값이 85pt가 된 뒤에 저장한 상태(이 표시가 없는 옛 저장본의 80은 옛 기본값이라 85로 올려서 불러옴)
     slideOpts,
     defaultAlign,
     canvasHeightMode: canvasHeightSelect.value,
@@ -3565,7 +3566,8 @@ function restoreState(data) {
     });
 
     // 툴바 UI 동기화
-    fontSizeInput.value = Number.isFinite(data.baseFontPt) && data.baseFontPt >= 10 ? data.baseFontPt : BASE_FONT_PT;
+    const oldDefaultPt = data.baseFontVer !== 2 && data.baseFontPt === 80; // 옛 기본값 80으로 저장돼 있던 경우
+    fontSizeInput.value = !oldDefaultPt && Number.isFinite(data.baseFontPt) && data.baseFontPt >= 10 ? data.baseFontPt : BASE_FONT_PT;
     defaultAlign = ["left", "center", "right"].includes(data.defaultAlign) ? data.defaultAlign : "left";
     slideOpts = (Array.isArray(data.slideOpts) ? data.slideOpts : []).map(o => o && typeof o === "object"
       ? { size: Number.isFinite(o.size) && o.size >= 10 ? Math.min(300, o.size) : 0, align: ["left", "center", "right"].includes(o.align) ? o.align : "" }
@@ -3589,7 +3591,7 @@ function restoreState(data) {
   }
 }
 
-syncFontCqhVars(); // 저장된 상태가 없을 때(기본값 80pt)도 미리보기 크기가 처음부터 맞도록 미리 설정
+syncFontCqhVars(); // 저장된 상태가 없을 때(기본값 85pt)도 미리보기 크기가 처음부터 맞도록 미리 설정
 checkLibreTranslateConnection(); // 페이지를 열자마자 서버 연결/언어 모델 상태를 배너로 보여줌
 
 // 복원이 중간에 실패했을 때: 반쯤 만들어진 조각·슬라이드를 치우고 빈 상태로 되돌림
