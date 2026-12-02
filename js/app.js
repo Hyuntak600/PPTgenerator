@@ -226,7 +226,7 @@ function debounce(fn, delay) {
 // (v1에는 MyMemory가 만든 번역이 들어 있어, 그대로 재사용하면 서로 다른 엔진의
 //  결과가 뒤섞이므로 새 키를 써서 자연스럽게 다시 번역하도록 함)
 const GLOSS_CACHE_KEY = "subtitleTool_glossCache_v2";
-const GLOSS_CACHE_MAX_ENTRIES = 3000; // 너무 커지지 않도록 상한
+const GLOSS_CACHE_MAX_ENTRIES = 1500; // 너무 커지지 않도록 상한
 let glossCache = new Map();
 try {
   const rawCache = localStorage.getItem(GLOSS_CACHE_KEY);
@@ -246,7 +246,7 @@ function saveGlossCacheNow() {
     /* 저장 공간이 없는 환경은 조용히 무시(캐시는 메모리에서만 동작) */
   }
 }
-const saveGlossCacheDebounced = debounce(saveGlossCacheNow, 800);
+const saveGlossCacheDebounced = debounce(saveGlossCacheNow, 3000); // 번역이 이어지는 동안 큰 캐시를 매번 다시 쓰지 않게
 
 // 2) 동시 요청 수 제한 큐 (최대 N건 동시 진행)
 function createLimiter(maxConcurrent) {
@@ -635,7 +635,7 @@ async function checkLibreTranslateConnection(silent) {
   }
 }
 // 연결 상태가 항상 맞게 보이도록 30초마다 조용히 다시 확인(탭이 숨겨져 있을 땐 건너뜀)
-setInterval(() => { if (!document.hidden) checkLibreTranslateConnection(true); }, 30000);
+setInterval(() => { if (!document.hidden) checkLibreTranslateConnection(true); }, 60000);
 ltChip.addEventListener("click", async () => { if (await chPrepare() === false) return; checkLibreTranslateConnection(); retryAllGloss(); });
 document.getElementById("ltStatusRecheck").addEventListener("click", async () => { if (await chPrepare() === false) return; checkLibreTranslateConnection(); });
 const ltUrlInput = document.getElementById("ltUrlInput");
@@ -1380,7 +1380,7 @@ function autoSplitLongSlides() {
 }
 function prepareAutoSplit() { // 창에 넘길 정보 { rows(글자가 넘치는 슬라이드), langs(그 슬라이드들에 글이 있는 언어), analyze(sel), run(sel) } — 지금 나눌 수 없으면 알림만 띄우고 null
   if (appMode !== "slide") return null;
-  syncSlides(); recomputeAllFits(); // 왼쪽 글과 글자 크기 계산을 먼저 최신으로
+  syncSlides(); recomputeAllFits(true); // 왼쪽 글과 글자 크기 계산을 먼저 최신으로(끝까지)
   const blocks = [...right.children];
   if (!blocks.length || !right.clientHeight || !blocks[0]._row.clientHeight) { showToast("오른쪽 슬라이드가 보이는 상태에서 눌러 주세요.", true); return null; }
   const rows0 = buildRowMap(), rows = [];
@@ -1399,7 +1399,7 @@ function prepareAutoSplit() { // 창에 넘길 정보 { rows(글자가 넘치는
   });
   const shrunkRows = rows.filter(t => t.shrunk);
   if (!shrunkRows.length) { showToast("글자가 넘치는 슬라이드가 없어요."); return null; }
-  const langs = LANGS.filter(({ code }) => shrunkRows.some(t => t.per[code])).map(({ code, label }) => ({ code, label }));
+  const langs = LANGS.filter(({ code }) => shrunkRows.some(t => t.per[code])).map(({ code, label }) => ({ code, label, mode: langMode(code) })); // mode: on(슬라이드에 올림) · paren(( ) 복사) · hid(제외)
   return { rows, langs, shrunkCount: shrunkRows.length, roomyCount: rows.length - shrunkRows.length, analyze: (sel, per, stop) => analyzeAutoSplit(rows, sel, per, stop), run: (sel, per, stop) => runAutoSplit(rows, sel, per, stop) };
 }
 function analyzeAutoSplit(rows, sel, per, stop) { // stop = true 이면 문장 수가 다른 슬라이드(mismatch)를 처음 만난 곳에서 멈추고, 그 뒤 슬라이드는 state: wait(대기)로 둔다 — 고친 뒤 다시 누르면 이어서 나뉨
@@ -2254,7 +2254,7 @@ document.addEventListener("keydown", e => {
 // 시작 안내·패치노트·사파리 안내를 이미 봤다는 기록(subtitleFirstVisit · subtitleStartGuideSeen · subtitlePatchNotesSeen · safariNoteSeen)은 지우지 않는다 → 전체 삭제 뒤에도 처음 온 사람으로 보지 않음.
 const keepOnWipe = k => k.startsWith(DB_KEY) || k === "subtitleTool_safariNoteSeen"; // 수정한 구절 · 이미 본 안내 기록은 지우지 않아서, 전체 삭제 뒤에도 처음 온 사람처럼 안내가 다시 뜨지 않음
 async function wipeSlideLocalData() {
-  const wipeMsg = "이 PC의 브라우저에 저장된 로컬 데이터를 지워요.\n\n· 슬라이드 원고와 설정\n· 자동 백업(최근 12개 + 24시간 보관)\n· 번역 캐시\n· 섞인 언어 삭제 기록\n· 불러와 둔 성경 구절 모음 버튼(위쪽 알약·바로가기)\n\n내가 고친 성경 구절은 지워지지 않아요.\n지운 내용은 되돌릴 수 없으니, 필요한 원고는 백업·복구에서 파일로 저장해 두세요.\n\n계속할까요?";
+  const wipeMsg = "이 PC의 브라우저에 저장된 로컬 데이터를 지워요.\n\n· 슬라이드 원고와 설정\n· 자동 백업(최근 3개 + 24시간 보관)\n· 번역 캐시\n· 섞인 언어 삭제 기록\n· 불러와 둔 성경 구절 모음 버튼(위쪽 알약·바로가기)\n\n내가 고친 성경 구절은 지워지지 않아요.\n지운 내용은 되돌릴 수 없으니, 필요한 원고는 백업·복구에서 파일로 저장해 두세요.\n\n계속할까요?";
   if (!(await macConfirm(wipeMsg, { title: "모든 데이터 삭제", ok: "모두 삭제", danger: true }))) return;
   const wasReady = stateReady;
   localWiped = true; stateReady = false; // 이 순간부터 자동 저장·캐시 저장이 아무것도 다시 쓰지 않음(구절 모음 위치가 다시 저장되지 않게 dbCur도 비움)
@@ -3176,8 +3176,29 @@ function computeFitScale(row) {
   } else { badge.removeAttribute("role"); badge.removeAttribute("tabindex"); badge.removeAttribute("aria-pressed"); badge.removeAttribute("title"); }
 }
 
-function recomputeAllFits() {
-  [...right.children].forEach(block => computeFitScale(block._row));
+// 슬라이드가 많으면 전부를 한 번에 계산하지 않아요(계산마다 화면 크기를 재서 멈칫함): 화면에 보이는 슬라이드를 먼저 하고,
+// 나머지는 프레임마다 8장씩. 결과가 바로 필요한 곳(자동 나눔·복사)은 recomputeAllFits(true) / flushFits()로 끝까지 계산.
+let fitQueue = [], fitRaf = 0;
+function flushFits() {
+  if (fitRaf) { cancelAnimationFrame(fitRaf); fitRaf = 0; }
+  const q = fitQueue; fitQueue = [];
+  q.forEach(b => { if (b.isConnected && b._row) computeFitScale(b._row); });
+}
+function recomputeAllFits(sync) {
+  if (fitRaf) { cancelAnimationFrame(fitRaf); fitRaf = 0; }
+  fitQueue = [];
+  const blocks = [...right.children];
+  if (sync === true || blocks.length <= 12) { blocks.forEach(block => computeFitScale(block._row)); return; }
+  const rr = right.getBoundingClientRect(), vis = [], rest = [];
+  blocks.forEach(b => { const r = b.getBoundingClientRect(); (r.bottom >= rr.top - 300 && r.top <= rr.bottom + 300 ? vis : rest).push(b); });
+  vis.forEach(block => computeFitScale(block._row));
+  fitQueue = rest;
+  const step = () => {
+    fitRaf = 0;
+    fitQueue.splice(0, 8).forEach(b => { if (b.isConnected && b._row) computeFitScale(b._row); });
+    if (fitQueue.length) fitRaf = requestAnimationFrame(step);
+  };
+  if (fitQueue.length) fitRaf = requestAnimationFrame(step);
 }
 const recomputeAllFitsSoon = debounce(recomputeAllFits, 60);
 
@@ -3188,6 +3209,7 @@ const recomputeAllFitsSoon = debounce(recomputeAllFits, 60);
 // 슬라이드 한 장 = 한 문단. 문단마다 언어별 글자(제외한 언어는 뺌, "( ) 복사" 언어는 괄호로 함께)와
 // 언어별 원문(byLang)을 함께 돌려준다. 번호(no)는 실제 슬라이드 번호.
 function collectSlidesForCopy() {
+  flushFits(); // 아직 계산이 남아 있으면 끝내고 복사
   const slides = [];
   [...right.children].forEach((block, i) => {
     const byLang = {};
@@ -3364,13 +3386,13 @@ function serializeState() {
 
 // ---------------------------------------------------------------------
 // 원고 보호: ① 준비가 끝나기 전엔 저장 안 함 ② 글이 있던 저장값을 빈 화면으로 덮어쓰기 직전 백업
-// ③ 1분마다 최근 12개 + 24시간 보관 1개 자동 백업 ④ 손상된 저장값은 지우지 않고 보관 + 최근 백업으로 자동 복구
+// ③ 5분마다 최근 3개 + 24시간 보관 1개 자동 백업 ④ 손상된 저장값은 지우지 않고 보관 + 최근 백업으로 자동 복구
 // ⑤ 창을 닫기 직전에 마지막 내용 저장 ⑥ 저장 실패 표시 ⑦ 파일로 내보내기/불러오기
 // ---------------------------------------------------------------------
 const BACKUP_KEY = "subtitleTool_backups_v1";
-const BACKUP_MAX = 12;         // 실시간(최근) 백업 개수
-const BACKUP_GAP_MS = 60000;   // 자동 백업은 최대 1분에 한 번
-const DAY_BACKUP_KEY = "subtitleTool_backup_day_v1"; // 24시간 보관 백업 1개(최근 백업 12개와 별도로 보관)
+const BACKUP_MAX = 3;          // 실시간(최근) 백업 개수(많을수록 저장할 때 멈칫하고 저장 공간을 먹어서 3개)
+const BACKUP_GAP_MS = 300000;  // 자동 백업은 최대 5분에 한 번
+const DAY_BACKUP_KEY = "subtitleTool_backup_day_v1"; // 24시간 보관 백업 1개(최근 백업 3개와 별도로 보관)
 const DAY_BACKUP_MS = 24 * 60 * 60 * 1000;
 let stateReady = false;      // initState가 끝나야 true (오류로 화면이 비었을 때 저장값을 덮어쓰지 않게)
 let stateDirty = false;      // 아직 저장 안 된 변경이 있을 때만 창 닫기 직전 저장(안 고친 오래된 탭이 다른 탭의 새 내용을 덮어쓰지 않게)
@@ -3468,7 +3490,7 @@ function saveStateNow() {
   if (appMode === "db") { saveDbNow(); return; } // DB 모드의 글은 슬라이드 저장값(STATE_KEY)에 절대 섞이지 않음
   try {
     const st = serializeState();
-    const oldRaw = localStorage.getItem(STATE_KEY);
+    const oldRaw = textCount(st) === 0 ? localStorage.getItem(STATE_KEY) : null; // 이전 저장값은 "글을 전부 비우는 저장"일 때만 필요(매번 큰 글을 읽지 않음)
     // 지금 글을 먼저 저장(백업이 공간을 다 써서 정작 현재 글이 저장 안 되는 일이 없게). 이전 내용은 위에서 읽어 둔 값으로 백업한다
     writeStateWithRoom(JSON.stringify(st));
     if (textCount(st) === 0 && oldRaw) { // 글을 전부 비우는 저장 → 이전 내용을 백업
@@ -3567,7 +3589,7 @@ function applyStateAndReload(st) {
     if (await macConfirm("파일 내용으로 바꿀까요? 지금 내용도 자동 백업에 남겨 둬요.", { title: "파일로 바꾸기", ok: "바꾸기" })) applyStateAndReload(st);
   });
 })();
-const saveStateDebounced = (() => { const d = debounce(saveStateNow, 400); return () => { stateDirty = true; d(); }; })();
+const saveStateDebounced = (() => { const d = debounce(saveStateNow, 700); return () => { stateDirty = true; d(); }; })();
 
 function restoreState(data) {
   isRestoring = true;

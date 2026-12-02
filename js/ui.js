@@ -84,7 +84,7 @@
     "＋ 목록에 담기":"＋ Add to list","추가할 구절":"Passages to add","이미 추가된 절이에요":"Already added","파란색 = 이미 추가된 절":"Blue = already added","목록에서 빼요":"Remove from list","더 담거나 [추가하기]를 눌러 한꺼번에 불러오세요.":"Add more, or press [Add] to load them all at once.",
     "＋ 구절 추가":"＋ Add verses","구절 추가":"Add verses","추가하기":"Add","불러온 구절":"Loaded passages","다른 성경·장·절을 함께 불러와요":"Load another Bible, chapter or verses too","눌러서 이 구절로 이동해요 (위의 성경·장·절이 이 구절 기준으로 바뀌어요)":"Click to jump to this passage (the Bible / Chapter / Verse boxes above switch to it)","이 구절을 화면에서 빼요 (고친 내용은 저장돼 있어요)":"Take this passage off the screen (your edits stay saved)","이 구절을 화면에서 빼요":"Take this passage off the screen","화면에서 뺐어요. 고친 내용은 저장돼 있어요.":"Taken off the screen. Your edits are still saved.","이미 불러온 절과 겹쳐요. 겹치지 않는 절을 골라 주세요.":"That overlaps verses already on screen. Pick verses that don't overlap.","⚠ 일부 장의 성경 데이터를 찾지 못했어요":"⚠ Couldn't find Bible data for some chapters","아직 데이터가 없어요":"No data yet",
     "슬라이드만 보기":"Slides only","슬라이드만":"Slides","툴팁":"Tips","사용 팁":"Tips","모든 사용 팁 보기":"Show all tips","편집":"Edit","편집 화면":"Editor view","편집 화면으로":"Back to editor","왼쪽 원고 칸을 숨기고 슬라이드만 크게 봐요 (끄기: Esc)":"Hide the script columns and view slides only (turn off: Esc)","왼쪽 원고 칸을 다시 보여 줘요 (Esc)":"Show the script columns again (Esc)",
-    "취소":"Cancel","모두 삭제":"Delete all","삭제":"Delete","지우기":"Clear","복구":"Restore","바꾸기":"Replace",
+    "취소":"Cancel","모두 삭제":"Delete all","삭제":"Delete","지우기":"Clear","복구":"Restore","바꾸기":"Replace","슬라이드에서 제외하거나 ( ) 복사로 둔 언어는 처음에 체크가 빠져 있어요. 필요하면 직접 체크하세요.":"Languages set to Exclude or ( ) copy start unchecked. Tick them if you want them split too.",
     "수정한 성경 구절 삭제":"Delete your Bible verse edits","성경 구절은 Ctrl/⌘+클릭으로 고르거나 지울 수 없어요. 구절을 눌러 고른 뒤 Delete를 누르거나 슬라이드의 ✕를 써 주세요.":"Bible verses can't be picked or deleted with Ctrl/⌘+click. Click the verse to select it, then press Delete, or use the ✕ on the slide.","백업으로 복구":"Restore backup","파일로 바꾸기":"Replace with file",
     "⚠ 저장 공간 부족":"⚠ Storage almost full","브라우저 저장 공간 사용량":"Browser storage used",
     "저장 공간이 부족해요. 눌러서 백업·복구를 열어요":"Storage is almost full. Click to open Backup · Restore",
@@ -121,7 +121,7 @@
     "확인":"OK","전체 텍스트":"Full text","복사":"Copy","닫기":"Close","백업 · 복구":"Backup · Restore",
     "글은 이 브라우저에 자동 저장돼요. 브라우저 데이터를 지우거나 다른 브라우저·다른 파일 위치로 열면 보이지 않으니, 중요한 원고는 파일로도 받아 두세요.":"Your text is auto-saved in this browser. It won't appear if you clear browser data or open the file from another browser or location, so save important scripts to a file too.",
     "파일로 저장":"Save to file","파일에서 불러오기":"Load from file","자동 백업":"Auto backups",
-    "(최근 12개 · 1분마다 · 24시간 보관 1개 · 지우기·복구 직전 내용도 여기에 남아요)":"(latest 12 · every 1 min · 1 kept for 24 hours · content from just before clearing/restoring is kept here too)",
+    "(최근 3개 · 5분마다 · 24시간 보관 1개 · 지우기·복구 직전 내용도 여기에 남아요)":"(latest 3 · every 5 min · 1 kept for 24 hours · content from just before clearing/restoring is kept here too)",
     "ℹ️ 시작 안내":"ℹ️ Getting started","서버 안내":"Server guide",
     "번역 서버 확인 중":"Checking translation server","번역 서버 연결 안 됨":"Translation server not connected",
     "번역 서버 오류":"Translation server error","번역 서버 응답 이상":"Translation server bad response",
@@ -372,14 +372,16 @@
     const list = []; while (w.nextNode()) list.push(w.currentNode);
     list.forEach(txt);
   }
-  new MutationObserver(ms => {
+  // 화면 전체를 감시하는 장치는 English일 때만 켜요(한국어일 때는 쓸 일이 없는데도 모든 화면 변화를 받아서 앱이 느려짐)
+  const langMo = new MutationObserver(ms => {
     if (lang !== "en") return;
     for (const m of ms) {
       if (m.type === "childList") m.addedNodes.forEach(pass);
       else if (m.type === "characterData") txt(m.target);
       else if (m.type === "attributes") attr(m.target, m.attributeName);
     }
-  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  });
+  const watchLang = on => { langMo.disconnect(); if (on) langMo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }); };
 
   const _confirm = window.confirm; window.confirm = m => _confirm.call(window, lang === "en" ? T(String(m)) : m);
   const _alert = window.alert; window.alert = m => _alert.call(window, lang === "en" ? T(String(m)) : m);
@@ -388,6 +390,7 @@
   const btns = document.querySelectorAll(".lang-toggle");
   function setLang(l, save) {
     lang = l;
+    watchLang(false); // 아래에서 글자를 바꾸는 동안에는 감시를 잠깐 끔(바뀐 글자를 다시 처리하지 않게)
     if (save) try { localStorage.setItem(KEY, l); } catch (e) {}
     document.documentElement.lang = l;
     document.title = l === "en" ? T(koTitle) : koTitle;
@@ -396,6 +399,7 @@
     try { macSyncs.forEach(f => f()); } catch (e) { /* 06-bible-db.js 전이면 건너뜀 */ } // 성경 이름 등 코드로 만든 글자도 새 언어로
     // 아이콘 함수(01-core.js)를 못 찾는 상황(파일 일부만 옛 버전일 때)에도 언어 전환 버튼이 멈추지 않도록 글자만이라도 바꿈
     btns.forEach(b => { b.innerHTML = (typeof icon === "function" ? icon("globe") : "") + (l === "en" ? "English" : "한국어"); });
+    watchLang(l === "en");
   }
   btns.forEach(b => b.addEventListener("click", () => setLang(lang === "en" ? "ko" : "en", true)));
   setLang(lang, false);
@@ -1255,13 +1259,16 @@
   window.openAutoSplitDialog = function (ctx) {
     const md = frame("슬라이드 자동 나눔", "글자가 넘치는 슬라이드를 문장 단위로 나눠요. 나눌 언어를 고르면, 고른 언어끼리 문장 수가 같은 슬라이드만 나뉘어요. 아직 아무것도 바뀌지 않았고, [나누기]를 눌러야 나뉘어요.");
     md.classList.add("as-modal");
-    const sel = new Set(ctx.langs.map(l => l.code));
+    // 처음 체크: 슬라이드에 올려 둔 언어만(설정에서 "제외"·"( ) 복사"로 둔 언어는 체크를 뺌). 직접 체크하면 나눌 수 있음
+    const sel = new Set(ctx.langs.filter(l => !l.mode || l.mode === "on").map(l => l.code));
+    if (!sel.size) ctx.langs.forEach(l => sel.add(l.code)); // 전부 빠져 있으면 아무것도 안 나뉘므로 전부 체크
     const pick = el("div", "as-pick"); pick.appendChild(el("span", "as-pick-label", "나눌 언어"));
     ctx.langs.forEach(l => {
       const lab = el("label", "as-lang"); lab.dataset.lang = l.code;
-      const cb = el("input"); cb.type = "checkbox"; cb.checked = true;
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = sel.has(l.code);
       cb.addEventListener("change", () => { if (cb.checked) sel.add(l.code); else sel.delete(l.code); render(); });
       lab.append(cb, el("span", "as-dot"), el("span", "", l.label));
+      if (l.mode === "hid" || l.mode === "paren") { lab.append(el("span", "as-mode", l.mode === "hid" ? "제외" : "( ) 복사")); lab.title = "설정에서 " + (l.mode === "hid" ? "제외" : "( ) 복사") + "로 둔 언어예요. 체크하면 이 언어도 나눠요"; }
       pick.appendChild(lab);
     });
     let per = 2; // 한 슬라이드에 넣을 문장 수: 2문장씩(기본) / 1문장씩(2문장씩 나눠도 글자가 너무 클 때)
@@ -1319,7 +1326,9 @@
       yes.disabled = !n;
     }
     render();
-    md.append(fitSum, pick, perBox, stopLab, wrap, note, sum, act);
+    const offN = ctx.langs.filter(l => l.mode === "hid" || l.mode === "paren").length;
+    const modeHint = offN ? el("p", "patch-sub as-note", "슬라이드에서 제외하거나 ( ) 복사로 둔 언어는 처음에 체크가 빠져 있어요. 필요하면 직접 체크하세요.") : null;
+    md.append(...[fitSum, pick, modeHint, perBox, stopLab, wrap, note, sum, act].filter(Boolean));
     const sheet = mount(md, yes.disabled ? no : yes);
     sheet.after = ok => { if (ok) ctx.run(new Set(sel), per, stop); };
     no.addEventListener("click", () => sheet.close(false));
