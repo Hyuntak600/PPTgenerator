@@ -3164,8 +3164,8 @@ function computeFitScale(row) {
 
   badge.style.display = "block";
   const tag = isCustom ? "개별 · " : "";
-  // 넘치면(줄여야 하면) 배지가 눌려요: 넘치는 동안은 빨간색 "85pt · →84 바꾸기"(누르면 줄임), 바꾼 뒤에는 초록색 "84 → 85 되돌리기"(누르면 원래대로)
-  badge.textContent = `${tag}${totalLines}줄 · ` + (need ? (on ? `${effPt} → ${targetPt} 되돌리기` : `${targetPt}pt · →${sugPt} 바꾸기`) : `${effPt}pt`);
+  // 넘치면(줄여야 하면) 배지가 눌려요: 넘치는 동안은 빨간색 "85pt → 84pt로 바꾸기"(누르면 줄임), 바꾼 뒤에는 파란색 "84pt → 85pt 되돌리기"(누르면 원래대로)
+  badge.textContent = `${tag}${totalLines}줄 · ` + (need ? (on ? `${effPt}pt → ${targetPt}pt 되돌리기` : `${targetPt}pt → ${sugPt}pt로 바꾸기`) : `${effPt}pt`);
   row._needFit = need;
   badge.classList.toggle("out-of-range", need);
   badge.classList.toggle("clickable", need);
