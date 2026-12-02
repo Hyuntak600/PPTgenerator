@@ -129,9 +129,12 @@ macConfirm._n = 0;
   const VISIT_KEY = "subtitleFirstVisit";
   function checkFirstVisit() {
     try {
-      if (localStorage.getItem(VISIT_KEY) || localStorage.getItem(SEEN_KEY) || localStorage.getItem("subtitlePatchNotesSeen") || localStorage.getItem("subtitleTool_state_v1")) return false;
+      if (localStorage.getItem(VISIT_KEY)) return false;
+      // 예전부터 쓰던 흔적(저장된 원고 · 안내 창 기록)이 있으면 처음이 아님. 이때도 "다녀감"을 기록해 둬서,
+      // 나중에 [모든 데이터 삭제]로 원고가 사라져도 처음 온 사람으로 바뀌지 않게 함
+      const old = localStorage.getItem(SEEN_KEY) || localStorage.getItem("subtitlePatchNotesSeen") || localStorage.getItem("subtitleTool_state_v1");
       localStorage.setItem(VISIT_KEY, "1"); // 먼저 기억해 두면 이번에 어떻게 닫든 다음부터는 안 뜸
-      return true;
+      return !old;
     } catch (e) { return false; }
   }
   window.__firstVisit = checkFirstVisit();
@@ -562,7 +565,6 @@ async function checkLibreTranslateConnection(silent) {
       await probeServer(); renderEngineInfo();
       if (chs === "ready") {
         setLtChip("ok", "브라우저 번역 사용 중", "브라우저 내장 번역(서버 필요 없음)");
-        if (!silent) showLtBanner("브라우저 내장 번역을 쓰고 있어요. 서버를 따로 켜지 않아도 돼요.", true);
       } else {
         const n = chPairsLast.filter(p => p.s === "downloadable" || p.s === "downloading").length;
         setLtChip("warn", chAutoArmed ? "모델 " + n + "개 남음 · 아무 곳이나 누르면 이어받기" : "번역 모델 받기 · " + n + "개 남음 (눌러 주세요)", chStatusText(chs));
@@ -573,7 +575,6 @@ async function checkLibreTranslateConnection(silent) {
     }
     ltInfo.server = "check"; renderEngineInfo();
     if (!silent) setLtChip("check", "번역 서버 확인 중");
-    banner("LibreTranslate 서버 연결 확인 중...", false);
     let res;
     try {
       res = await fetchWithTimeout(`${LIBRETRANSLATE_URL}/languages`, 5000);
@@ -627,9 +628,8 @@ async function checkLibreTranslateConnection(silent) {
     }
     ltInfo.server = "ok"; ltInfo.serverText = "연결됨 · " + LIBRETRANSLATE_URL; renderEngineInfo();
     setLtChip("ok", "번역 서버 연결됨", LIBRETRANSLATE_URL);
-    if (!silent) {
-      showLtBanner(`LibreTranslate 서버(${LIBRETRANSLATE_URL}) 연결 정상, 필요한 언어 모델도 모두 설치돼 있습니다.`, true);
-    }
+    hideLtBanner(); // 정상일 때는 배너를 띄우지 않고, 혹시 떠 있으면 바로 접음
+    // 연결이 정상일 때는 배너를 띄우지 않아요(위쪽 칩의 초록 점으로만 보여 줌). 문제가 있을 때만 배너가 떠요.
   } finally {
     ltBusy = false;
   }
@@ -1327,7 +1327,7 @@ function applyFilterPlan(plan) {
   } finally { isRestoring = false; }
   act.forEach(({ col }) => { renumberColumn(col); resetColSelPreview(col); });
   syncSlides(); refreshInfo(); saveStateDebounced();
-  showToast("다른 언어로 보이는 " + plan.dropTotal + "줄을 뺐어요." + (plan.skipped.length ? " " + skipTip : "") + " (되돌리기: Ctrl/⌘+Z)" + (logged ? " 지운 글자는 데이터 ▾ → 섞인 언어 삭제 기록에서 다시 볼 수 있어요." : " ⚠ 저장 공간이 모자라 삭제 기록은 남기지 못했어요. 🛡️ 백업·복구의 자동 백업을 확인하세요."), !logged, 8000);
+  showToast("다른 언어로 보이는 " + plan.dropTotal + "줄을 뺐어요." + (plan.skipped.length ? " " + skipTip : "") + " (되돌리기: Ctrl/⌘+Z)" + (logged ? " 지운 글자는 데이터 ▾ → 섞인 언어 삭제 기록에서 다시 볼 수 있어요." : " ⚠ 저장 공간이 모자라 삭제 기록은 남기지 못했어요. 백업·복구의 자동 백업을 확인하세요."), !logged, 8000);
 }
 function filterOtherLanguages() {
   if (appMode !== "slide") return;
@@ -1506,7 +1506,7 @@ async function clearLanguageAll(code) {
   const filled = boxes.filter(b => NON_BLANK.test(b._ta.value));
   if (!filled.length) { showToast(meta.label + " 칸에 지울 글이 없어요."); return; }
   const refCount = col.querySelectorAll(":scope > .box[data-ref]").length;
-  if (!(await macConfirm(meta.label + " 칸의 글 " + filled.length + "조각을 전부 지울까요?" + (refCount ? " (성경 구절 줄은 그대로 남아요)" : "") + "\n다른 언어 칸은 그대로예요. 되돌리기: Ctrl/⌘+Z 또는 🛡️ 백업·복구", { title: meta.label + " 전체 조각 삭제", ok: "전체 조각 삭제", danger: true }))) return;
+  if (!(await macConfirm(meta.label + " 칸의 글 " + filled.length + "조각을 전부 지울까요?" + (refCount ? " (성경 구절 줄은 그대로 남아요)" : "") + "\n다른 언어 칸은 그대로예요. 되돌리기: Ctrl/⌘+Z 또는 백업·복구", { title: meta.label + " 전체 조각 삭제", ok: "전체 조각 삭제", danger: true }))) return;
   if (appMode !== "slide") return;
   syncSlides(); // 확인 창이 떠 있는 동안 바뀐 글까지 반영
   const before = serializeState(); if (textCount(before) > 0) pushBackup(before, meta.label + " 전체 조각 삭제 직전", true);
@@ -2198,7 +2198,7 @@ redoBtn.addEventListener("click", redo);
 function deletePicked() {
   [...picked].forEach(b => { if (b.dataset.ref) setPicked(b, false); }); // 혹시 섞여 있어도 성경 조각은 여기서 지우지 않음
   const n = picked.size; if (!n) return;
-  if (appMode === "slide" && [...picked].some(b => NON_BLANK.test(b._ta.value))) { // 글이 든 조각을 지우기 직전 상태를 자동 백업(새로고침 후에도 🛡️ 백업·복구에서 되돌릴 수 있게)
+  if (appMode === "slide" && [...picked].some(b => NON_BLANK.test(b._ta.value))) { // 글이 든 조각을 지우기 직전 상태를 자동 백업(새로고침 후에도 백업·복구에서 되돌릴 수 있게)
     const before = serializeState(); if (textCount(before) > 0) pushBackup(before, "조각 삭제 직전", true);
   }
   pushUndo(n > 1 ? n + "개 조각 삭제" : "조각 삭제");
@@ -2227,7 +2227,7 @@ function deletePicked() {
   clearPicked();
   left.querySelectorAll(":scope > .col").forEach(c => { renumberColumn(c); resetColSelPreview(c); });
   syncSlides(); refreshInfo(); saveStateDebounced();
-  showToast(n + "개 조각을 지웠어요. Ctrl/⌘+Z 또는 🛡️ 백업·복구에서 되돌릴 수 있어요.");
+  showToast(n + "개 조각을 지웠어요. Ctrl/⌘+Z 또는 백업·복구에서 되돌릴 수 있어요.");
 }
 document.addEventListener("keydown", e => {
   if (imeBusy(e) || document.querySelector(".patch-overlay.open")) return;
@@ -2251,12 +2251,14 @@ document.addEventListener("keydown", e => {
 // 반대로 불러와 둔 성경 구절 모음 버튼(DB_SEL_KEY: 위쪽 알약·불러오기 창의 바로가기)은 함께 지우고, 화면에 떠 있는 것도 바로 없앤다.
 // 홈페이지에 배포된 원본 DB(bibleDB 폴더의 장 파일)도 읽기만 하고 쓰거나 지우는 코드가 없다.
 // 이 도구 것이 아닌 저장값(같은 주소의 다른 사이트)도 건드리지 않는다.
-const keepOnWipe = k => k.startsWith(DB_KEY);
+// 시작 안내·패치노트·사파리 안내를 이미 봤다는 기록(subtitleFirstVisit · subtitleStartGuideSeen · subtitlePatchNotesSeen · safariNoteSeen)은 지우지 않는다 → 전체 삭제 뒤에도 처음 온 사람으로 보지 않음.
+const keepOnWipe = k => k.startsWith(DB_KEY) || k === "subtitleTool_safariNoteSeen"; // 수정한 구절 · 이미 본 안내 기록은 지우지 않아서, 전체 삭제 뒤에도 처음 온 사람처럼 안내가 다시 뜨지 않음
 async function wipeSlideLocalData() {
   const wipeMsg = "이 PC의 브라우저에 저장된 로컬 데이터를 지워요.\n\n· 슬라이드 원고와 설정\n· 자동 백업(최근 12개 + 24시간 보관)\n· 번역 캐시\n· 섞인 언어 삭제 기록\n· 불러와 둔 성경 구절 모음 버튼(위쪽 알약·바로가기)\n\n내가 고친 성경 구절은 지워지지 않아요.\n지운 내용은 되돌릴 수 없으니, 필요한 원고는 백업·복구에서 파일로 저장해 두세요.\n\n계속할까요?";
   if (!(await macConfirm(wipeMsg, { title: "모든 데이터 삭제", ok: "모두 삭제", danger: true }))) return;
   const wasReady = stateReady;
   localWiped = true; stateReady = false; // 이 순간부터 자동 저장·캐시 저장이 아무것도 다시 쓰지 않음(구절 모음 위치가 다시 저장되지 않게 dbCur도 비움)
+  try { localStorage.setItem("subtitleFirstVisit", "1"); } catch (e) { /* 무시 */ } // 삭제 뒤에도 처음 온 사람으로 보지 않도록 미리 남김
   let n = 0;
   try {
     Object.keys(localStorage).forEach(k => {
@@ -2296,7 +2298,7 @@ async function resetAll() {
   }
   saveStateNow();
   refreshInfo();
-  showToast("처음 상태로 되돌렸어요. 지우기 직전 내용은 🛡️ 백업·복구에서 되돌릴 수 있어요.");
+  showToast("처음 상태로 되돌렸어요. 지우기 직전 내용은 백업·복구에서 되돌릴 수 있어요.");
 }
 document.getElementById("resetBtn").addEventListener("click", resetAll);
 
@@ -2409,7 +2411,7 @@ function deleteSlide(i) {
   if (i < slideOpts.length) slideOpts.splice(i, 1); // 슬라이드별 글자 크기·정렬도 같이 당김
   left.querySelectorAll(":scope > .col").forEach(col => { renumberColumn(col); resetColSelPreview(col); });
   syncSlides(); refreshInfo(); saveStateDebounced();
-  showToast(refDisplay(ref) + " 슬라이드를 지웠어요. Ctrl/⌘+Z 또는 🛡️ 백업·복구에서 되돌릴 수 있어요.");
+  showToast(refDisplay(ref) + " 슬라이드를 지웠어요. Ctrl/⌘+Z 또는 백업·복구에서 되돌릴 수 있어요.");
 }
 function moveSlide(i, d) {
   const j = i + d, n = right.children.length;
@@ -2700,8 +2702,8 @@ function syncFontCqhVars() {
 // 슬라이드 밑 확인 패널: 줄마다 왼쪽엔 언어 이름, 오른쪽엔 "미리보기 번역 언어"(한국어/English, 툴바 설정)로
 // 번역한 문장만 보여준다(원문은 반복하지 않음). 그 언어 자체인 줄은 원문이 곧 그 언어 글이라 그대로 보여준다.
 // (글이 바뀐 줄만, 타이핑이 잠깐 멈춘 뒤에 요청 / 같은 문장은 캐시에서 즉시 표시)
-// ---- 슬라이드 밑 [일치율]: 슬라이드에 올라간 언어들의 번역문(미리보기 번역 언어, 기본 English)이 서로 얼마나 같은지 ----
-//  - 비교 대상: 글이 있고 슬라이드에 들어간 언어(제외·( ) 복사만 언어는 뺌). 번역이 끝난 줄만 비교하고, 하나라도 번역 중이면 "계산 중…"
+// ---- 슬라이드 밑 [일치율]: 글이 있는 언어들의 번역문(미리보기 번역 언어, 기본 English)이 서로 얼마나 같은지 ----
+//  - 비교 대상: 글이 있는 모든 언어(슬라이드에서 제외했거나 ( ) 복사만 하는 언어도 포함). 번역이 끝난 줄만 비교하고, 하나라도 번역 중이면 "계산 중…"
 //  - 점수(너그러운 방식): 조사·관사·be동사 같은 군말은 빼고 "내용 단어(명사 위주)"만 비교한다. 같은 말의 변형(forgive/forgiveness, 하나님/하나님의)과 비슷하게 시작하는 단어는 같은 단어로 쳐서,
 //    자동 번역이 표현을 조금 다르게 골라도 같은 문맥이면 거의 일치로 본다. 길이가 달라도 겹치는 비율은 짧은 쪽을 기준으로 세고(길이 차이는 조금만 깎음),
 //    문장이 둘 이상이면 문장끼리 가장 잘 맞는 쌍으로도 계산해 둘 중 높은 값을 쓴다. 언어가 셋 이상이면 모든 쌍의 평균
@@ -2996,7 +2998,7 @@ function updateMatchBadge(check) {
   const el = check && check._match; if (!el) return;
   const items = []; let pending = false, failed = false;
   check.querySelectorAll(".chk-line").forEach(line => {
-    if (line.classList.contains("hid") || line.classList.contains("par") || !line._orig) return; // 슬라이드에 안 올라간 언어·빈 언어는 비교하지 않음
+    if (!line._orig) return; // 빈 언어만 비교하지 않음. 슬라이드에서 제외했거나 ( )로 뺀 언어도 글이 있으면 일치율에 넣어 봄
     if (line._text.classList.contains("err")) { failed = true; return; }
     if (!line._shown || line._text.classList.contains("busy")) { pending = true; return; }
     items.push({ code: line.dataset.lang, units: simUnits(line._text.textContent), raw: line._text.textContent, n: sentCount(line._orig), line });
@@ -3162,8 +3164,8 @@ function computeFitScale(row) {
 
   badge.style.display = "block";
   const tag = isCustom ? "개별 · " : "";
-  // 넘치면(줄여야 하면) 배지가 빨갛고 눌려요: 넘치는 동안은 "85 → 84pt"(누르면 줄임), 줄인 뒤에는 "84pt"(누르면 원래대로)
-  badge.textContent = `${tag}${totalLines}줄 · ` + (need && !on ? `${targetPt} → ${sugPt}pt` : `${effPt}pt`);
+  // 넘치면(줄여야 하면) 배지가 눌려요: 넘치는 동안은 빨간색 "85pt · →84 바꾸기"(누르면 줄임), 바꾼 뒤에는 초록색 "84 → 85 되돌리기"(누르면 원래대로)
+  badge.textContent = `${tag}${totalLines}줄 · ` + (need ? (on ? `${effPt} → ${targetPt} 되돌리기` : `${targetPt}pt · →${sugPt} 바꾸기`) : `${effPt}pt`);
   row._needFit = need;
   badge.classList.toggle("out-of-range", need);
   badge.classList.toggle("clickable", need);
@@ -3431,7 +3433,7 @@ function writeStateWithRoom(json) {
     try {
       localStorage.setItem(STATE_KEY, json);
       backupSqueezed = true; updateStorageWarn(true);
-      showToast("저장 공간이 거의 차서 번역 캐시·오래된 백업을 정리했어요. 🛡️ 백업·복구에서 파일로 저장해 두세요.", true);
+      showToast("저장 공간이 거의 차서 번역 캐시·오래된 백업을 정리했어요. 백업·복구에서 파일로 저장해 두세요.", true);
       return;
     } catch (e) { /* 계속 */ }
   }
@@ -3456,7 +3458,7 @@ function pushBackup(st, why, force) {
     backupSqueezed = kept < want.length;
     if (backupSqueezed && !warnedSqueeze) {
       warnedSqueeze = true;
-      showToast(kept ? "저장 공간이 모자라 오래된 자동 백업을 줄였어요. 🛡️ 백업·복구에서 파일로 저장해 두세요." : "저장 공간이 가득 차서 자동 백업을 못 하고 있어요. 🛡️ 백업·복구에서 파일로 저장해 두세요.", true);
+      showToast(kept ? "저장 공간이 모자라 오래된 자동 백업을 줄였어요. 백업·복구에서 파일로 저장해 두세요." : "저장 공간이 가득 차서 자동 백업을 못 하고 있어요. 백업·복구에서 파일로 저장해 두세요.", true);
     }
     updateStorageWarn(true);
   } catch (e) { backupSqueezed = true; updateStorageWarn(true); /* 백업 저장 실패는 본 저장을 막지 않음 */ }
@@ -3697,7 +3699,7 @@ let dbSegs = [], dbActive = 0;  // 화면에 올린 구절 범위들 [{en,ch,v,v
 const DB_MAX_UNITS = 400;       // 한 화면에 올릴 수 있는 절 수 상한(너무 많으면 화면이 느려져서)
 const dbChapSeen = new Map(); // "책|장" → 내용이 있는 절 수(열어 본 장만 앎)
 let dbVerseHas = new Set();   // 지금 장에서 초안 또는 장 파일에 내용이 있는 절 번호
-dbVerse.title = "절 고르기: 시작 절 → 끝 절을 차례로 누르거나 [장 전체] · ✎ 표시: 고쳤고 아직 안 보낸 절 · ✓ 표시: 고친 뒤 보냈다고 표시한 절 — 🧩 DB 코드 복사 ② 아직 안 보낸 것에서 모아 관리자에게 보내 주세요";
+dbVerse.title = "절 고르기: 시작 절 → 끝 절을 차례로 누르거나 [장 전체] · ✎ 표시: 고쳤고 아직 안 보낸 절 · ✓ 표시: 고친 뒤 보냈다고 표시한 절 — DB 코드 복사 ② 아직 안 보낸 것에서 모아 관리자에게 보내 주세요";
 dbRoot.dataset.mode = "slide";
 
 function dbRead() {
@@ -4975,7 +4977,7 @@ function dbChapterEntries(en, ch) { // [[절, 페이지들]...] — 절마다 �
   return [...by.entries()].filter(e => e[1].length).sort((a, b) => a[0] - b[0]);
 }
 // 아직 안 보낸 수정 모으기: 절마다 "마지막 수정 시각"(o.t)과 "보냈다고 표시한 시각"(o.s)을 견줘, 수정이 더 나중인(또는 보낸 기록이 없는) 절만
-// 날짜와 상관없이 책·장·절 순서로 모아 장별로 묶어 보여 줌. [✅ 보냈어요]를 누르면 그 절들의 o.s가 지금 시각으로 찍힘 → 다시 고친 절만 다시 모임
+// 날짜와 상관없이 책·장·절 순서로 모아 장별로 묶어 보여 줌. [보냈어요]를 누르면 그 절들의 o.s가 지금 시각으로 찍힘 → 다시 고친 절만 다시 모임
 const dbInclSent = document.getElementById("dbInclSent"), dbInclWrap = document.getElementById("dbInclWrap"), dbSentBtn = document.getElementById("dbSentBtn");
 function dbToday() { const t = new Date(), p = x => String(x).padStart(2, "0"); return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()); }
 function dbUnsentList() { // {list:[{en,ch,v,pages,unsent}], unsent: 안 보낸 절 수, sent: 보냈다고 표시한 절 수}
@@ -5041,7 +5043,7 @@ function refreshDbCode() {
   if (dbScope === "unsent") {
     const r = dbUnsentList();
     dbCodeSub.textContent = r.unsent
-      ? "아직 안 보낸 수정 " + r.unsent + "절을 날짜와 상관없이 모두 모았어요. 복사해서 관리자 이메일(" + APP_CONFIG.adminEmail + ") 혹은 카카오톡으로 보낸 뒤 [✅ 보냈어요]를 눌러 주세요. 보낸 뒤 다시 고친 절은 다시 모여요."
+      ? "아직 안 보낸 수정 " + r.unsent + "절을 날짜와 상관없이 모두 모았어요. 복사해서 관리자 이메일(" + APP_CONFIG.adminEmail + ") 혹은 카카오톡으로 보낸 뒤 [보냈어요]를 눌러 주세요. 보낸 뒤 다시 고친 절은 다시 모여요."
         + (dbInclSent.checked && r.sent ? " (이미 보낸 " + r.sent + "절 포함)" : "")
       : "아직 안 보낸 수정이 없어요 ✓" + (!r.sent ? "" : dbInclSent.checked ? " (아래는 이미 보낸 " + r.sent + "절이에요)" : " (이미 보낸 " + r.sent + "절은 [보낸 것도 포함]을 체크하면 다시 볼 수 있어요)");
     dbSentBtn.disabled = !r.unsent;
@@ -5086,7 +5088,7 @@ document.getElementById("dbCodeCopy").addEventListener("click", () => {
 document.getElementById("dbCodeClose").addEventListener("click", () => dbCodeOverlay.classList.remove("open"));
 dbCodeOverlay.addEventListener("click", e => { if (e.target === dbCodeOverlay) dbCodeOverlay.classList.remove("open"); });
 
-// ---- 📋 복사 창 (성경 DB 모드): 성경 → 장 → 절 범위를 성경 불러오기와 같은 맥 스타일 선택기로 고름 ----
+// ---- 복사 창 (성경 DB 모드): 성경 → 장 → 절 범위를 성경 불러오기와 같은 맥 스타일 선택기로 고름 ----
 // 문단 하나 = 한 페이지: 맨 위에 "책 이름 장:절", 그 아래 언어마다 한 줄, 문단 사이는 빈 줄. 한 절이 여러 페이지면 16 (a) · 16 (b)처럼 나뉨.
 const ccBook = document.getElementById("ccBook"), ccChap = document.getElementById("ccChap"), ccFrom = document.getElementById("ccFrom"), ccTo = document.getElementById("ccTo");
 let ccSeq = 0, ccInited = false, ccLoaded = false, ccItems = [];
@@ -5213,7 +5215,7 @@ function ctPickText(sel) {
   const NOT_FOUND = "이 구간은 체험용 번역표에 없어요. 다른 구간을 드래그해 보세요.";
   const LOAD_FAIL = "체험용 번역표를 불러오지 못했어요. 페이지를 새로고침해 주세요.";
 
-  // ─ 개발용 "📼 번역기 출력 기록": 평소엔 받지 않고, 개발용 줄이 보이는 상태에서 버튼을 처음 누를 때만 불러온다 ─
+  // ─ 개발용 "번역기 출력 기록": 평소엔 받지 않고, 개발용 줄이 보이는 상태에서 버튼을 처음 누를 때만 불러온다 ─
   // 주소 끝에 ?welrec 를 붙여 열면 숨겨 둔 개발용 줄이 나타난다(예: PPTgenerator.html?welrec).
   const recBtn = document.getElementById("welRecBtn");
   const recRow = document.querySelector("[data-devonly]");

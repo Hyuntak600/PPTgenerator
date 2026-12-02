@@ -485,8 +485,7 @@
 #autoTransOverlay .at-row label{display:inline-flex; align-items:center; gap:5px; font-size:.8rem; cursor:pointer;}
 #autoTransOverlay .at-status{font-size:.74rem; color:var(--sub); flex:1 1 auto; min-width:0; text-align:left; margin-right:auto;}
 #autoTransOverlay .at-actions,#autoTransHelpOverlay .at-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:14px;}
-#autoTransOverlay .at-actions .patch-close-btn{background:linear-gradient(#e8574d,#c93a30); color:#fff;}
-#autoTransOverlay .at-actions .patch-close-btn:hover{filter:brightness(1.08);}`;
+`;
   document.head.appendChild(st);
 
   const overlay = el("div", "patch-overlay"); overlay.id = "autoTransOverlay";
