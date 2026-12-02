@@ -113,8 +113,9 @@
   const BATCH_PIECES = 10, BATCH_CHARS = 2500, CONTEXT = 3;
 
   // 용어집: 교회 고정 용어. 칸을 비워 둔 언어(zh/id 등)는 지정하지 않은 것이라 모델이 일반 개신교 표현으로 번역해요.
-  // 고치는 법: 줄 하나 = 용어 하나. { ko: "한국어", en: "영어", zh: "중국어" } 형태로 추가·수정하세요.
-  const GLOSSARY = [
+  // 아래는 "기본값"이에요. [자동 번역] 창의 번역 용어집 표에서 칸을 눌러 고치면 이 브라우저(localStorage "subtitleAiGlossary")에 저장되고,
+  // 번역할 때 지침(glossaryRule)에는 저장된 값이 들어가요. 기본값으로 되돌리려면 표 아래 [기본값으로].
+  const GLOSSARY0 = [
     { ko: "성령", en: "Holy Spirit" },
     { ko: "목장", en: "house church", zh: "牧场" },
     { ko: "목자", en: "shepherd", zh: "牧者" },
@@ -124,11 +125,33 @@
     { ko: "일꾼모임", en: "worker's meeting" },
     { ko: "복음반", en: "gospel class" },
   ];
-  // 호칭: 이름 앞뒤에 붙는 형제/자매
-  const TITLES = [
+  // 호칭: 이름 앞뒤에 붙는 형제/자매 (exKo·exEn은 지침에 넣는 예시라 표에서 고치지 않아요)
+  const TITLES0 = [
     { ko: "~형제", en: "brother ~", exKo: "김철수 형제", exEn: "Brother Kim Chul-soo" },
     { ko: "~자매", en: "sister ~", exKo: "김영희 자매", exEn: "Sister Kim Young-hee" },
   ];
+  const GLOSS_STORE = "subtitleAiGlossary";
+  const glossCodes = () => (typeof LANGS !== "undefined" && Array.isArray(LANGS) ? LANGS.map(l => l.code) : ["ko", "zh", "en", "id"]);
+  const cleanCell = v => (typeof v === "string" ? v.replace(/\s*[\r\n]+\s*/g, " ").trim().slice(0, 80) : "");
+  const cleanRow = r => { const o = {}; glossCodes().forEach(c => { o[c] = cleanCell(r && r[c]); }); return o; };
+  const GLOSSARY = GLOSSARY0.map(r => Object.assign({}, r)), TITLES = TITLES0.map(r => Object.assign({}, r));
+  function glossDefaults() {
+    GLOSSARY.length = 0; GLOSSARY0.forEach(r => GLOSSARY.push(Object.assign({}, r)));
+    TITLES.length = 0; TITLES0.forEach(r => TITLES.push(Object.assign({}, r)));
+  }
+  (function loadGloss() { // 저장된 값이 있으면 기본값 대신 씀(깨졌거나 없으면 기본값 그대로)
+    try {
+      const o = JSON.parse(localStorage.getItem(GLOSS_STORE) || "null");
+      if (o && Array.isArray(o.g)) { GLOSSARY.length = 0; o.g.filter(r => r && typeof r === "object").forEach(r => GLOSSARY.push(cleanRow(r))); }
+      if (o && Array.isArray(o.t)) o.t.forEach((r, i) => { if (TITLES[i] && r && typeof r === "object") Object.assign(TITLES[i], cleanRow(r)); });
+    } catch (e) { /* 기본값 */ }
+  })();
+  function saveGloss() {
+    try {
+      const g = GLOSSARY.map(cleanRow).filter(r => Object.values(r).some(Boolean)), t = TITLES.map(cleanRow);
+      localStorage.setItem(GLOSS_STORE, JSON.stringify({ v: 1, g, t }));
+    } catch (e) { /* 저장 못 해도 이번 화면에서는 쓰임 */ }
+  }
 
   // AI 프롬프트(추가 지침): [자동 번역] 창에서 직접 적은 글을 지침 맨 끝에 덧붙여요. 이 브라우저에 저장돼요.
   const PROMPT_STORE = "subtitleAiPrompt";
@@ -147,16 +170,17 @@
   };
 
   function glossaryRule(src, tgt) {
-    if (tgt === "ko" && src === "ko") return "";
+    if (src === tgt) return "";
     const lines = [];
     GLOSSARY.forEach(g => {
-      if (!g[src] && src !== "ko") return;
-      const to = g[tgt]; if (!to && tgt !== "ko") return;
-      lines.push("  - " + (g[src] || g.ko) + " = " + (g[tgt] || g.ko));
+      const from = cleanCell(g[src]), to = cleanCell(g[tgt]);
+      if (from && to) lines.push("  - " + from + " = " + to);
     });
     TITLES.forEach(t => {
-      if (src === "ko" && t[tgt]) lines.push("  - " + t.ko + " (name + title, e.g. " + t.exKo + ") = " + t[tgt] + " (e.g. " + t.exEn + ")");
-      else if (tgt === "ko" && t[src]) lines.push("  - " + t[src] + " = " + t.ko);
+      const from = cleanCell(t[src]), to = cleanCell(t[tgt]);
+      if (!from || !to) return;
+      if (src === "ko" && tgt === "en" && t.exKo && t.exEn) lines.push("  - " + from + " (name + title, e.g. " + t.exKo + ") = " + to + " (e.g. " + t.exEn + ")");
+      else lines.push("  - " + from + " (name + title) = " + to);
     });
     if (!lines.length) return "";
     return "8. GLOSSARY (fixed church terms, always use exactly these in the translation, in any grammatical form, never a synonym):\n" + lines.join("\n");
@@ -245,24 +269,59 @@
     });
     paintLangs(); srcRow.appendChild(srcSeg); tgtRow.appendChild(tgtSeg);
 
-    // 번역 용어집(보기 토글): 지침에 들어 있는 고정 용어를 표로 보여 줘요(GLOSSARY·TITLES를 그대로 읽음)
+    // 번역 용어집(보기 토글): 지침에 들어가는 고정 용어 표. 칸에 마우스를 올리면 살짝 그림자가 지고, 눌러서 고칠 수 있어요(이 브라우저에 저장).
     const glRow = el("div", "at-field"); glRow.appendChild(el("span", "at-flabel", "번역 용어집"));
     const glBtn = el("button", "btn quiet", "보기 ▾"); glBtn.type = "button"; glBtn.setAttribute("aria-expanded", "false");
     glRow.appendChild(glBtn);
     const glBox = el("div", "at-gloss"); glBox.hidden = true;
     glBox.style.cssText = "margin-top:8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:.78rem; line-height:1.6; overflow:auto;";
+    const stg = document.createElement("style");
+    stg.textContent = "#autoTransOverlay .gl-cell{width:100%; min-width:7em; box-sizing:border-box; background:transparent; color:inherit; border:1px solid transparent; border-radius:6px; padding:3px 6px; font:inherit; cursor:text; transition:box-shadow .15s ease, background .15s ease, border-color .15s ease;} #autoTransOverlay .gl-cell::placeholder{color:var(--sub); opacity:.7;} #autoTransOverlay .gl-cell:hover{background:color-mix(in srgb,var(--ink) 5%,transparent); box-shadow:0 2px 8px color-mix(in srgb,var(--ink) 22%,transparent);} #autoTransOverlay .gl-cell:focus{outline:none; background:var(--bg); border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent);} #autoTransOverlay .gl-del{background:transparent; border:0; color:var(--sub); cursor:pointer; padding:2px 6px; border-radius:6px; font:inherit;} #autoTransOverlay .gl-del:hover{color:var(--cm-bad); box-shadow:0 2px 8px color-mix(in srgb,var(--ink) 22%,transparent);}";
+    document.head.appendChild(stg);
     const glTable = el("table"); glTable.style.cssText = "border-collapse:collapse; width:100%;";
-    const glRowOf = (cells, head) => {
-      const tr = el("tr");
-      cells.forEach(c => { const td = el(head ? "th" : "td", null, c || "—"); td.style.cssText = "text-align:left; padding:2px 12px 2px 0; white-space:nowrap;" + (head ? " color:var(--sub); font-weight:600;" : ""); tr.appendChild(td); });
-      return tr;
+    const glCell = (row, code, label) => {
+      const td = el("td"); td.style.cssText = "padding:1px 4px 1px 0;";
+      const inp = el("input", "gl-cell"); inp.type = "text"; inp.spellcheck = false; inp.autocomplete = "off"; inp.placeholder = "—"; inp.value = row[code] || "";
+      inp.setAttribute("aria-label", label); inp.title = "눌러서 고칠 수 있어요";
+      let saved = inp.value;
+      inp.addEventListener("input", () => { row[code] = inp.value; });                          // 쓰는 대로 지침 미리보기에 반영
+      inp.addEventListener("change", () => { row[code] = cleanCell(inp.value); inp.value = row[code]; saved = row[code]; saveGloss(); });
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); inp.blur(); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); inp.value = saved; row[code] = saved; inp.blur(); } // 창이 닫히지 않고 이 칸만 되돌림
+      });
+      td.appendChild(inp); return td;
     };
-    // 열 = 앱이 가진 모든 언어(LANGS: 한국어·中文·English·Indonesia …). 언어가 늘어나면 열도 자동으로 늘어나요.
-    glTable.appendChild(glRowOf(LANGS.map(l => l.label), true));
-    GLOSSARY.forEach(g => glTable.appendChild(glRowOf(LANGS.map(l => g[l.code]))));
-    TITLES.forEach(t => glTable.appendChild(glRowOf(LANGS.map(l => t[l.code]))));
+    function renderGloss() {
+      glTable.textContent = "";
+      const hr = el("tr");
+      LANGS.forEach(l => { const th = el("th", null, l.label); th.style.cssText = "text-align:left; padding:2px 12px 2px 6px; white-space:nowrap; color:var(--sub); font-weight:600;"; hr.appendChild(th); });
+      hr.appendChild(el("th")); glTable.appendChild(hr);
+      GLOSSARY.forEach((g, i) => {
+        const tr = el("tr");
+        LANGS.forEach(l => tr.appendChild(glCell(g, l.code, "용어집 " + (i + 1) + "번째 줄 · " + l.label)));
+        const td = el("td"), del = el("button", "gl-del", "✕"); del.type = "button"; del.title = "이 용어 지우기"; del.setAttribute("aria-label", "이 용어 지우기");
+        del.addEventListener("click", () => { GLOSSARY.splice(i, 1); saveGloss(); renderGloss(); if (!pmBox.hidden) paintPrev(); });
+        td.appendChild(del); tr.appendChild(td); glTable.appendChild(tr);
+      });
+      TITLES.forEach((t, i) => {
+        const tr = el("tr");
+        LANGS.forEach(l => tr.appendChild(glCell(t, l.code, "호칭 " + (i + 1) + "번째 줄 · " + l.label)));
+        tr.appendChild(el("td")); glTable.appendChild(tr);
+      });
+    }
+    renderGloss();
     glBox.appendChild(glTable);
-    glBox.appendChild(el("div", null, "~형제·~자매는 이름 앞뒤에 붙여요 (예: " + TITLES.map(t => t.exKo + " → " + t.exEn).join(", ") + "). 표에서 —인 칸은 정해 두지 않아서 모델이 일반 개신교 표현으로 번역해요."));
+    const glAct = el("div"); glAct.style.cssText = "display:flex; gap:8px; margin-top:8px;";
+    const glAdd = el("button", "btn quiet", "+ 용어 추가"); glAdd.type = "button";
+    const glReset = el("button", "btn quiet", "기본값으로"); glReset.type = "button";
+    glAdd.addEventListener("click", () => { GLOSSARY.push(cleanRow({})); renderGloss(); const ins = glTable.querySelectorAll("tr"); const last = ins[GLOSSARY.length]; const f = last && last.querySelector("input"); if (f) { f.focus(); f.scrollIntoView({ block: "nearest" }); } });
+    glReset.addEventListener("click", () => {
+      if (!window.confirm("번역 용어집을 처음 기본값으로 되돌릴까요? 고친 내용은 사라져요.")) return;
+      glossDefaults(); try { localStorage.removeItem(GLOSS_STORE); } catch (e) { /* 무시 */ } renderGloss(); if (!pmBox.hidden) paintPrev();
+    });
+    glAct.append(glAdd, glReset); glBox.appendChild(glAct);
+    glBox.appendChild(el("div", null, "칸을 눌러서 고칠 수 있어요(이 브라우저에 저장). 여기 적은 용어는 번역할 때 AI 지침에 그대로 들어가요. 빈 칸은 정해 두지 않은 것이라 모델이 일반 개신교 표현으로 번역하고, 기준·번역 언어 칸이 둘 다 차 있는 줄만 지침에 넣어요. ~형제·~자매는 이름 앞뒤에 붙여요 (예: " + TITLES.map(t => t.exKo + " → " + t.exEn).join(", ") + ")."));
     glBox.lastChild.style.cssText = "margin-top:6px; font-size:.72rem; color:var(--sub);";
     glBtn.addEventListener("click", () => { glBox.hidden = !glBox.hidden; glBtn.setAttribute("aria-expanded", String(!glBox.hidden)); glBtn.textContent = glBox.hidden ? "보기 ▾" : "접기 ▴"; });
 
@@ -295,17 +354,17 @@
     pmTa.addEventListener("input", savePm); pmTa.addEventListener("change", savePm); pmTa.addEventListener("blur", savePm);
     pmBtn.addEventListener("click", () => { pmBox.hidden = !pmBox.hidden; pmBtn.setAttribute("aria-expanded", String(!pmBox.hidden)); pmBtn.textContent = pmBox.hidden ? "보기 ▾" : "접기 ▴"; if (!pmBox.hidden) paintPrev(); });
     panel.addEventListener("click", () => setTimeout(() => { if (!pmBox.hidden) paintPrev(); }, 0));
+    panel.addEventListener("input", () => { if (!pmBox.hidden) paintPrev(); }); // 용어집 칸을 고치면 위 [기본 지침]에도 바로 반영
     paintPm();
 
-    const row3 = el("div", "at-row");
     const go = el("button", "btn primary", "번역 시작"); go.type = "button";
     const stop = el("button", "btn", "중단"); stop.type = "button"; stop.hidden = true;
-    const status = el("span", "at-status"); row3.append(go, stop, status);
+    const status = el("span", "at-status"); // 번역 시작·중단·상태는 창 맨 아래 줄(닫기 왼쪽)에 놓여요(아래 footer)
     const log = el("div", "at-log");
     // 창 맨 밑의 작은 안내문(원고가 구글로 간다는 점)
     const note = el("div", "at-note", "※ 원고 내용이 구글 서버로 전송돼요. 무료 키는 입력 내용이 구글의 서비스 개선에 쓰일 수 있다고 알려져 있어서, 공개되면 곤란한 원고라면 구글의 약관을 한 번 확인해 보세요.");
     note.style.cssText = "margin-top:10px; font-size:.72rem; line-height:1.5; opacity:.65;";
-    panel.append(keyRow, modelRow, srcRow, tgtRow, glRow, glBox, pmRow, pmBox, log, note, row3); // 번역 시작 줄은 맨 아래
+    panel.append(keyRow, modelRow, srcRow, tgtRow, glRow, glBox, pmRow, pmBox, log, note);
 
     const st = document.createElement("style");
     st.textContent = "#autoTransOverlay .at-field{display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin-top:12px;} #autoTransOverlay .at-flabel{flex:0 0 5.6em; font-size:.82rem; font-weight:700;} #autoTransOverlay .at-field input{flex:1 1 220px; min-width:0; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:6px 9px; font:inherit; font-size:.85rem;} #autoTransOverlay .at-field input:focus-visible{outline:2px solid var(--accent); outline-offset:1px;} #autoTransOverlay .at-keymsg{font-size:.74rem; color:var(--sub);} #autoTransOverlay .at-keymsg[data-on=\"1\"]{color:var(--cm-ok);} #autoTransOverlay .seg button:disabled{opacity:.35; cursor:default;} #autoTransOverlay .at-log{margin-top:10px; font-size:.78rem; line-height:1.6; max-height:200px; overflow:auto;} #autoTransOverlay .at-log div.warn{color:var(--cm-warn);} #autoTransOverlay .at-log div.bad{color:var(--cm-bad);}";
@@ -405,7 +464,7 @@
 
     go.addEventListener("click", run);
     stop.addEventListener("click", () => { cancelled = true; status.textContent = "중단하는 중..."; });
-    return { el: panel, onOpen() { keyIn.value = readKey(); paintKey(); pmTa.value = readPrompt(); paintPm(); if (!pmBox.hidden) paintPrev(); paintModel(); paintLangs(); }, onClose() { cancelled = true; }, isRunning: () => running };
+    return { el: panel, footer: [status, stop, go], onOpen() { keyIn.value = readKey(); paintKey(); pmTa.value = readPrompt(); paintPm(); if (!pmBox.hidden) paintPrev(); paintModel(); paintLangs(); }, onClose() { cancelled = true; }, isRunning: () => running };
   }
   window.__buildColumnPanel = build;
 })();
@@ -424,7 +483,7 @@
 #autoTransOverlay .at-sub{margin:0 0 10px; font-size:.78rem; color:var(--sub); line-height:1.5;}
 #autoTransOverlay .at-row{display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; margin-top:10px;}
 #autoTransOverlay .at-row label{display:inline-flex; align-items:center; gap:5px; font-size:.8rem; cursor:pointer;}
-#autoTransOverlay .at-status{font-size:.74rem; color:var(--sub); margin-left:auto;}
+#autoTransOverlay .at-status{font-size:.74rem; color:var(--sub); flex:1 1 auto; min-width:0; text-align:left; margin-right:auto;}
 #autoTransOverlay .at-actions,#autoTransHelpOverlay .at-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:14px;}
 #autoTransOverlay .at-actions .patch-close-btn{background:linear-gradient(#e8574d,#c93a30); color:#fff;}
 #autoTransOverlay .at-actions .patch-close-btn:hover{filter:brightness(1.08);}`;
@@ -435,6 +494,7 @@
   const title = el("h2", null, "자동 번역"); title.id = "atTitle";
   const colPanel = window.__buildColumnPanel();
   const actions = el("div", "at-actions"); const closeBtn = el("button", "patch-close-btn", "닫기"); closeBtn.type = "button"; actions.appendChild(closeBtn);
+  actions.insertBefore(colPanel.footer[0], closeBtn); colPanel.footer.slice(1).forEach(b => actions.insertBefore(b, closeBtn)); // [상태 … 중단 번역 시작 | 닫기]
   modal.append(title, colPanel.el, actions); overlay.appendChild(modal); document.body.appendChild(overlay);
 
   const open = () => { overlay.classList.add("open"); colPanel.onOpen(); };

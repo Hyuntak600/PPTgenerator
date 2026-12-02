@@ -403,9 +403,9 @@
 /* ===== src/21-patch-notes.js ===== */
 
 // 패치노트 창: 시작 안내(#patchOverlay)가 닫힌 다음에 이어서 뜨는 별도 창.
-//  - 시작 안내가 열려 있는 동안은 기다렸다가, 닫히면 이어서 뜬다. 시작 안내를 "다시 보지 않기" 해 둔 사람에게는 페이지를 열자마자 뜬다.
-//  - 그냥 닫기(닫기·Esc·바깥 클릭)는 아무것도 기억하지 않아서 다음에 열 때 또 뜬다.
-//  - 맨 아래 [다음 패치노트까지 안 보기]를 누르면 이 버전(NOTES.version)을 읽은 것으로 기억해서, 새 버전이 나올 때까지 뜨지 않는다(새 버전은 값이 달라서 다시 뜸).
+//  - 이 브라우저에서 "진짜 처음" 연 사람(app.js가 정한 window.__firstVisit)에게만 저절로 뜬다. 새 버전이 나와도 저절로는 뜨지 않는다.
+//  - 시작 안내가 열려 있는 동안은 기다렸다가, 닫히면 이어서 뜬다.
+//  - 맨 아래 [다음 패치노트까지 안 보기]는 그대로 이 버전(NOTES.version)을 읽은 것으로 기억한다.
 //  - 언제든 다시 보려면 시작 안내 옆 [패치노트] 버튼.
 //  - 새 버전을 낼 때는 아래 NOTES의 version과 items만 고치면 된다.
 //  - PPTgenerator.html에서 01-core.js 뒤, 11-modal-guard.js "앞"에 <script> 한 줄을 넣어 주세요
@@ -478,7 +478,7 @@
   }, true);
 
   // 시작 안내가 열려 있는 동안은 기다렸다가, 닫히면 이어서 띄움
-  let pending = !seen;
+  let pending = !seen && window.__firstVisit === true; // 처음 온 사람에게만 저절로 뜸(패치노트 버튼으로는 언제든 볼 수 있음)
   function maybeShow() {
     if (!pending) return;
     if (document.querySelector(".patch-overlay.open:not(.pn-overlay)")) return; // 다른 안내 창이 열려 있으면 그 창이 닫힐 때까지

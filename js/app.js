@@ -102,11 +102,11 @@ macConfirm._n = 0;
   const closeBtn = document.getElementById("patchCloseBtn");
   const reopenBtn = document.getElementById("patchReopenBtn");
 
-  // 시작 안내 창: 열 때마다 뜨고, [다시 보지 않기]를 누르면 이 브라우저에서는 더 이상 저절로 뜨지 않는다(위쪽 [시작 안내] 버튼으로는 언제든 다시 볼 수 있음).
-  //  - 그냥 닫기(닫기·Esc·바깥 클릭)는 아무것도 기억하지 않아서, 다음에 열 때 또 뜸
-  //  - 새 패치노트가 나왔는지는 이 창이 아니라 21-patch-notes.js(시작 안내가 닫힌 뒤 이어서 뜨는 패치노트 창)가 따로 기억함
-  //  - 예전 버전이 남긴 값(날짜·"1")은 "never"가 아니라서 한 번 다시 뜸. 키는 "로컬 데이터 지우기"(subtitleTool_ 계열)가 지우지 않음
-  //  - 저장소를 못 쓰는 환경(시크릿 창 등)에서는 열 때마다 뜸
+  // 시작 안내 창: 이 브라우저에서 "진짜 처음" 연 사람에게만 한 번 저절로 뜬다(위쪽 [시작 안내] 버튼으로는 언제든 다시 볼 수 있음).
+  //  - 처음인지는 아래 VISIT_KEY로 판단하고, 창이 뜨는 순간 바로 기억해서 닫기·Esc·새로고침을 해도 다시 뜨지 않음
+  //  - 예전에 이 앱을 쓴 흔적(저장된 슬라이드 · 예전 안내 창 기록)이 있으면 처음이 아닌 것으로 봄
+  //  - 이 판단 결과를 window.__firstVisit 으로 내보내서, 패치노트 창(21-patch-notes.js)도 같은 사람에게만 뜸
+  //  - 저장소를 못 쓰는 환경(시크릿 창 등)에서는 처음인지 알 수 없으므로 저절로 뜨지 않음. 키는 "로컬 데이터 지우기"(subtitleTool_ 계열)가 지우지 않음
   const SEEN_KEY = "subtitleStartGuideSeen", NEVER = "never";
   function isHidden() { try { return localStorage.getItem(SEEN_KEY) === NEVER; } catch (e) { return false; } }
   function hideForever() { try { localStorage.setItem(SEEN_KEY, NEVER); } catch (e) { /* 못 남기면 다음에도 뜰 뿐 */ } }
@@ -126,7 +126,16 @@ macConfirm._n = 0;
     hideForever(); closeModal();
     if (typeof showToast === "function") showToast("이 안내 창은 이제 저절로 뜨지 않아요. 위쪽 [시작 안내]로 언제든 다시 볼 수 있어요.");
   });
-  if (!isHidden()) openModal(); // [다시 보지 않기]를 누르지 않은 사람에게는 열 때마다 뜸
+  const VISIT_KEY = "subtitleFirstVisit";
+  function checkFirstVisit() {
+    try {
+      if (localStorage.getItem(VISIT_KEY) || localStorage.getItem(SEEN_KEY) || localStorage.getItem("subtitlePatchNotesSeen") || localStorage.getItem("subtitleTool_state_v1")) return false;
+      localStorage.setItem(VISIT_KEY, "1"); // 먼저 기억해 두면 이번에 어떻게 닫든 다음부터는 안 뜸
+      return true;
+    } catch (e) { return false; }
+  }
+  window.__firstVisit = checkFirstVisit();
+  if (window.__firstVisit) openModal(); // 진짜 처음 온 사람에게만
 })();
 
 // ---------------------------------------------------------------------
@@ -3139,7 +3148,7 @@ function computeFitScale(row) {
   }
 
   // 자동 축소는 하지 않음: 글자가 넘치면 그대로 슬라이드 밖으로 나가고(프로프레젠터에서 보이는 모습),
-  // 줄일 크기만 계산해 두었다가 [Npt로 축소] 버튼을 누른 슬라이드에만 적용한다.
+  // 줄일 크기만 계산해 두었다가 빨간 배지를 누른 슬라이드에만 적용한다.
   const need = scale < 0.995, sugPt = Math.max(14, Math.round(targetPt * scale));
   const on = need && row.dataset.shrink === "1", ap = on ? scale : 1, effPt = on ? sugPt : targetPt;
   row.style.setProperty("--fit-scale", ap);

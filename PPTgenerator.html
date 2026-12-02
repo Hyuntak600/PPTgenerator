@@ -243,14 +243,8 @@ html[data-mode="db"] .box.vfirst::before{content:""; position:absolute; left:0; 
 .fit-badge.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);}
 /* 배지는 슬라이드 위 흰 바(.slide-grip)의 오른쪽에 둔다. 실제 바에서는 .sg-warn이 이미 오른쪽으로 밀어 주므로 바로 뒤에 붙임 */
 .slide-grip .fit-badge{margin-left:auto;}
-.fit-btn{flex:none; white-space:nowrap; font-size:.62rem; font-weight:500; padding:2px 8px; margin-left:6px; border-radius:10px; cursor:pointer;
-  color:var(--ink); background:transparent; border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);}
-.fit-btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);}
-.fit-btn.on{background:var(--accent); color:#fff; border-color:transparent;}
-/* 자동 축소가 없으므로 넘치는 글자는 슬라이드 밖으로 나가요(프로프레젠터에서 보이는 그대로) */
-#right .row{overflow:visible;}
-#right .row.over{z-index:2;}
-#right .row.over .slot-main{text-shadow:0 0 .05em #000,0 0 .1em #000;}
+/* 자동 축소가 없으므로 넘치는 글자는 그대로 슬라이드 밖으로 넘치되, 검은 슬라이드 안에서만 보이고 아래·위 슬라이드는 덮지 않아요(밖으로 나간 부분은 잘림) */
+#right .row{overflow:hidden;}
 .slide-grip .sg-warn + .fit-badge{margin-left:0;}
 
 /* 시작 화면 / 안내 모달 공통 */
@@ -1247,7 +1241,7 @@ html[data-theme="dark"] .head-top .btn.quiet.wipe,html[data-theme="dark"] .head-
 html .tips{padding:5px 16px; font-size:.78rem !important;}
 html .tips kbd,html .tips-pop kbd{font-size:.76rem; padding:1px 6px; border-radius:5px;}
 /* 4) 작은 라벨들 최소 크기 */
-.box-num,.box-link,.fit-badge,.fit-btn{font-size:.72rem;}
+.box-num,.box-link,.fit-badge{font-size:.72rem;}
 .col-title{font-size:.92rem;}
 .col-title .ct-count{font-size:.76rem;}
 .rh-title{font-size:.92rem;}
