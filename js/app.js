@@ -303,7 +303,17 @@ async function chAvail(from, to) {
 const chProg = new Map(); // 모델 받는 중인 언어 쌍 "from>to" → 0~1 (다 받으면 1)
 const chName = c => { const l = LANGS.find(x => x.ltcode === c); return l ? l.label : c; };
 function chProgressActive() { return [...chProg.values()].some(v => v < 1); }
+let chJob = null; // 번역 칩을 눌러 모델을 받는 동안의 작업 {keys:[받을 쌍들]} — 끝날 때까지 칩에 진행 상황을 계속 보여 줌
+function chJobShow() {
+  if (!chJob) return;
+  const n = chJob.keys.length || 1, d = chJob.keys.filter(k => chTr.has(k)).length;
+  const pct = Math.round(chJob.keys.reduce((a, k) => a + (chTr.has(k) ? 1 : Math.min(1, chProg.get(k) || 0)), 0) / n * 100);
+  const detail = chJob.keys.map(k => { const [f, t] = k.split(">"); return chName(f) + "→" + chName(t) + " " + (chTr.has(k) ? "받음" : Math.round(Math.min(1, chProg.get(k) || 0) * 100) + "%"); }).join(" · ");
+  ltInfo.chrome = "warn"; ltInfo.chromeText = "모델 받는 중 " + pct + "% (" + d + "/" + n + "개 끝) · " + detail; ltInfo.chromePct = pct;
+  setLtChip("check", "번역 모델 받는 중 " + pct + "% (" + d + "/" + n + ")", detail);
+}
 function chProgressUpdate() { // 위쪽 칩 · 안내 창에 "얼마나 받았는지" 표시
+  if (chJob) { chJobShow(); renderEngineInfo(); return; } // 받는 동안엔 한 모델이 끝나도 칩이 이전 글자로 돌아가지 않음
   const vals = [...chProg.values()]; if (!vals.length) return;
   const done = vals.every(v => v >= 1), pct = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 100);
   const detail = [...chProg.entries()].map(([k, v]) => { const [f, t] = k.split(">"); return chName(f) + "→" + chName(t) + " " + Math.round(v * 100) + "%"; }).join(" · ");
@@ -388,7 +398,7 @@ function chStatusText(st) { // 안내 창의 ① 줄 글자
 let chPrepRun = null; // 모델 받기를 돌리는 중이면 그 Promise
 function chPrepare(auto) { // 돌려주는 값: false = 이미 받는 중이라 새로 시작하지 않음(부른 쪽은 후속 작업을 건너뜀), 그 밖에는 true. auto = 자동 이어받기(안내 토스트를 줄임)
   if (chPrepRun) { if (!auto) showToast("번역 모델을 이미 받고 있어요. 끝나면 남은 모델은 아무 곳이나 한 번 누르면 이어서 받아요.", true); return Promise.resolve(false); }
-  chPrepRun = chPrepareRun(auto).then(() => true, () => true).finally(() => { chPrepRun = null; });
+  chPrepRun = chPrepareRun(auto).then(() => true, () => true).finally(() => { chPrepRun = null; chJob = null; for (const [k, v] of [...chProg]) if (v >= 1) chProg.delete(k); ltInfo.chromePct = -1; });
   return chPrepRun;
 }
 // 자동 이어받기: 브라우저는 모델 받기를 "사용자가 방금 누른 직후"에만 시작하게 허락해서(보안 규칙), 코드만으로는 다음 모델을 몰래 시작할 수 없어요.
@@ -407,6 +417,8 @@ async function chPrepareRun(auto) { // 번역 칩을 눌렀을 때: 모델을 �
   chErr.clear(); chUnav.clear(); // 눌렀을 때는 "못 한다"는 기억을 버리고 새로 확인
   if (await chStatus() !== "download") { chAutoOff(); chAutoSaid = false; return; }
   if (!auto) showToast("번역 모델을 받기 시작해요. 처음 한 번만 걸려요.");
+  chJob = { keys: chPairsLast.filter(p => p.s === "downloadable" || p.s === "downloading").map(p => p.f + ">" + p.t) };
+  chJobShow(); renderEngineInfo(); // 첫 진행률이 오기 전에도 바로 "받는 중 0%"로 바뀌게
   let got = 0, errored = false;
   for (const p of chPairsLast) {
     if (p.s !== "downloadable" && p.s !== "downloading") continue;
@@ -533,7 +545,7 @@ async function checkLibreTranslateConnection(silent) {
   ltBusy = true;
   const banner = (...a) => { if (!silent) showLtBanner(...a); };
   try {
-    if (chProgressActive()) { renderEngineInfo(); return; } // 모델을 받는 동안에는 진행률 표시를 덮어쓰지 않음
+    if (chJob || chProgressActive()) { chJobShow(); renderEngineInfo(); return; } // 모델을 받는 동안에는 진행률 표시를 덮어쓰지 않음
     const chs = await chStatus();
     ltInfo.chrome = chs === "ready" ? "ok" : chs === "none" ? "down" : "warn";
     ltInfo.chromeText = chStatusText(chs);
@@ -544,7 +556,7 @@ async function checkLibreTranslateConnection(silent) {
         if (!silent) showLtBanner("브라우저 내장 번역을 쓰고 있어요. 서버를 따로 켜지 않아도 돼요.", true);
       } else {
         const n = chPairsLast.filter(p => p.s === "downloadable" || p.s === "downloading").length;
-        setLtChip("warn", "번역 모델 받기 · " + n + "개 남음 (눌러 주세요)", chStatusText(chs));
+        setLtChip("warn", chAutoArmed ? "모델 " + n + "개 남음 · 아무 곳이나 누르면 이어받기" : "번역 모델 받기 · " + n + "개 남음 (눌러 주세요)", chStatusText(chs));
         banner("브라우저 내장 번역을 쓰려면 위쪽 번역 칩을 눌러 모델을 받아 주세요. 한 번에 하나씩 받아질 수 있어서, 남은 모델이 있으면 칩을 다시 눌러 주세요.");
       }
       renderEngineInfo();
@@ -1357,7 +1369,7 @@ function autoSplitLongSlides() {
   if (typeof window.openAutoSplitDialog === "function") window.openAutoSplitDialog(ctx);
   else ctx.run(new Set(ctx.langs.map(l => l.code)), 2); // 창을 못 쓰면 예전처럼 글이 있는 모든 언어로 바로 나눔
 }
-function prepareAutoSplit() { // 창에 넘길 정보 { rows(글자가 줄어든 슬라이드), langs(그 슬라이드들에 글이 있는 언어), analyze(sel), run(sel) } — 지금 나눌 수 없으면 알림만 띄우고 null
+function prepareAutoSplit() { // 창에 넘길 정보 { rows(글자가 넘치는 슬라이드), langs(그 슬라이드들에 글이 있는 언어), analyze(sel), run(sel) } — 지금 나눌 수 없으면 알림만 띄우고 null
   if (appMode !== "slide") return null;
   syncSlides(); recomputeAllFits(); // 왼쪽 글과 글자 크기 계산을 먼저 최신으로
   const blocks = [...right.children];
@@ -1365,17 +1377,19 @@ function prepareAutoSplit() { // 창에 넘길 정보 { rows(글자가 줄어든
   const rows0 = buildRowMap(), rows = [];
   blocks.forEach((b, i) => {
     const r = rows0[i]; if (!r || r.anchor) return;
-    const sc = parseFloat(b._row.style.getPropertyValue("--fit-scale")), shrunk = sc < 0.995; // 자동 축소가 걸렸으면 "글자가 줄어든" 슬라이드, 아니면 "널널한" 슬라이드(창에는 둘 다 보이고, 나누는 건 줄어든 것만)
+    const sc = b._row._fitScale || parseFloat(b._row.style.getPropertyValue("--fit-scale")), shrunk = sc < 0.995; // 자동 축소가 걸렸으면 "글자가 줄어든" 슬라이드, 아니면 "널널한" 슬라이드(창에는 둘 다 보이고, 나누는 건 줄어든 것만)
     const per = {};
     LANGS.forEach(({ code }) => {
       const box = r.by[code];
       if (!box || box.dataset.ref || !NON_BLANK.test(box._ta.value)) return; // 비어 있는 언어는 세지 않음
       per[code] = splitSentences(box._ta.value);
     });
-    if (Object.keys(per).length) rows.push({ num: i + 1, by: r.by, per, shrunk, scale: shrunk ? sc : 1 });
+    const customPt = parseInt(b._row.dataset.tpt, 10), basePt = customPt > 0 ? customPt : getFontSizeInputValue(); // 이 슬라이드의 기준 글자 크기(개별 크기가 있으면 그것)
+    const fitPt = shrunk ? Math.max(14, Math.round(basePt * sc)) : basePt; // 안 넘치게 줄이면 되는 크기(안 넘치면 그대로)
+    if (Object.keys(per).length) rows.push({ num: i + 1, by: r.by, per, shrunk, scale: shrunk ? sc : 1, basePt, fitPt });
   });
   const shrunkRows = rows.filter(t => t.shrunk);
-  if (!shrunkRows.length) { showToast("글자가 줄어든 슬라이드가 없어요."); return null; }
+  if (!shrunkRows.length) { showToast("글자가 넘치는 슬라이드가 없어요."); return null; }
   const langs = LANGS.filter(({ code }) => shrunkRows.some(t => t.per[code])).map(({ code, label }) => ({ code, label }));
   return { rows, langs, shrunkCount: shrunkRows.length, roomyCount: rows.length - shrunkRows.length, analyze: (sel, per, stop) => analyzeAutoSplit(rows, sel, per, stop), run: (sel, per, stop) => runAutoSplit(rows, sel, per, stop) };
 }
@@ -1599,7 +1613,7 @@ function buildSlideControls(block) {
   const reset = document.createElement("button");
   reset.type = "button"; reset.className = "sg-reset"; reset.textContent = "↺";
   reset.title = "이 슬라이드의 개별 설정을 지우고 기본값으로";
-  reset.addEventListener("click", () => setSlideOpt(block, { size: 0, align: "" }));
+  reset.addEventListener("click", () => setSlideOpt(block, { size: 0, align: "", shrink: 0 }));
 
   block._sizeInput = input;
   block._reset = reset;
@@ -1610,14 +1624,15 @@ function buildSlideControls(block) {
 function applySlideOpts(block, i) {
   const o = slideOpts[i] || { size: 0, align: "" };
   const align = o.align || defaultAlign;
-  const sig = (o.size || 0) + "|" + align + "|" + (o.align || "");
+  const sig = (o.size || 0) + "|" + align + "|" + (o.align || "") + "|" + (o.shrink ? 1 : 0);
   if (block._sig === sig) return false;
   block._sig = sig;
   block._row.dataset.tpt = o.size ? String(o.size) : "";
   block._row.dataset.align = align;
+  block._row.dataset.shrink = o.shrink ? "1" : "";
   if (document.activeElement !== block._sizeInput) block._sizeInput.value = o.size ? String(o.size) : "";
   block._alignBtns.forEach(b => b.classList.toggle("active", b.dataset.align === o.align));
-  block._reset.style.visibility = (o.size || o.align) ? "visible" : "hidden";
+  block._reset.style.visibility = (o.size || o.align || o.shrink) ? "visible" : "hidden";
   return true;
 }
 function setSlideOpt(block, patch) {
@@ -1675,6 +1690,10 @@ function newRow() {
   badge.style.display = "none";
   grip.insertBefore(badge, delBtn); // 검은 슬라이드 안이 아니라 위쪽 흰 바(슬라이드 N · 크기 · 정렬 줄)의 오른쪽에 둠
   row._badge = badge;
+  // 글자가 넘칠 때만 빨간 배지가 눌려요: 한 번 누르면 추천 크기로 줄고, 한 번 더 누르면 원래 크기로 돌아가요(기본은 줄이지 않고 슬라이드 밖으로 넘침)
+  const toggleShrink = () => { if (!row._needFit) return; const o = slideOpts[blockIndex(block)] || {}; setSlideOpt(block, { shrink: o.shrink ? 0 : 1 }); };
+  badge.addEventListener("click", toggleShrink);
+  badge.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleShrink(); } });
   const refTag = document.createElement("div");
   refTag.className = "ref-tag";
   refTag.textContent = dbRefStr;
@@ -2565,9 +2584,8 @@ function syncComposePanel() {
 
 function syncComposeChips() {
   composeChips.textContent = "";
-  const excluded = [];
   orderedLangs().forEach(({ code, label }) => {
-    if (hiddenSet.has(code)) { excluded.push(label); return; }
+    if (hiddenSet.has(code)) return;
     const chip = document.createElement("span");
     chip.className = "rh-chip";
     chip.dataset.lang = code;
@@ -2586,12 +2604,6 @@ function syncComposeChips() {
     }
     composeChips.appendChild(chip);
   });
-  if (excluded.length) {
-    const ex = document.createElement("span");
-    ex.className = "rh-excl";
-    ex.textContent = "제외: " + excluded.join(", ");
-    composeChips.appendChild(ex);
-  }
 }
 
 // 구성(순서·( ) 복사·제외)을 슬라이드 미리보기 전체에 반영
@@ -3094,7 +3106,8 @@ function computeFitScale(row) {
   if (!mains.length) {
     row.style.setProperty("--fit-scale", 1);
     badge.style.display = "none";
-    row.dataset.effPt = "";
+    row.dataset.effPt = ""; row._fitScale = 1; row.classList.remove("over");
+    row._needFit = false; badge.classList.remove("clickable", "on", "out-of-range"); badge.removeAttribute("role"); badge.removeAttribute("tabindex"); badge.removeAttribute("title");
     return;
   }
 
@@ -3125,22 +3138,31 @@ function computeFitScale(row) {
     row.style.setProperty("--fit-scale", scale);
   }
 
-  const effPt = Math.max(14, Math.round(targetPt * scale));
-  row.dataset.effPt = effPt;
+  // 자동 축소는 하지 않음: 글자가 넘치면 그대로 슬라이드 밖으로 나가고(프로프레젠터에서 보이는 모습),
+  // 줄일 크기만 계산해 두었다가 [Npt로 축소] 버튼을 누른 슬라이드에만 적용한다.
+  const need = scale < 0.995, sugPt = Math.max(14, Math.round(targetPt * scale));
+  const on = need && row.dataset.shrink === "1", ap = on ? scale : 1, effPt = on ? sugPt : targetPt;
+  row.style.setProperty("--fit-scale", ap);
+  row._fitScale = scale; row.dataset.effPt = effPt;
+  row.classList.toggle("over", need && !on); // 넘치는 중이면 슬라이드 밖 글자도 읽히게
 
   // 총 줄 수(참고용): 각 언어 자리를 그 자리에 실제로 적용된 글자 크기 기준 줄 높이(1.2배)로 나눠 더함.
-  const effFontPx = rowCqh / 100 * row.clientHeight * scale;
+  const effFontPx = rowCqh / 100 * row.clientHeight * ap;
   let totalLines = 0;
   if (effFontPx > 0) mains.forEach(el => { totalLines += Math.max(1, Math.round(el.scrollHeight / (effFontPx * 1.2))); });
 
   badge.style.display = "block";
   const tag = isCustom ? "개별 · " : "";
-  badge.textContent = scale < 0.995
-    ? `${tag}${totalLines}줄 · ${targetPt}pt → ${effPt}pt로 축소`
-    : `${tag}${totalLines}줄 · ${effPt}pt (여유)`;
-  // 기준 글자 크기(기본 85pt)보다 작게 줄어든 실제 적용 크기는 눈에 띄게 표시(직접 정한 크기는 표시하지 않음)
-  const basePt = getFontSizeInputValue();
-  badge.classList.toggle("out-of-range", !isCustom && effPt < basePt);
+  // 넘치면(줄여야 하면) 배지가 빨갛고 눌려요: 넘치는 동안은 "85 → 84pt"(누르면 줄임), 줄인 뒤에는 "84pt"(누르면 원래대로)
+  badge.textContent = `${tag}${totalLines}줄 · ` + (need && !on ? `${targetPt} → ${sugPt}pt` : `${effPt}pt`);
+  row._needFit = need;
+  badge.classList.toggle("out-of-range", need);
+  badge.classList.toggle("clickable", need);
+  badge.classList.toggle("on", on);
+  if (need) {
+    badge.setAttribute("role", "button"); badge.tabIndex = 0; badge.setAttribute("aria-pressed", on ? "true" : "false");
+    badge.title = on ? "누르면 원래 크기(" + targetPt + "pt)로 돌아가요" : "글자가 넘쳐요. 누르면 " + sugPt + "pt로 줄여요";
+  } else { badge.removeAttribute("role"); badge.removeAttribute("tabindex"); badge.removeAttribute("aria-pressed"); badge.removeAttribute("title"); }
 }
 
 function recomputeAllFits() {
@@ -3570,7 +3592,7 @@ function restoreState(data) {
     fontSizeInput.value = !oldDefaultPt && Number.isFinite(data.baseFontPt) && data.baseFontPt >= 10 ? data.baseFontPt : BASE_FONT_PT;
     defaultAlign = ["left", "center", "right"].includes(data.defaultAlign) ? data.defaultAlign : "left";
     slideOpts = (Array.isArray(data.slideOpts) ? data.slideOpts : []).map(o => o && typeof o === "object"
-      ? { size: Number.isFinite(o.size) && o.size >= 10 ? Math.min(300, o.size) : 0, align: ["left", "center", "right"].includes(o.align) ? o.align : "" }
+      ? { size: Number.isFinite(o.size) && o.size >= 10 ? Math.min(300, o.size) : 0, align: ["left", "center", "right"].includes(o.align) ? o.align : "", shrink: o.shrink ? 1 : 0 }
       : { size: 0, align: "" });
     alignSeg.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.align === defaultAlign));
     canvasHeightSelect.value = data.canvasHeightMode || "1080";

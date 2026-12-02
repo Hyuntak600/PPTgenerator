@@ -177,7 +177,6 @@ html[data-mode="db"] .box.vfirst::before{content:""; position:absolute; left:0; 
 }
 .rh-chip i, .cr-name i{display:inline-block; width:.6em; height:.6em; border-radius:2px; background:var(--lang-color);}
 .rh-chip .tag{color:var(--sub); font-size:.68rem;}
-.rh-excl{color:var(--sub); font-size:.72rem;}
 .compose-panel{
   position:absolute; top:calc(100% + 4px); left:8px; right:8px; max-width:430px; z-index:25;
   background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px;
@@ -237,8 +236,21 @@ html[data-mode="db"] .box.vfirst::before{content:""; position:absolute; left:0; 
 }
 /* 실제 적용 pt가 기준 글자 크기(기본 85)보다 작아지면 배지를 눈에 띄게 강조 */
 .fit-badge.out-of-range{background:rgba(179,64,53,.75); color:#fff;}
+/* 넘칠 때만 눌러서 추천 크기로 줄이기 / 원래대로(줄인 상태는 흰 테두리) */
+.fit-badge.clickable{pointer-events:auto; cursor:pointer; user-select:none;}
+.fit-badge.clickable:hover{filter:brightness(1.12);}
+.fit-badge.clickable:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+.fit-badge.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85);}
 /* 배지는 슬라이드 위 흰 바(.slide-grip)의 오른쪽에 둔다. 실제 바에서는 .sg-warn이 이미 오른쪽으로 밀어 주므로 바로 뒤에 붙임 */
 .slide-grip .fit-badge{margin-left:auto;}
+.fit-btn{flex:none; white-space:nowrap; font-size:.62rem; font-weight:500; padding:2px 8px; margin-left:6px; border-radius:10px; cursor:pointer;
+  color:var(--ink); background:transparent; border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);}
+.fit-btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);}
+.fit-btn.on{background:var(--accent); color:#fff; border-color:transparent;}
+/* 자동 축소가 없으므로 넘치는 글자는 슬라이드 밖으로 나가요(프로프레젠터에서 보이는 그대로) */
+#right .row{overflow:visible;}
+#right .row.over{z-index:2;}
+#right .row.over .slot-main{text-shadow:0 0 .05em #000,0 0 .1em #000;}
 .slide-grip .sg-warn + .fit-badge{margin-left:0;}
 
 /* 시작 화면 / 안내 모달 공통 */
@@ -1104,9 +1116,6 @@ html[data-theme="dark"] .howto-eng .pk-down{color:#ff6b61;}
 </style>
 <style>
 /* 패치노트: 이번 업데이트만 펼쳐 보이고, 이전 기록은 한 번 더 접어 둠 */
-.wel-old{margin-top:8px;}
-.wel-old>summary{cursor:pointer; font-size:.8rem; color:var(--sub); padding:2px 0;}
-.wel-old>summary:hover{color:var(--ink);}
 </style>
 <style>
 /* 되돌리기 · 다시 하기 화살표: 작아서 잘 안 보이던 것을 크게 */
@@ -1170,7 +1179,7 @@ html[data-view="slides"] .slide-block.vo-cur{outline:2px solid var(--accent); ou
 .rh-title,#composeToggle,.rh-bible,#viewOnlyBtn,#gotoBtn{flex:none; white-space:nowrap;}
 .rh-chips{flex-wrap:nowrap; gap:4px; overflow-x:auto; scrollbar-width:none;}
 .rh-chips::-webkit-scrollbar{display:none;}
-.rh-chip,.rh-excl{flex:none; white-space:nowrap;}
+.rh-chip{flex:none; white-space:nowrap;}
 @container rh (max-width:820px){
   .rh-chip .grip,.rh-chip .tag{display:none;}
   .rh-chip{padding:1px 7px; font-size:.7rem; gap:4px;}
@@ -1238,7 +1247,7 @@ html[data-theme="dark"] .head-top .btn.quiet.wipe,html[data-theme="dark"] .head-
 html .tips{padding:5px 16px; font-size:.78rem !important;}
 html .tips kbd,html .tips-pop kbd{font-size:.76rem; padding:1px 6px; border-radius:5px;}
 /* 4) 작은 라벨들 최소 크기 */
-.box-num,.box-link,.fit-badge{font-size:.72rem;}
+.box-num,.box-link,.fit-badge,.fit-btn{font-size:.72rem;}
 .col-title{font-size:.92rem;}
 .col-title .ct-count{font-size:.76rem;}
 .rh-title{font-size:.92rem;}
@@ -1437,7 +1446,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 .as-fitb{display:inline-block; padding:1px 8px; border-radius:999px; font-size:.78rem; font-weight:600;}
 .as-fitb.shrunk{color:var(--cm-bad); background:color-mix(in srgb,var(--cm-bad) 18%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cm-bad) 45%,transparent); font-weight:700;}
 .as-fitb.shrunk + .as-fitp{color:var(--cm-bad); font-weight:600;}
-.as-fitb.roomy{color:var(--sub); background:color-mix(in srgb,var(--sub) 12%,transparent);}
+.as-fitb.roomy{color:var(--cm-ok); background:color-mix(in srgb,var(--cm-ok) 16%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cm-ok) 40%,transparent); font-weight:700;}
 .as-fitp{margin-left:6px; font-variant-numeric:tabular-nums; color:var(--sub); font-size:.78rem;}
 .as-fitsum{margin:0 0 8px; font-weight:600;}
 .as-note{margin:10px 0 4px;}
@@ -1473,21 +1482,20 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
         <li data-en="Check the pairing on the right">오른쪽 슬라이드에서 짝 확인</li>
         <li data-en="Take it with &lt;b&gt;&lt;svg class='ic ic-clipboard' aria-hidden='true'&gt;&lt;use href='#i-clipboard'/&gt;&lt;/svg&gt;Copy&lt;/b&gt;"><b><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>복사</b>로 가져가기</li>
       </ol>
-      <p class="tut-guide" data-en="&lt;b&gt;Give it a try!&lt;/b&gt; Drag over the Chinese or Indonesian text to see its translation, then put the cursor where the same meaning starts and press &lt;b&gt;Enter&lt;/b&gt; to split."><b>한번 해 보세요!</b> 중국어·인도네시아어 글자를 드래그해서 번역을 보고, <b>같은 뜻이 시작되는 곳</b>에 커서를 두고 <b>Enter</b>로 나눠 보세요.</p>
-      <p class="wel-hint" data-en="Korean and English are already split into 2 pieces; Chinese and Indonesian are 1 piece each. Press &lt;b&gt;Backspace&lt;/b&gt; at the start of a piece to merge it with the previous one.">한국어·영어는 이미 2조각으로 나뉘어 있고, 중국어·인도네시아어는 각각 1조각이에요. 조각 맨 앞에서 <b>Backspace</b>를 누르면 앞 조각과 합쳐져요.</p>
+<p class="tut-guide" data-en="<b>Try it!</b> Drag over the Chinese or Indonesian text to see its translation, put the cursor where the same meaning starts and press <b>Enter</b>."><b>한번 해 보세요!</b> 중국어·인도네시아어 글자를 드래그해 번역을 보고, 같은 뜻이 시작되는 곳에서 <b>Enter</b>로 나눠 보세요.</p>
+<p class="wel-hint" data-en="Korean and English are already split. Press <b>Backspace</b> at the start of a piece to merge it with the previous one.">한국어·영어는 이미 나뉘어 있어요. 조각 맨 앞에서 <b>Backspace</b>를 누르면 앞 조각과 합쳐져요.</p>
       <div class="tut-grid" id="tutGrid"></div>
       <p class="wel-hint" data-en="Slide preview (piece N goes into slide N)">슬라이드 미리보기 (N번 조각이 N번 슬라이드에 들어가요)</p>
       <div class="tut-prev" id="tutPrev"></div>
-      <p class="tut-done" id="tutDone" hidden data-en="You split both Chinese and Indonesian! Split your real script the same way and every slide on the right pairs up all 4 languages.">중국어·인도네시아어를 모두 잘 나눴어요! 실제 원고에서도 이렇게 나누면 오른쪽에서 슬라이드마다 4개 언어가 짝지어져요.</p>
+<p class="tut-done" id="tutDone" hidden data-en="Nicely split! Split your real script the same way and every slide pairs all 4 languages.">잘 나눴어요! 실제 원고도 이렇게 나누면 슬라이드마다 4개 언어가 짝지어져요.</p>
       <div class="wel-row">
         <button type="button" class="btn" id="tutReset">처음부터 다시</button>
       </div>
-      <ol class="wel-hint wel-notes">
-        <li data-en="In your actual script, translation works with the &lt;b&gt;built-in translator in Chrome or Edge&lt;/b&gt; (download the models once), or with a translation server in other browsers. Safari can’t use the built-in one. (See &lt;svg class='ic ic-server' aria-hidden='true'&gt;&lt;use href='#i-server'/&gt;&lt;/svg&gt;Translation guide.)">실제 본문에서는 <b>크롬·엣지의 내장 번역기</b>(모델을 한 번 받기) 또는 다른 브라우저의 <b>번역 서버</b>로 작동해요. 사파리는 내장 번역을 쓸 수 없어요. (<svg class="ic ic-server" aria-hidden="true"><use href="#i-server"/></svg>번역 안내 참고)</li>
-        <li data-en="The translation server works better &lt;b&gt;the more it warms up&lt;/b&gt;. It may be slow or awkward at first, but it gets better after a few uses.">번역 소스는 <b>예열이 될수록</b> 더 잘 작동해요. 처음엔 느리거나 어색해도 몇 번 쓰다 보면 나아져요.</li>
-      </ol>
+<ol class="wel-hint wel-notes">
+<li data-en="Translation uses the <b>built-in translator in Chrome or Edge</b> or a translation server (see <svg class='ic ic-server' aria-hidden='true'><use href='#i-server'/></svg>Translation guide).">번역은 <b>크롬·엣지 내장 번역기</b> 또는 번역 서버로 돼요(<svg class="ic ic-server" aria-hidden="true"><use href="#i-server"/></svg>번역 안내 참고).</li>
+</ol>
       <div class="wel-row" style="display:none" data-devonly="번역기 출력 기록: UI에서만 숨김(기능 코드는 그대로)">
-        <button type="button" class="btn" id="welRecBtn" title="번역 서버가 켜져 있을 때, 세 구절에서 드래그로 고를 수 있는 모든 구간(단어 단위 · 중국어는 글자 단위)을 서버에 그대로 보내 나온 영어를 기록해요. 수백 건이라 몇 분 걸려요 (개발용)"><svg class="ic ic-record" aria-hidden="true"><use href="#i-record"/></svg>번역기 출력 기록</button>
+        <button type="button" class="btn" id="welRecBtn" title="번역기 출력을 기록해요 (개발용)"><svg class="ic ic-record" aria-hidden="true"><use href="#i-record"/></svg>번역기 출력 기록</button>
         <button type="button" class="btn" id="welRecStopBtn" hidden>⏹ 중지하고 지금까지 저장</button>
         <button type="button" class="btn" id="welRecDlBtn" hidden><svg class="ic ic-save" aria-hidden="true"><use href="#i-save"/></svg>파일로 저장</button>
         <span id="welRecStat" style="font-size:.74rem; color:var(--sub);"></span>
@@ -1497,61 +1505,28 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 
     <details class="wel-fold" id="welPatchFold" open>
     <summary><svg class="ic ic-sparkles" aria-hidden="true"><use href="#i-sparkles"/></svg>최신 패치노트<span class="wel-date">2026-10-24</span></summary>
-    <ul>
-      <li data-en="&lt;b&gt;Built-in translation in Chrome and Edge.&lt;/b&gt; No Docker or translation server needed any more: click the translation chip once to download the models. Chrome 138+ and Edge 148+ on desktop only; Safari isn’t supported, and other browsers still use the translation server."><b>크롬·엣지에서 내장 번역기를 쓸 수 있어요.</b> 이제 Docker나 번역 서버 없이, 번역 칩을 눌러 모델만 받으면 돼요(데스크톱 크롬 138 이상 · 엣지 148 이상). 사파리는 안 되고, 다른 브라우저는 예전처럼 번역 서버를 써요.</li>
-      <li data-en="&lt;b&gt;You can see how much of the translation models has downloaded.&lt;/b&gt; The translation chip and the translation guide show the progress and which models are still missing."><b>번역 모델을 얼마나 받았는지 보여요.</b> 번역 칩과 번역 안내 창에 진행률과 아직 못 받은 모델이 표시돼요.</li>
-      <li data-en="&lt;b&gt;In Bible DB mode, long verse labels shorten themselves.&lt;/b&gt; When a column is too narrow, a label like “Leviticus 10:6” becomes “Lev 10:6”."><b>성경 DB 모드에서 좁은 칸의 구절 이름표가 약어로 바뀌어요.</b> 칸이 좁아 잘릴 때 “레위기 10:6”이 “레10:6”으로 보여요.</li>
-      <li data-en="&lt;b&gt;Guides are shorter and the text is larger.&lt;/b&gt; Button positions and names are now the same in Make slides and Bible DB modes."><b>안내 글을 짧게, 글자를 크게 바꿨어요.</b> 버튼 위치와 이름도 슬라이드 만들기와 성경 DB 모드에서 같게 맞췄어요.</li>
-      <li data-en="&lt;b&gt;The drag-translation box now follows long translations to the last line.&lt;/b&gt; The bottom stays in view as the translation changes."><b>드래그 번역 칸이 긴 번역도 마지막 줄까지 따라 내려가요.</b> 번역이 바뀔 때마다 맨 아래가 보여요.</li>
-      <li data-en="&lt;b&gt;A patch note window opens right after this guide.&lt;/b&gt; Press &lt;b&gt;Don’t show again&lt;/b&gt; to stop this guide from opening by itself; reopen it any time with &lt;b&gt;&lt;svg class='ic ic-info' aria-hidden='true'&gt;&lt;use href='#i-info'/&gt;&lt;/svg&gt;Getting started&lt;/b&gt; at the top."><b>이 안내 다음에 패치노트 창이 이어서 떠요.</b> 맨 아래 <b>다시 보지 않기</b>를 누르면 이 안내 창은 더 이상 저절로 뜨지 않고, 위쪽 <b><svg class="ic ic-info" aria-hidden="true"><use href="#i-info"/></svg>시작 안내</b>로 언제든 다시 볼 수 있어요.</li>
-      <li data-en="&lt;b&gt;A long text pasted into an empty piece is split into paragraphs automatically.&lt;/b&gt; Each paragraph separated by a blank line becomes its own piece, and Ctrl/⌘+Z undoes it."><b>긴 글을 빈 조각에 붙여넣으면 단락별로 자동으로 나뉘어요.</b> 빈 줄로 구분된 단락마다 조각이 하나씩 생기고, Ctrl/⌘+Z로 되돌릴 수 있어요.</li>
-      <li data-en="&lt;b&gt;The [Auto-delete mixed languages] button&lt;/b&gt; automatically deletes lines that aren't in a column's own language (such as the original text). It judges by the writing itself with no translation server, and Ctrl/⌘+Z undoes it."><b>[섞인 언어 자동 삭제]</b> 버튼으로 각 칸에 섞여 있는 다른 언어 줄(원문 등)을 자동으로 지울 수 있어요. 번역 서버 없이 글자 종류로 가리며, Ctrl/⌘+Z로 되돌릴 수 있어요.</li>
-      <li data-en="&lt;b&gt;The screen no longer jumps when you split or merge pieces.&lt;/b&gt; Scroll yourself when you need to."><b>조각을 나누거나 합칠 때 화면이 움직이지 않아요.</b> 필요하면 직접 스크롤해 주세요.</li>
-      <li data-en="&lt;b&gt;The tutorial now runs right inside this guide.&lt;/b&gt; Split the Chinese and Indonesian John 3:16 yourself. Your script columns on the left are not touched."><b>튜토리얼이 시작 안내 안에서 바로 돼요.</b> 요한복음 3:16을 보며 중국어·인도네시아어를 직접 나눠 보세요. 왼쪽 원고 칸은 건드리지 않아요.</li>
+<ul>
+<li data-en="<b>Built-in translation in Chrome and Edge.</b> No server needed: click the translation chip once to download the models."><b>크롬·엣지 내장 번역기를 쓸 수 있어요.</b> 서버 없이 번역 칩을 눌러 모델만 받으면 돼요.</li>
+<li data-en="<b>The chip shows download progress.</b> The % and the number of models left are shown while downloading."><b>번역 칩에 모델 받는 진행률이 보여요.</b> 받는 동안 %와 남은 모델 수가 표시돼요.</li>
+<li data-en="<b>Long verse labels shorten in narrow columns</b> (Bible DB mode), e.g. “Leviticus 10:6” → “Lev 10:6”."><b>좁은 칸의 구절 이름표가 약어로 바뀌어요</b>(성경 DB 모드). 예: “레위기 10:6” → “레10:6”.</li>
+<li data-en="<b>A long text pasted into an empty piece is split into paragraphs.</b> Ctrl/⌘+Z undoes it."><b>긴 글을 빈 조각에 붙여넣으면 단락별로 자동으로 나뉘어요.</b> Ctrl/⌘+Z로 되돌릴 수 있어요.</li>
+<li data-en="<b>[Auto-delete mixed languages]</b> removes lines in other languages from each column."><b>[섞인 언어 자동 삭제]</b>가 각 칸에 섞인 다른 언어 줄을 지워요.</li>
     </ul>
-    <details class="wel-old">
-    <summary data-en="Earlier updates (22)">이전 업데이트 (22)</summary>
-    <ul>
-      <li data-en="&lt;b&gt;Easier on Mac and Windows&lt;/b&gt;: the tool detects your computer and browser and shows only the guidance that applies to you."><b>맥·윈도우 모두 편하게</b>: 맥인지 윈도우인지, 사파리인지 크롬인지 알아서 알아보고 필요한 안내만 보여 줘요.</li>
-      <li data-en="&lt;b&gt;The translation server guide is shorter and easier&lt;/b&gt;: you only see the steps for your computer (Windows / Mac), and the command has a &lt;b&gt;Copy&lt;/b&gt; button. Troubleshooting is folded into separate items."><b>번역 서버 안내가 짧고 쉬워졌어요</b>: 내 컴퓨터(Windows / Mac)에 맞는 설명만 보이고, 명령은 <b>복사</b> 버튼으로 가져가요. 문제 해결은 항목별로 접혀 있어요.</li>
-      <li data-en="&lt;b&gt;The connection banner now closes by itself.&lt;/b&gt; You can always see the status in the chip at the top."><b>연결 안내 배너가 저절로 닫혀요.</b> 연결 상태는 위쪽 칩에서 계속 볼 수 있어요.</li>
-      <li data-en="&lt;b&gt;Set the canvas size as width × height.&lt;/b&gt; Enter two numbers under “Custom” in Advanced settings and the preview ratio follows."><b>캔버스 크기를 가로 × 세로로</b> 정할 수 있어요. 세부 설정의 “직접 입력”에 두 숫자를 넣으면 미리보기 비율도 맞춰져요.</li>
-      <li data-en="&lt;b&gt;The theme and language buttons&lt;/b&gt; moved to the &lt;b&gt;Base font size&lt;/b&gt; row, so the top bar stays on one line in English."><b>화면 색·언어 버튼</b>이 <b>기준 글자 크기</b> 줄로 옮겨졌어요. 영어로 바꿔도 맨 윗줄이 길어지지 않아요.</li>
-      <li data-en="&lt;b&gt;Undo / Redo (↶ ↷) now work in Bible DB mode too.&lt;/b&gt; The history clears when you move to another verse."><b>성경 DB 모드에서도 ↶ ↷</b>(되돌리기·다시 하기)를 쓸 수 있어요. 절을 넘기면 기록은 비워져요.</li>
-      <li data-en="Icons now have small color accents.">아이콘에 색 포인트를 넣었어요.</li>
-      <li data-en="&lt;b&gt;The start screen is lighter, and the tryout no longer needs a translation server.&lt;/b&gt; The “Try it” demo now uses only a pre-made translation table (about 120 KB), loaded when you first use it. The developer recording tool is split out and loaded only when needed."><b>시작 화면이 가벼워졌고, 체험은 번역 서버 없이 동작해요.</b> “직접 해보기”는 미리 만들어 둔 번역표(약 120KB)만 쓰며, 처음 쓸 때 불러와요. 개발용 기록 기능은 따로 떼어 두고 필요할 때만 불러와요.</li>
-      <li data-en="&lt;b&gt;Dialogs are easier to use with a keyboard or screen reader.&lt;/b&gt; When a window opens, focus moves into it and &lt;b&gt;Tab&lt;/b&gt; no longer leaves it for the screen behind. Closing the window returns focus to where you were."><b>안내 창을 키보드·화면 읽기 프로그램으로 쓰기 쉬워졌어요.</b> 창이 열리면 포커스가 창 안으로 들어가고, <b>Tab</b>을 눌러도 뒤 화면으로 나가지 않아요. 창을 닫으면 누르기 전 자리로 돌아와요.</li>
-      <li data-en="&lt;b&gt;Restore protection&lt;/b&gt;: if your saved script or Bible DB draft is damaged, it is kept aside instead of being deleted or overwritten. If a recent automatic backup exists, the tool starts from it, and if restoring fails midway, half-built pieces are cleared and the screen goes back to empty."><b>복원 보호</b>: 저장된 원고나 성경 DB 초안이 손상됐어도 지우거나 덮어쓰지 않고 따로 보관해요. 최근 자동 백업이 있으면 그걸로 이어서 시작하고, 복원하다 오류가 나면 반쯤 만들어진 조각을 치우고 빈 화면으로 되돌려요.</li>
-      <li data-en="&lt;b&gt;Your script stays as is in the English interface&lt;/b&gt;: switching the interface to English does not translate the script you pasted, the text on slides, or the translation reference lines. Even if your script matches an interface phrase like “슬라이드 3”, it is left unchanged."><b>영어 화면에서도 내 원고는 그대로</b>: 화면 언어를 English로 바꿔도 내가 붙여넣은 원고, 슬라이드 속 글, 번역 대조 줄은 번역되지 않아요. 원고가 “슬라이드 3”처럼 화면 문구와 같아도 바뀌지 않아요.</li>
-      <li data-en="&lt;b&gt;Dragging text inside a dialog&lt;/b&gt; and releasing the mouse outside it no longer closes the window by itself."><b>안내 창 안에서 글자를 드래그하다가</b> 바깥에서 마우스를 놓아도 창이 저절로 닫히지 않아요.</li>
-      <li data-en="&lt;b&gt;&lt;svg class='ic ic-book' aria-hidden='true'&gt;&lt;use href='#i-book'/&gt;&lt;/svg&gt;Bible DB mode&lt;/b&gt; is new. Switch between it and &lt;b&gt;&lt;svg class='ic ic-slides' aria-hidden='true'&gt;&lt;use href='#i-slides'/&gt;&lt;/svg&gt;Make slides&lt;/b&gt; with the buttons at the top, pick a book, chapter and verse (use the keyboard ← → to move between verses), and enter the text in 4 languages. &lt;b&gt;&lt;svg class='ic ic-code' aria-hidden='true'&gt;&lt;use href='#i-code'/&gt;&lt;/svg&gt;Copy DB code&lt;/b&gt; generates code to paste into the chapter file in the &lt;code&gt;bibleDB/&lt;/code&gt; folder. DB mode has no “Clear current work”."><b><svg class="ic ic-book" aria-hidden="true"><use href="#i-book"/></svg>성경 DB 모드</b>가 생겼어요. 위쪽 버튼으로 <b>슬라이드 만들기</b>와 오갈 수 있고, 성경·장·절을 골라(키보드 ← → 로 절을 넘길 수 있어요) 4개 언어 본문을 입력해요. <b><svg class="ic ic-code" aria-hidden="true"><use href="#i-code"/></svg>DB 코드 복사</b>로 <code>bibleDB/</code> 폴더의 장 파일에 붙여넣을 코드를 만들어요. DB 모드에는 작업 내용 지우기가 없어요.</li>
-      <li data-en="Slides imported from the Bible show their source (e.g. John 3:16a) and have &lt;b&gt;▲ ▼&lt;/b&gt; buttons to move them up or down one place, and a &lt;b&gt;✕&lt;/b&gt; at the top right to delete the slide. You can also click a verse on the left to select it and press &lt;b&gt;Backspace&lt;/b&gt;/&lt;b&gt;Delete&lt;/b&gt;. The slide’s own font size and alignment move with it. A deleted slide can be restored with &lt;b&gt;Ctrl/⌘+Z&lt;/b&gt; or from &lt;svg class='ic ic-shield' aria-hidden='true'&gt;&lt;use href='#i-shield'/&gt;&lt;/svg&gt;Backup·Restore.">성경에서 불러온 슬라이드에는 출처(예: 요한복음 3:16a)가 표시되고, <b>▲ ▼</b> 버튼으로 한 칸씩 위아래로 옮길 수 있어요. 오른쪽 위 <b>✕</b>로 그 슬라이드를 바로 지울 수도 있고, 왼쪽 성경 구절을 눌러 선택한 뒤 <b>Backspace</b>/<b>Delete</b>를 눌러도 지워져요. 지운 슬라이드는 <b>Ctrl/⌘+Z</b>나 <svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg>백업·복구에서 되돌릴 수 있어요. 슬라이드별 글자 크기·정렬도 같이 따라 움직여요.</li>
-      <li data-en="You can now import verses from the Bible DB in Make slides mode too: use &lt;b&gt;&lt;svg class='ic ic-book' aria-hidden='true'&gt;&lt;use href='#i-book'/&gt;&lt;/svg&gt;Import Bible&lt;/b&gt; at the start of the toolbar at the top to add them to the end of your script. Pick the book, chapter, start verse and end verse from the dropdowns and everything in between is added. Verses with several pages appear as 16 (a) · 16 (b), but slides show only the number. Verses with no content are dimmed and can’t be chosen.">슬라이드 만들기 모드에서도 위쪽 도구 줄 맨 앞의 <b><svg class="ic ic-book" aria-hidden="true"><use href="#i-book"/></svg>성경 불러오기</b>로 성경 DB의 구절을 원고 맨 뒤에 넣을 수 있어요. 성경·장·시작 절·끝 절을 드롭다운으로 고르면 그 사이 구절이 들어가요. 여러 페이지짜리 절은 16 (a)·16 (b)처럼 나뉘어 보이지만 슬라이드에는 숫자만 표시돼요. 내용이 없는 절은 흐리게 보이고 고를 수 없어요.</li>
-      <li data-en="The Bible, Chapter and Verse dropdowns in Bible DB mode are now Mac-style menus, and the &lt;b&gt;‹ ›&lt;/b&gt; buttons next to Chapter and Verse move to the previous/next chapter or verse.">성경 DB 모드의 성경·장·절 드롭다운이 맥 스타일 메뉴로 바뀌었고, 장과 절 옆의 <b>‹ ›</b> 버튼으로 이전/다음 장·절로 넘어갈 수 있어요.</li>
-      <li data-en="&lt;b&gt;&lt;svg class='ic ic-book' aria-hidden='true'&gt;&lt;use href='#i-book'/&gt;&lt;/svg&gt;Bible DB mode&lt;/b&gt; swaps the top &lt;b&gt;&lt;svg class='ic ic-info' aria-hidden='true'&gt;&lt;use href='#i-info'/&gt;&lt;/svg&gt;Getting started&lt;/b&gt; button for &lt;b&gt;&lt;svg class='ic ic-info' aria-hidden='true'&gt;&lt;use href='#i-info'/&gt;&lt;/svg&gt;Guide&lt;/b&gt; with short instructions (it opens by itself only the first time you enter). Edits are not updated in the program automatically, so press &lt;b&gt;&lt;svg class='ic ic-code' aria-hidden='true'&gt;&lt;use href='#i-code'/&gt;&lt;/svg&gt;Copy DB code&lt;/b&gt; and send it to the administrator (&lt;admin-email&gt;&lt;/admin-email&gt;). &lt;b&gt;&lt;svg class='ic ic-trash' aria-hidden='true'&gt;&lt;use href='#i-trash'/&gt;&lt;/svg&gt;Delete all data&lt;/b&gt; works in both modes: it deletes the script, automatic backups, translation cache, settings and the loaded verse-collection buttons saved on this PC. Your own verse edits are never deleted.">성경 DB 모드에서는 위쪽 <b><svg class="ic ic-info" aria-hidden="true"><use href="#i-info"/></svg>시작 안내</b> 버튼이 <b><svg class="ic ic-info" aria-hidden="true"><use href="#i-info"/></svg>사용 안내</b>로 바뀌어 작업 안내를 볼 수 있어요(처음 들어갈 때 한 번만 저절로 열려요). 구절은 수정할 수 있지만 프로그램에 자동 업데이트되지는 않으니, 작업 후 <b><svg class="ic ic-code" aria-hidden="true"><use href="#i-code"/></svg>DB 코드 복사</b>로 관리자(<admin-email></admin-email>)에게 보내 주세요. 슬라이드를 만들 때는 <b><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>전체 텍스트 복사</b>를 쓰면 돼요. <b><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>모든 데이터 삭제</b>는 두 모드 모두에서 이 PC에 저장된 원고·백업·번역 캐시·설정과 불러와 둔 성경 구절 모음 버튼을 지워요. 내가 수정한 구절은 절대 지우지 않아요.</li>
-      <li data-en="Set a &lt;b&gt;font size (pt)&lt;/b&gt; and &lt;b&gt;left / center / right alignment&lt;/b&gt; for each slide separately. The &lt;b&gt;Base font size&lt;/b&gt; at the top (default &lt;b&gt;85pt&lt;/b&gt;) is the target size for every slide. The toolbar’s &lt;b&gt;Default alignment&lt;/b&gt; is the global default.">슬라이드마다 <b>글자 크기(pt)</b>와 <b>왼쪽 / 가운데 / 오른쪽 정렬</b>을 따로 정할 수 있어요. 위쪽 <b>기준 글자 크기</b>(기본 <b>85pt</b>)는 모든 슬라이드의 목표 크기예요. 툴바의 <b>기본 정렬</b>은 전체 기본값이에요.</li>
-      <li data-en="&lt;b&gt;&lt;svg class='ic ic-clipboard' aria-hidden='true'&gt;&lt;use href='#i-clipboard'/&gt;&lt;/svg&gt;Copy full text&lt;/b&gt; doesn’t copy just by opening the window. Press &lt;b&gt;Copy&lt;/b&gt; inside the window to copy."><b><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>전체 텍스트 복사</b>는 창을 여는 것만으로는 복사하지 않아요. 창 안의 <b>복사</b>를 눌러야 복사돼요.</li>
-      <li data-en="In the copied text, one slide is one paragraph, and only the text of each language appears.">복사 글은 슬라이드 한 장이 한 문단이고, 언어별 글만 나와요.</li>
-      <li data-en="When you drag over text, the translation language is set to &lt;b&gt;English&lt;/b&gt; from the start (you can change it to Korean in the detailed settings).">글자를 드래그했을 때의 번역 결과 언어가 처음부터 <b>English</b>로 설정돼요(세부 설정에서 한국어로 바꿀 수 있어요).</li>
-      <li data-en="The first screen is now this getting-started guide. You can reopen it anytime with &lt;b&gt;&lt;svg class='ic ic-info' aria-hidden='true'&gt;&lt;use href='#i-info'/&gt;&lt;/svg&gt;Getting started&lt;/b&gt; at the top.">처음 화면을 지금의 시작 안내로 바꿨어요. 위쪽 <b><svg class="ic ic-info" aria-hidden="true"><use href="#i-info"/></svg>시작 안내</b>로 언제든 다시 볼 수 있어요.</li>
-    </ul>
-    </details>
     
     </details>
 
     <details class="wel-fold" id="welDevFold">
     <summary><svg class="ic ic-terminal" aria-hidden="true"><use href="#i-terminal"/></svg>개발자 노트</summary>
     <ul>
-      <li data-en="Translations are machine-made, so they’re &lt;b&gt;only a reference for checking that the languages carry the same content&lt;/b&gt;. They don’t replace a final proofread.">번역문은 기계번역이라 <b>언어끼리 같은 내용이 들어갔는지 대조하는 참고용</b>이에요. 최종 원고 검수를 대신하지는 않아요.</li>
-      <li data-en="Per-slide font size and alignment are saved by slide &lt;b&gt;number&lt;/b&gt;. If merging or splitting pieces shifts the numbers, the settings stay with that number.">슬라이드별 글자 크기·정렬은 슬라이드 <b>번호</b> 기준으로 저장돼요. 조각을 합치거나 나눠서 번호가 밀리면 설정은 그 번호에 남아요.</li>
-      <li data-en="Your script and settings are saved automatically in this browser only. They don’t carry over to other computers or browsers.">원고와 설정은 이 브라우저에만 자동 저장돼요. 다른 컴퓨터나 브라우저로는 옮겨지지 않아요.</li>
-      <li data-en="The save-as-PPTX feature has been removed. Now you take the text with you using &lt;b&gt;Copy full text&lt;/b&gt;.">PPTX로 저장하는 기능은 없앴어요. 이제 <b>전체 텍스트 복사</b>로 글자를 가져가요.</li>
-      <li data-en="The sample Bible text uses public-domain translations (Korean 개역한글, KJV, Chinese 和合本, Indonesian Terjemahan Lama).">예시 성경 본문은 저작권이 만료된 번역(개역한글, KJV, 和合本, 인도네시아어 Terjemahan Lama)이에요.</li>
+<li data-en="Translations are machine-made, <b>only a reference</b> for checking the languages match.">번역문은 기계번역이라 언어끼리 맞는지 보는 <b>참고용</b>이에요.</li>
+<li data-en="Per-slide font size and alignment are saved by slide <b>number</b>.">슬라이드별 글자 크기·정렬은 슬라이드 <b>번호</b> 기준으로 저장돼요.</li>
+<li data-en="Your script and settings are saved only in this browser.">원고와 설정은 이 브라우저에만 저장돼요.</li>
+<li data-en="The sample Bible text uses public-domain translations.">예시 성경 본문은 저작권이 만료된 번역이에요.</li>
     </ul>
     </details>
 
     <div class="patch-actions">
-      <button type="button" class="btn" id="patchHideBtn" title="이 안내 창을 이제 자동으로 띄우지 않아요. 위쪽 시작 안내 버튼으로 언제든 다시 볼 수 있어요">다시 보지 않기</button>
+      <button type="button" class="btn" id="patchHideBtn" title="자동으로 띄우지 않아요. 시작 안내에서 다시 볼 수 있어요">다시 보지 않기</button>
       <button class="patch-close-btn" id="patchCloseBtn">닫기</button>
     </div>
   </div>
@@ -1560,7 +1535,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 <div class="patch-overlay" id="howtoOverlay">
   <div class="patch-modal" role="dialog" aria-modal="true" aria-labelledby="howtoTitle" tabindex="-1">
     <h2 id="howtoTitle"><svg class="ic ic-server" aria-hidden="true"><use href="#i-server"/></svg>번역 서버(LibreTranslate) 설치 안내</h2>
-    <p class="patch-sub" data-en="Translation works with the &lt;b&gt;built-in translator in Chrome or Edge&lt;/b&gt; (no server), or with a &lt;b&gt;translation server (LibreTranslate)&lt;/b&gt; on your own computer. &lt;b&gt;Safari can’t use the built-in translator.&lt;/b&gt; Everything else works without either.">번역은 <b>크롬·엣지의 내장 번역기</b>(서버 없음) 또는 <b>내 컴퓨터에서 도는 번역 서버</b>(LibreTranslate)로 해요. <b>사파리는 내장 번역기를 쓸 수 없어요.</b> 번역 말고 다른 기능은 둘 다 없이도 쓸 수 있어요.</p>
+    <p class="patch-sub" data-en="Translate with the &lt;b&gt;built-in translator in Chrome or Edge&lt;/b&gt;, or a &lt;b&gt;translation server (LibreTranslate)&lt;/b&gt;. Safari can’t use the built-in one.">번역은 <b>크롬·엣지 내장 번역기</b> 또는 <b>번역 서버</b>(LibreTranslate)로 해요. 사파리는 내장 번역기를 쓸 수 없어요.</p>
     <div class="howto-eng" id="ltEngineInfo">
       <h3 data-en="Translation status &amp; methods">번역 상태와 방법 정리</h3>
       <ul class="eng-status">
@@ -1569,41 +1544,31 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
         <li><b data-en="② Translation server (LibreTranslate)">② 번역 서버 (LibreTranslate)</b><span class="eng-val" id="ltEngServer" data-s="check">확인 중...</span></li>
       </ul>
       <ol class="eng-how">
-        <li data-en="&lt;b&gt;① Browser built-in:&lt;/b&gt; no server or Docker. Desktop Chrome 138+ or Edge 148+ only. Click the translation chip at the top once to download the language models (first time only), then it works offline."><b>① 브라우저 내장:</b> 서버·Docker 필요 없음. 데스크톱 크롬 138 이상, 엣지 148 이상에서만 돼요. 위쪽 번역 칩을 한 번 눌러 언어 모델을 받으면(처음 한 번만) 그 뒤로는 인터넷 없이도 돼요.</li>
-        <li data-en="&lt;b&gt;② Translation server:&lt;/b&gt; for Firefox, Edge 147 or older and other browsers. Install Docker and run one command (steps below)."><b>② 번역 서버:</b> 파이어폭스·엣지 147 이하 등 다른 브라우저용이에요. Docker를 설치하고 명령 한 줄을 실행해요(아래 안내).</li>
-        <li data-en="&lt;b&gt;Chrome and Edge:&lt;/b&gt; both work with ① (Chrome 138+, Edge 148+, desktop). &lt;b&gt;Safari (Mac, iPhone, iPad):&lt;/b&gt; ① does not work. Open this page in Chrome or Edge. (The server ② may also be blocked in Safari when the page is opened over https.)"><b>크롬·엣지:</b> 둘 다 ①이 돼요(데스크톱 크롬 138 이상, 엣지 148 이상). <b>사파리(맥·아이폰·아이패드):</b> ①이 안 돼요. 크롬이나 엣지로 열어 주세요. (사파리는 https로 연 페이지에서 번역 서버 ②도 막힐 수 있어요.)</li>
-        <li data-en="&lt;b&gt;Order:&lt;/b&gt; ① is tried first; any language pair it can’t do goes to ② automatically. If neither works, only translation is unavailable. Saved translations (cache) stay in this browser either way."><b>순서:</b> ①을 먼저 쓰고, ①이 못 하는 언어 쌍은 자동으로 ②로 넘어가요. 둘 다 안 되면 번역만 빠지고 나머지는 그대로 써요. 번역 캐시는 어느 쪽이든 이 브라우저에 저장돼요.</li>
+<li data-en="<b>① Built-in:</b> desktop Chrome 138+ / Edge 148+. Click the translation chip once to download the models."><b>① 브라우저 내장:</b> 데스크톱 크롬 138+ · 엣지 148+. 번역 칩을 눌러 모델을 한 번 받으면 돼요.</li>
+<li data-en="<b>② Server:</b> for other browsers (incl. Safari); needs Docker (below). Pairs ① can’t do go to ②."><b>② 번역 서버:</b> 사파리 등 다른 브라우저용이에요. Docker가 필요해요(아래). ①이 못 하는 쌍은 ②가 맡아요.</li>
       </ol>
     </div>
-    <div class="howto-note" data-en="&lt;b&gt;Just once:&lt;/b&gt; ① Install Docker Desktop → ② run one command. After that, just &lt;b&gt;keep Docker Desktop running&lt;/b&gt;."><b>처음 한 번만:</b> ① Docker Desktop 설치 → ② 명령 한 줄 실행. 다음부터는 <b>Docker Desktop만 켜 두면</b> 돼요.</div>
+<div class="howto-note" data-en="<b>Just once:</b> install Docker Desktop and run one command. After that, keep Docker Desktop running."><b>처음 한 번만:</b> Docker Desktop 설치 → 명령 한 줄 실행. 이후엔 Docker Desktop만 켜 두세요.</div>
     <div class="howto-os"><span data-en="My computer">내 컴퓨터</span><span class="seg" id="howtoOsSeg"><button type="button" data-os="win">Windows</button><button type="button" data-os="mac">Mac</button></span></div>
     <h3 data-en="1. Install Docker Desktop">1. Docker Desktop 설치</h3>
     <ol>
-    <li data-en="Download the version for your computer from &lt;a href=&#x27;https://www.docker.com/products/docker-desktop&#x27; target=&#x27;_blank&#x27; rel=&#x27;noopener&#x27;&gt;docker.com/products/docker-desktop&lt;/a&gt; and install it.&lt;span class=&#x27;os-mac&#x27;&gt; On a Mac there are separate &lt;b&gt;Apple silicon&lt;/b&gt; and &lt;b&gt;Intel&lt;/b&gt; versions (check under the Apple menu → About This Mac).&lt;/span&gt;"><a href="https://www.docker.com/products/docker-desktop" target="_blank" rel="noopener">docker.com/products/docker-desktop</a>에서 내 컴퓨터에 맞는 버전을 받아 설치하세요.<span class="os-mac"> Mac은 <b>Apple 칩</b>용과 <b>Intel</b>용이 따로 있어요(왼쪽 위 Apple 메뉴 → 이 Mac에 관하여에서 확인).</span></li>
-    <li data-en="After installing, launch &lt;b&gt;Docker Desktop&lt;/b&gt; once and wait until it says “Docker Desktop is running”.&lt;span class=&#x27;os-mac&#x27;&gt; If a “unidentified developer” warning appears on first launch, go ahead and open it as long as you downloaded it from docker.com.&lt;/span&gt;">설치 후 <b>Docker Desktop</b>을 한 번 실행하고, "Docker Desktop is running"이 보일 때까지 기다리세요.<span class="os-mac"> 처음 실행할 때 "확인되지 않은 개발자" 경고가 뜨면, docker.com에서 받은 것이 맞는 한 열기를 눌러 진행하세요.</span></li>
+<li data-en="Download it from <a href=&#x27;https://www.docker.com/products/docker-desktop&#x27; target=&#x27;_blank&#x27; rel=&#x27;noopener&#x27;>docker.com/products/docker-desktop</a> and install it.<span class=&#x27;os-mac&#x27;> Pick Apple chip or Intel.</span>"><a href="https://www.docker.com/products/docker-desktop" target="_blank" rel="noopener">docker.com/products/docker-desktop</a>에서 받아 설치하세요.<span class="os-mac"> Apple 칩/Intel을 맞춰 고르세요.</span></li>
+<li data-en="Launch <b>Docker Desktop</b> and wait until it is running.">설치 후 <b>Docker Desktop</b>을 실행하고 켜질 때까지 기다리세요.</li>
   </ol>
     <h3 data-en="2. Start the translation server">2. 번역 서버 실행</h3>
     <p data-en="Open &lt;span class=&#x27;os-win&#x27;&gt;&lt;b&gt;PowerShell&lt;/b&gt; or Command Prompt&lt;/span&gt;&lt;span class=&#x27;os-mac&#x27;&gt;the &lt;b&gt;Terminal&lt;/b&gt; app&lt;/span&gt;, paste the line below and press Enter."><span class="os-win"><b>PowerShell</b> 또는 명령 프롬프트</span><span class="os-mac"><b>터미널</b> 앱</span>을 열고, 아래 한 줄을 붙여넣어 Enter를 누르세요.</p>
     <div class="howto-cmdrow"><div class="howto-cmd" id="howtoCmd">docker run -d -p 5000:5000 -e LT_LOAD_ONLY=en,ko,zh,id libretranslate/libretranslate</div><button type="button" class="btn howto-cmdcopy" data-en="Copy">복사</button></div>
     <ul>
-    <li data-en="The first run downloads data and takes &lt;b&gt;a few minutes&lt;/b&gt;. You&#x27;re ready when the banner at the top turns &lt;b&gt;green&lt;/b&gt;.">처음에는 내려받느라 <b>몇 분</b> 걸려요. 위쪽 배너가 <b>초록색</b>이 되면 준비 끝이에요.</li>
-    <li data-en="A long string of letters and numbers followed by the prompt is normal. You can close the terminal window.">긴 영문·숫자 한 줄이 나오고 입력 창으로 돌아오면 정상이에요. 터미널 창은 닫아도 돼요.</li>
+<li data-en="The first run takes <b>a few minutes</b>. You’re ready when the banner at the top turns <b>green</b>.">처음엔 <b>몇 분</b> 걸려요. 위쪽 배너가 <b>초록색</b>이면 준비 끝이에요.</li>
   </ul>
-    <div class="howto-note" data-en="&lt;b&gt;Keep Docker Desktop running.&lt;/b&gt; If you quit it, the translation server stops too."><b>Docker Desktop은 계속 켜 두세요.</b> 끄면 번역 서버도 함께 꺼져요.</div>
-    <div class="howto-note os-mac" data-en="&lt;b&gt;Mac:&lt;/b&gt; If it won&#x27;t connect, &lt;b&gt;AirPlay Receiver&lt;/b&gt; (a port 5000 conflict) may be the cause. See &lt;b&gt;4. Troubleshooting&lt;/b&gt; below."><b>Mac:</b> 연결이 안 되면 <b>AirPlay 수신 모드</b>(5000번 포트 충돌) 때문일 수 있어요. 아래 <b>4. 문제 해결</b>을 보세요.</div>
-    <details class="howto-q">
-  <summary data-en="What does the command mean?">명령은 무슨 뜻인가요?</summary>
-  <ul>
-    <li data-en="&lt;code&gt;-d&lt;/code&gt;: runs the server in the background, so it keeps running after you close the window."><code>-d</code> : 서버를 뒤에서(백그라운드로) 실행해서, 창을 닫아도 계속 켜져 있어요.</li>
-    <li data-en="&lt;code&gt;LT_LOAD_ONLY=en,ko,zh,id&lt;/code&gt;: loads only English, Korean, Chinese and Indonesian data, so it starts faster and uses less memory."><code>LT_LOAD_ONLY=en,ko,zh,id</code> : 영어·한국어·중국어·인도네시아어 데이터만 불러와서 더 빨리 켜지고 메모리를 덜 써요.</li>
-  </ul>
-</details>
+<div class="howto-note" data-en="<b>Keep Docker Desktop running</b>, or the server stops."><b>Docker Desktop은 계속 켜 두세요.</b> 끄면 서버도 꺼져요.</div>
+<div class="howto-note os-mac" data-en="<b>Mac:</b> if it won’t connect, AirPlay Receiver may be the cause (see Troubleshooting)."><b>Mac:</b> 연결이 안 되면 AirPlay 수신 모드 때문일 수 있어요(문제 해결 참고).</div>
     <h3 data-en="Next time">다음에 다시 쓸 때</h3>
-    <p data-en="Start &lt;b&gt;Docker Desktop&lt;/b&gt;, then press &lt;b&gt;▶&lt;/b&gt; on the &lt;code&gt;libretranslate&lt;/code&gt; row in the &lt;b&gt;Containers&lt;/b&gt; tab. Running the command again creates extra containers; delete unused ones with the trash button."><b>Docker Desktop</b>을 켜고 <b>Containers</b> 탭에서 <code>libretranslate</code> 줄의 <b>▶</b>를 누르세요. 위 명령을 또 실행하면 컨테이너가 쌓이니, 쓰지 않는 건 휴지통 버튼으로 지워도 돼요.</p>
+<p data-en="Start <b>Docker Desktop</b> and press <b>▶</b> on <code>libretranslate</code> in the <b>Containers</b> tab."><b>Docker Desktop</b>을 켜고 <b>Containers</b> 탭에서 <code>libretranslate</code>의 <b>▶</b>를 누르세요.</p>
     <h3 data-en="3. Check the connection">3. 연결 확인</h3>
-    <p data-en="If the status banner (or chip) at the top is &lt;b&gt;green and says connected&lt;/b&gt;, you&#x27;re ready. Right after starting it can take 1–2 minutes; if not, press &lt;b&gt;Re-check&lt;/b&gt; on the banner.">위쪽 상태 배너(또는 칩)가 <b>초록색 “연결 정상”</b>이면 바로 쓰세요. 켠 직후에는 1~2분 걸릴 수 있고, 안 되면 배너의 <b>다시 확인</b>을 눌러 보세요.</p>
+<p data-en="If the banner (or chip) at the top is <b>green</b>, you’re ready. If not, press <b>Re-check</b>.">위쪽 배너(또는 칩)가 <b>초록색</b>이면 준비됐어요. 안 되면 <b>다시 확인</b>을 누르세요.</p>
     <div class="howto-card">
-      <p data-en="&lt;b&gt;Server address&lt;/b&gt; &lt;span style=&quot;font-size:.74rem; color:var(--sub);&quot;&gt;(default http://localhost:5000 · change it only if you started the server on a different port)&lt;/span&gt;"><b>서버 주소</b> <span style="font-size:.74rem; color:var(--sub);">(기본 http://localhost:5000 · 포트를 바꿔 실행했을 때만 고치세요)</span></p>
+<p data-en="<b>Server address</b> <span style=&quot;font-size:.74rem; color:var(--sub);&quot;>(default http://localhost:5000)</span>"><b>서버 주소</b> <span style="font-size:.74rem; color:var(--sub);">(기본 http://localhost:5000)</span></p>
       <p style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <input type="text" id="ltUrlInput" style="flex:1; min-width:200px; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; padding:5px 8px; font-size:.82rem;" spellcheck="false" autocomplete="off">
         <button type="button" class="btn" id="ltUrlSave">저장하고 다시 확인</button>
@@ -1612,46 +1577,30 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     <h3 data-en="4. Troubleshooting">4. 문제 해결</h3>
     <details class="howto-q">
   <summary data-en="The banner keeps saying it can’t connect">배너가 계속 “연결할 수 없습니다”라고 떠요</summary>
-  <ul>
-    <li data-en="Make sure Docker Desktop is running.">Docker Desktop이 켜져 있는지 확인하세요.</li>
-    <li data-en="In the &lt;b&gt;Containers&lt;/b&gt; tab check that &lt;code&gt;libretranslate&lt;/code&gt; is running (green). If stopped, press ▶, wait 1–2 minutes, then press &lt;b&gt;Re-check&lt;/b&gt;."><b>Containers</b> 탭에서 <code>libretranslate</code>가 실행 중(초록색)인지 보고, 멈춰 있으면 ▶를 누른 뒤 1~2분 뒤 배너의 <b>다시 확인</b>을 누르세요.</li>
-    <li data-en="Click the container row and open &lt;b&gt;Logs&lt;/b&gt; to see what the server is doing.">컨테이너 줄을 눌러 <b>Logs</b>를 보면 서버가 지금 무엇을 하는지 알 수 있어요.</li>
-  </ul>
+<p data-en="Make sure Docker Desktop is running and <code>libretranslate</code> is started (▶). Wait 1–2 minutes, then press <b>Re-check</b>.">Docker Desktop이 켜져 있고 <code>libretranslate</code>가 실행 중(▶)인지 확인하세요. 1~2분 뒤 <b>다시 확인</b>을 누르세요.</p>
 </details>
     <details class="howto-q">
   <summary data-en="“docker: command not found”">“docker: command not found”라고 떠요</summary>
-  <p data-en="Docker Desktop may not be installed, or the computer wasn’t restarted after installing. Launch Docker Desktop, wait until it is fully running, then try again.">Docker Desktop이 설치되지 않았거나, 설치 후 재시작하지 않은 경우가 많아요. Docker Desktop을 먼저 켜서 완전히 실행된 뒤 다시 해 보세요.</p>
+<p data-en="Install Docker Desktop and launch it fully, then try again.">Docker Desktop을 설치하고 완전히 켠 뒤 다시 해 보세요.</p>
 </details>
     <details class="howto-q">
   <summary data-en="“port is already allocated”">“port is already allocated”라고 떠요</summary>
-  <p data-en="It usually means the translation server is already running. Don’t run the command again; just use it.&lt;span class=&quot;os-mac&quot;&gt; On a Mac, if it still fails, see the AirPlay item below.&lt;/span&gt;">이미 번역 서버가 켜져 있다는 뜻일 수 있어요. 명령을 다시 실행하지 말고 그대로 쓰세요.<span class="os-mac"> Mac에서 계속 안 되면 아래 AirPlay 항목도 보세요.</span></p>
+<p data-en="The server may already be running. Don’t run the command again; just use it.">이미 서버가 켜져 있을 수 있어요. 명령을 다시 실행하지 말고 그대로 쓰세요.</p>
 </details>
     <details class="howto-q">
   <summary data-en="Some languages say the model is missing">일부 언어만 “모델이 없다”고 떠요</summary>
-  <p data-en="Check that &lt;code&gt;LT_LOAD_ONLY=en,ko,zh,id&lt;/code&gt; is in the command without typos, delete the old container, and run the step 2 command again.">명령의 <code>LT_LOAD_ONLY=en,ko,zh,id</code>가 빠졌거나 오타가 있는지 확인하고, 기존 컨테이너를 지운 뒤 2번 명령을 다시 실행하세요.</p>
+<p data-en="Check <code>LT_LOAD_ONLY=en,ko,zh,id</code> in the command, delete the old container and run it again.">명령의 <code>LT_LOAD_ONLY=en,ko,zh,id</code>를 확인하고, 기존 컨테이너를 지운 뒤 다시 실행하세요.</p>
 </details>
     <details class="howto-q os-mac">
   <summary data-en="A 403 appears instead of the translation page (Mac · AirPlay)">번역 화면 대신 403이 떠요 (Mac · AirPlay)</summary>
-  <p data-en="On a Mac, port 5000 may be used by &lt;b&gt;AirPlay Receiver&lt;/b&gt;. Do one of these:">Mac은 5000번 포트를 <b>AirPlay 수신 모드</b>가 쓰는 경우가 있어요. 둘 중 하나를 하세요.</p>
-  <ol>
-    <li data-en="Turn off &lt;b&gt;AirPlay Receiver&lt;/b&gt; in System Settings → General → AirDrop &amp;amp; Handoff and keep using port 5000">시스템 설정 → 일반 → AirDrop 및 Handoff → <b>AirPlay 수신 모드</b>를 끄고 그대로 쓰기</li>
-    <li data-en="Run it on port &lt;b&gt;5001&lt;/b&gt; with the command below (delete the old container first), then set the &lt;b&gt;Server address&lt;/b&gt; in step 3 to &lt;code&gt;http://localhost:5001&lt;/code&gt; and save">아래 명령으로 <b>5001번</b>에서 다시 실행하고(쓰던 컨테이너는 먼저 지우세요), 위 3번의 <b>서버 주소</b>를 <code>http://localhost:5001</code>로 바꿔 저장하기</li>
-  </ol>
+<p data-en="AirPlay Receiver may be using port 5000. Turn it off in System Settings → General → AirDrop &amp; Handoff, or run on port <b>5001</b> with the command below and set the <b>Server address</b> above to <code>http://localhost:5001</code>.">AirPlay 수신 모드가 5000번 포트를 쓰는 경우예요. 시스템 설정 → 일반 → AirDrop 및 Handoff에서 끄거나, 아래 명령으로 <b>5001번</b>에서 실행하고 위 <b>서버 주소</b>를 <code>http://localhost:5001</code>로 바꾸세요.</p>
   <div class="howto-cmdrow"><div class="howto-cmd">docker run -d -p 5001:5000 -e LT_LOAD_ONLY=en,ko,zh,id libretranslate/libretranslate</div><button type="button" class="btn howto-cmdcopy" data-en="Copy">복사</button></div>
 </details>
     <details class="howto-q os-mac">
   <summary data-en="Only translation fails (Mac · Safari)">번역만 안 돼요 (Mac 사파리)</summary>
-  <p data-en="Safari may block an https page from reaching an http translation server. If translation fails, open this page in &lt;b&gt;Chrome&lt;/b&gt;.">사파리는 https로 연 페이지가 http 번역 서버에 연결하는 것을 막을 수 있어요. 번역이 안 되면 <b>크롬</b>으로 열어 보세요.</p>
+<p data-en="Safari may block an https page from reaching an http server. Open this page in <b>Chrome</b>.">사파리는 https 페이지에서 http 서버 연결을 막을 수 있어요. <b>크롬</b>으로 열어 보세요.</p>
 </details>
-    <details class="howto-q">
-  <summary data-en="Check the server yourself (advanced)">서버가 켜졌는지 직접 보기 (고급)</summary>
-  <ul>
-    <li data-en="In a terminal run &lt;code&gt;docker ps -a&lt;/code&gt; and look at STATUS on the &lt;code&gt;libretranslate&lt;/code&gt; row. &lt;b&gt;Up ...&lt;/b&gt; means running, &lt;b&gt;Exited ...&lt;/b&gt; means stopped (the last lines of &lt;code&gt;docker logs CONTAINER_ID&lt;/code&gt; tell you why).">터미널에 <code>docker ps -a</code>를 입력해 <code>libretranslate</code> 줄의 STATUS를 보세요. <b>Up ...</b>이면 켜진 것, <b>Exited ...</b>이면 꺼진 것이에요(<code>docker logs 컨테이너ID</code>의 마지막 몇 줄이 이유를 알려줘요).</li>
-    <li data-en="Open &lt;code&gt;http://localhost:5000&lt;/code&gt; in your browser. If the LibreTranslate page appears, the server is fine (right after starting, wait 1–2 minutes), then press &lt;b&gt;Re-check&lt;/b&gt; on the banner.">브라우저 주소창에 <code>http://localhost:5000</code>을 열어 LibreTranslate 화면이 뜨면 서버는 정상이에요(켠 직후엔 1~2분 뒤). 그다음 배너의 <b>다시 확인</b>을 누르세요.</li>
-  </ul>
-</details>
-    <p data-en="This server runs only on your own computer; sentences are translated locally and are not sent anywhere else." style="font-size:.76rem; color:var(--sub);">이 서버는 여러분 컴퓨터 안에서만 실행되며, 문장이
-      외부로 전송되지 않고 로컬에서 번역됩니다.</p>
+<p data-en="Sentences are translated only on your own computer." style="font-size:.76rem; color:var(--sub);">문장은 내 컴퓨터 안에서만 번역돼요.</p>
 
     <div class="patch-actions">
       <span></span>
@@ -1675,7 +1624,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     <textarea id="copyText" class="copy-text" spellcheck="false"></textarea>
     <div class="copy-actions">
       <button type="button" class="btn primary" id="copyTextBtn" title="아래 글을 클립보드로 복사해요">클립보드로 복사</button>
-      <button type="button" class="btn" id="copyDocsBtn" title="아래 글을 Docs(Word·구글 문서)에서 열 수 있는 .docx 파일로 저장해요. 저장 위치를 고르는 창이 떠요">Docs 파일로 저장</button>
+      <button type="button" class="btn" id="copyDocsBtn" title="아래 글을 .docx 파일로 저장해요">Docs 파일로 저장</button>
       <button class="patch-close-btn" id="copyCloseBtn">닫기</button>
     </div>
   </div>
@@ -1684,7 +1633,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 <div class="patch-overlay" id="impOverlay">
   <div class="patch-modal imp-modal" role="dialog" aria-modal="true" aria-labelledby="impTitle" tabindex="-1">
     <h2 id="impTitle"><svg class="ic ic-book" aria-hidden="true"><use href="#i-book"/></svg>성경 DB에서 불러오기</h2>
-    <p class="patch-sub" data-en="Pick the Bible, then chapter, then verse, and they're added as pieces. Click &lt;b&gt;start verse → end verse&lt;/b&gt; to select a range, or click the same verse again to add just one. Dimmed verses have no content and can't be picked.">성경 → 장 → 절 순서로 고르면 조각으로 들어가요. <b>시작 절 → 끝 절</b>을 누르면 범위가 선택되고, 한 절만 넣으려면 같은 절을 한 번 더 누르세요. 흐리게 보이는 절은 내용이 없어서 고를 수 없어요.</p>
+    <p class="patch-sub" data-en="Pick Bible, chapter and verses to add them as pieces. Click the same verse twice for just one.">성경·장·절을 고르면 조각으로 들어가요. 한 절만 넣으려면 같은 절을 두 번 누르세요.</p>
     <div class="imp-short" id="impShort" hidden><span class="imp-short-l">성경 DB에서 편집 중인 구절</span><span class="imp-short-list" id="impShortList"></span></div>
     <div class="wel-row imp-pick">
       <label class="field"><span>성경</span><select id="impBook"></select></label>
@@ -1703,7 +1652,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 <div class="patch-overlay" id="daOverlay">
   <div class="patch-modal imp-modal" role="dialog" aria-modal="true" aria-labelledby="daTitle" tabindex="-1">
     <h2 id="daTitle"><svg class="ic ic-book" aria-hidden="true"><use href="#i-book"/></svg>구절 추가</h2>
-    <p class="patch-sub" data-en="Pick the Bible, chapter and verses, then press <b>＋ Add to list</b>. Keep this window open and add as many passages as you like, then load them all at once with [Add]. <b>Blue</b> means already added.">성경 → 장 → 절을 고르고 <b>＋ 목록에 담기</b>를 누르세요. 이 창을 닫지 않고 <b>여러 구절을 계속 담은 뒤</b> [추가하기]로 한 번에 불러와요. <b>파란색</b>은 이미 추가된 구절이에요.</p>
+    <p class="patch-sub" data-en="Pick verses, press <b>＋ Add to list</b>, then load them all with [Add]. <b>Blue</b> = already added.">구절을 고르고 <b>＋ 목록에 담기</b>를 누른 뒤 [추가하기]로 한 번에 불러와요. <b>파란색</b>은 이미 추가된 구절이에요.</p>
     <div class="wel-row imp-pick">
       <label class="field"><span>성경</span><select id="daBook"></select></label>
       <label class="field"><span>장</span><select id="daChap"></select></label>
@@ -1721,14 +1670,14 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 <div class="patch-overlay" id="dbGuideOverlay">
   <div class="patch-modal wel-modal" role="dialog" aria-modal="true" aria-labelledby="dbGuideTitle" tabindex="-1">
     <h2 id="dbGuideTitle"><svg class="ic ic-book" aria-hidden="true"><use href="#i-book"/></svg>성경 DB 사용 안내</h2>
-    <p class="patch-sub">성경 DB 모드를 쓰기 전에 꼭 읽어 주세요.</p>
+    
 
     <h3><svg class="ic ic-books" aria-hidden="true"><use href="#i-books"/></svg>이 구절들은 어디에 있나요?</h3>
     <ul>
-      <li data-en="All the Bible verses here are already recorded in the program.">여기 있는 성경 구절은 <b>전부 프로그램에 기록</b>되어 있는 것이에요.</li>
-      <li data-en="You can edit them, but your edits are <b>not</b> sent to the program automatically (they only stay on this PC).">구절은 <b>수정할 수 있어요.</b> 다만 수정한 내용이 프로그램에 <b>자동으로 업데이트되지는 않아요.</b> (이 PC에만 남아요)</li>
-      <li data-en="Press the <b>Verse</b> box and pick a start verse, then an end verse (or <b>Whole chapter</b>) to see and edit several verses at once. Each piece carries its own verse label, so verses never get mixed, and pieces of different verses can't be merged.">절 칸을 누르고 <b>시작 절 → 끝 절</b>(또는 <b>장 전체</b>)을 고르면 여러 절을 한 화면에서 보고 고칠 수 있어요. 조각마다 절 표시가 붙어 있어서 <b>절끼리 섞이지 않고</b>, 다른 절의 조각과는 합칠 수 없어요.</li>
-      <li data-en="Press <b>＋ Add verses</b> to load another book, another chapter of the same book, or verses far apart on the same screen. The loaded passages appear as pills at the top: press one to switch the Bible / Chapter / Verse boxes to it, or ✕ to take it off the screen (your edits stay saved). Every verse is still saved on its own, so nothing gets mixed.">위쪽 <b>＋ 구절 추가</b>를 누르면 다른 성경, 같은 권의 다른 장, 떨어진 절도 같은 화면에 함께 불러올 수 있어요. 불러온 구절은 위쪽 <b>알약</b>으로 보여요. 알약을 누르면 성경·장·절 칸이 그 구절로 바뀌고, ✕를 누르면 화면에서만 빠져요(고친 내용은 저장돼 있어요). 저장은 언제나 <b>절마다 따로</b> 되니 섞이지 않아요.</li>
+      
+      <li data-en="You can edit verses. Edits stay on this PC and are <b>not</b> sent automatically.">구절은 수정할 수 있어요. 수정 내용은 이 PC에만 남고 <b>자동으로 전송되지 않아요.</b></li>
+      <li data-en="Pick a start and end verse (or <b>Whole chapter</b>) to edit several verses at once. Verses never get mixed.">절 칸에서 <b>시작 절 → 끝 절</b>(또는 <b>장 전체</b>)을 고르면 여러 절을 함께 고칠 수 있어요. 절끼리 섞이지 않아요.</li>
+      <li data-en="<b>＋ Add verses</b> loads other books, chapters or distant verses. Press a pill to switch to it, ✕ to remove it from the screen (edits stay saved).">위쪽 <b>＋ 구절 추가</b>로 다른 성경·장·떨어진 절도 함께 불러와요. 알약을 누르면 그 구절로 바뀌고, ✕는 화면에서만 빼요(고친 내용은 저장돼요).</li>
     </ul>
 
     <h3><svg class="ic ic-mail" aria-hidden="true"><use href="#i-mail"/></svg>수정한 내용을 프로그램에 반영하려면</h3>
@@ -1743,8 +1692,8 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 
     <h3><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>모든 데이터 삭제</h3>
     <ul>
-      <li data-en="Local data stays on the PC where you worked, until you remove it.">로컬 데이터는 작업한 그 PC에 계속 남아 있어요.</li>
-      <li data-en="Press <b><svg class='ic ic-trash' aria-hidden='true'><use href='#i-trash'/></svg>Delete all data</b> and the script, backups, translation cache, settings and the loaded verse-collection buttons saved on this PC are deleted. Your own verse edits are never deleted.">상단의 <b><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>모든 데이터 삭제</b> 버튼을 누르면 이 PC에 저장된 원고·백업·번역 캐시·설정과 불러와 둔 성경 구절 모음 버튼이 없어져요. <b>내가 수정한 구절은 절대 지워지지 않아요.</b></li>
+      
+      <li data-en="<b><svg class='ic ic-trash' aria-hidden='true'><use href='#i-trash'/></svg>Delete all data</b> removes the script, backups, cache and settings on this PC. Your verse edits are never deleted."><b><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>모든 데이터 삭제</b>는 이 PC의 원고·백업·번역 캐시·설정을 지워요. <b>수정한 구절은 지워지지 않아요.</b></li>
     </ul>
 
     <div class="patch-actions">
@@ -1760,14 +1709,14 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     <div class="wel-row" style="margin-bottom:10px">
       <span class="seg" id="dbScopeSeg">
         <button type="button" data-scope="cur" class="active" title="지금 화면에 열려 있는 절(모든 페이지 a·b·c)의 코드를 만들어요">① 지금 보고 있는 절</button>
-        <button type="button" data-scope="unsent" title="날짜와 상관없이, 고친 뒤 아직 '보냈어요'를 누르지 않은 모든 절을 (여러 장이어도) 한 번에 모아요">② 아직 안 보낸 것</button>
+        <button type="button" data-scope="unsent" title="고친 뒤 아직 '보냈어요'를 안 누른 모든 절">② 아직 안 보낸 것</button>
       </span>
       <label class="field" id="dbInclWrap" hidden title="이미 보냈다고 표시한 절도 목록에 함께 보여 줘요"><input type="checkbox" id="dbInclSent"><span>보낸 것도 포함</span></label>
     </div>
     <textarea id="dbCodeText" class="copy-text" spellcheck="false"></textarea>
     <div class="copy-actions">
       <button type="button" class="btn primary" id="dbCodeCopy">복사</button>
-      <button type="button" class="btn" id="dbSentBtn" hidden title="복사한 코드를 관리자에게 보낸 뒤 눌러 두세요. 지금 목록의 절을 '보냈다'고 표시해서, 다음부터는 새로 고친 절만 모여요"><svg class="ic ic-checkc" aria-hidden="true"><use href="#i-checkc"/></svg>보냈어요</button>
+      <button type="button" class="btn" id="dbSentBtn" hidden title="코드를 보낸 뒤 눌러서 '보냈다'고 표시해요"><svg class="ic ic-checkc" aria-hidden="true"><use href="#i-checkc"/></svg>보냈어요</button>
       <button class="patch-close-btn" id="dbCodeClose">닫기</button>
     </div>
   </div>
@@ -1802,11 +1751,11 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
       <details class="settings-more" id="settingsMore">
       <summary class="btn quiet"><svg class="ic ic-sliders" aria-hidden="true"><use href="#i-sliders"/></svg>설정</summary>
       <div class="settings-panel">
-        <div class="setting" title="슬라이드의 기준(목표) 글자 크기예요. 글자가 많으면 슬라이드마다 자동으로 줄어들어요. 슬라이드 위쪽 칸으로 그 슬라이드만 따로 정할 수도 있어요">
+        <div class="setting" title="기준 글자 크기예요. 글자가 많으면 자동으로 줄어들어요">
           <label class="sl" for="fontSizeInput">기준 글자 크기</label>
           <span class="set-num"><input type="number" id="fontSizeInput" min="20" max="150" value="85"><span>pt</span></span>
         </div>
-        <div class="setting" title="모든 슬라이드의 기본 정렬이에요. 슬라이드 위쪽 버튼으로 그 슬라이드만 따로 바꿀 수 있어요">
+        <div class="setting" title="모든 슬라이드의 기본 정렬이에요">
           <span class="sl">기본 정렬</span>
           <span class="seg" id="alignSeg">
             <button type="button" data-align="left" class="active">왼쪽</button>
@@ -1852,18 +1801,18 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     <button type="button" class="btn quiet lt-chip" id="ltChip" data-state="check" title="눌러서 번역 서버 연결을 다시 확인"><i></i><span>번역 서버 확인 중</span></button>
     <div class="head-actions">
       <span class="btn quiet danger" id="saveWarn" hidden title="브라우저 저장소를 쓸 수 없어요. 백업·복구에서 파일로 저장해 두세요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>자동 저장 안 됨</span>
-      <button type="button" class="btn quiet danger" id="storageWarn" hidden title="브라우저 저장 공간이 거의 찼거나 자동 백업을 줄였어요. 눌러서 백업·복구를 열고 파일로 저장해 두세요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>저장 공간 부족</button>
+      <button type="button" class="btn quiet danger" id="storageWarn" hidden title="저장 공간이 부족해요. 눌러서 백업·복구를 열어요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>저장 공간 부족</button>
       <button type="button" class="btn primary db-only" id="dbCodeBtn" title="수정한 구절을 관리자에게 보낼 코드로 복사해요"><svg class="ic ic-code" aria-hidden="true"><use href="#i-code"/></svg>DB 코드 복사</button>
-      <button type="button" class="btn" id="copyAllBtn" title="슬라이드 전체 글자를 보여 주는 창을 열어요 (창 안에서 클립보드로 복사하거나 Docs 파일로 저장해요)"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>복사</button>
+      <button type="button" class="btn" id="copyAllBtn" title="슬라이드 전체 글자를 보고 복사해요"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>복사</button>
       <details class="hmenu end" id="dataMenu"><summary class="btn" title="삭제 · 백업·복구">삭제</summary><div class="hmenu-panel">
       <button type="button" class="btn slide-only" id="bkOpenBtn" title="자동 백업 목록에서 되돌리거나, 원고를 파일로 저장·불러와요"><svg class="ic ic-shield" aria-hidden="true"><use href="#i-shield"/></svg>백업·복구</button>
-      <button type="button" class="btn slide-only" id="filterLogBtn" title="[섞인 언어 자동 삭제]로 지운 글자를 그대로 남겨 둔 기록이에요. 지운 뒤에도 맞게 지웠는지 확인할 수 있어요"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>섞인 언어 삭제 기록</button>
+      <button type="button" class="btn slide-only" id="filterLogBtn" title="[섞인 언어 자동 삭제]로 지운 글자 기록이에요"><svg class="ic ic-clipboard" aria-hidden="true"><use href="#i-clipboard"/></svg>섞인 언어 삭제 기록</button>
       <hr class="slide-only">
-      <button type="button" class="btn quiet danger wipe slide-only" id="resetBtn" title="지금 만들던 왼쪽 원고와 오른쪽 슬라이드만 비우고 새로 시작해요. 백업·설정·번역 캐시와 성경 구절 모음 버튼은 그대로 남고, 지우기 직전 내용은 🛡️ 백업·복구에서 되돌릴 수 있어요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>작업 내용 지우기</button>
+      <button type="button" class="btn quiet danger wipe slide-only" id="resetBtn" title="원고와 슬라이드를 비워요. 백업·복구에서 되돌릴 수 있어요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>작업 내용 지우기</button>
       <hr class="db-only">
-      <button type="button" class="btn quiet danger wipe db-only" id="dbResetBtn" title="내가 고친 구절만 지우고 원래 내용으로 되돌려요. 화면에 불러와 둔 성경 구절 모음 버튼과 위쪽 성경·장·절 선택은 그대로예요. 슬라이드 만들기 모드의 원고·백업·설정도 그대로예요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>작업 내용 지우기</button>
-      <button type="button" class="btn quiet danger wipe" id="verseClearBtn" title="화면에 불러와 둔 성경 구절 모음 버튼을 지워요. 지금 선택된 파란색 버튼 하나만 남고 나머지는 모두 없어져요. 내가 고친 구절은 그대로 있어요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>성경 구절 모음 지우기</button>
-      <button type="button" class="btn quiet danger wipe" id="wipeBtn" title="⚠ 이 PC에 저장된 데이터(원고·자동 백업·번역 캐시·설정)와 화면에 불러와 둔 성경 구절 모음 버튼을 모두 지우고, 화면을 새로 불러와요. 내가 고친 성경 구절은 지워지지 않아요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>모든 데이터 삭제</button>
+      <button type="button" class="btn quiet danger wipe db-only" id="dbResetBtn" title="내가 고친 구절을 지우고 원래 내용으로 되돌려요"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>작업 내용 지우기</button>
+      <button type="button" class="btn quiet danger wipe" id="verseClearBtn" title="불러온 구절 모음 버튼을 지워요 (선택된 것만 남아요)"><svg class="ic ic-trash" aria-hidden="true"><use href="#i-trash"/></svg>성경 구절 모음 지우기</button>
+      <button type="button" class="btn quiet danger wipe" id="wipeBtn" title="⚠ 이 PC에 저장된 원고·백업·번역 캐시·설정을 모두 지워요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>모든 데이터 삭제</button>
     </div></details>
     </div>
   </div>
@@ -1871,10 +1820,10 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     <div class="tb-edit">
       <button type="button" class="btn quiet" id="undoBtn" title="이전으로 되돌리기 (Ctrl/⌘+Z)" disabled><span class="ar" aria-hidden="true">↶</span>되돌리기</button>
       <button type="button" class="btn quiet" id="redoBtn" title="다시 하기 (Ctrl/⌘+Shift+Z)" disabled><span class="ar" aria-hidden="true">↷</span>다시 하기</button>
-      <button type="button" class="btn quiet slide-only" id="autoTransBtn" title="한국어를 넣으면 中文·English·Indonesia로 자동 번역해서 보여 줘요. 창에서 고쳐 본 뒤 각 언어 칸에 넣을 수 있어요">자동 번역</button>
-      <button type="button" class="btn quiet slide-only" id="filterLangBtn" title="각 언어 칸에 섞여 있는 다른 언어 줄(원문 등)을 자동으로 지워요. 되돌리기: Ctrl/⌘+Z">섞인 언어 자동 삭제</button>
-       <button type="button" class="btn quiet slide-only" id="autoSplitBtn" title="글자가 줄어든 슬라이드를 문장 단위로 나눠요. 창에서 나눌 언어를 고를 수 있어요. 되돌리기: Ctrl/⌘+Z">슬라이드 자동 나눔</button>
-       <span class="lang-clear slide-only" id="langClearGroup" role="group" aria-label="언어별 전체 조각 삭제"><span class="lc-label">전체 조각 삭제</span><button type="button" class="btn quiet danger" data-lang="ko" title="한국어 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">한국어</button><button type="button" class="btn quiet danger" data-lang="zh" title="中文 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">中文</button><button type="button" class="btn quiet danger" data-lang="en" title="English 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">English</button><button type="button" class="btn quiet danger" data-lang="id" title="Indonesia 칸의 글을 전부 지워요(성경 구절 줄은 그대로). 되돌리기: Ctrl/⌘+Z">Indonesia</button></span>
+      <button type="button" class="btn quiet slide-only" id="autoTransBtn" title="한국어를 中文·English·Indonesia로 자동 번역해요">자동 번역</button>
+      <button type="button" class="btn quiet slide-only" id="filterLangBtn" title="각 칸에 섞인 다른 언어 줄을 지워요">섞인 언어 자동 삭제</button>
+       <button type="button" class="btn quiet slide-only" id="autoSplitBtn" title="글자가 넘치는 슬라이드를 문장 단위로 나눠요">슬라이드 자동 나눔</button>
+       <span class="lang-clear slide-only" id="langClearGroup" role="group" aria-label="언어별 전체 조각 삭제"><span class="lc-label">전체 조각 삭제</span><button type="button" class="btn quiet danger" data-lang="ko" title="한국어 칸 전체 삭제">한국어</button><button type="button" class="btn quiet danger" data-lang="zh" title="中文 칸 전체 삭제">中文</button><button type="button" class="btn quiet danger" data-lang="en" title="English 칸 전체 삭제">English</button><button type="button" class="btn quiet danger" data-lang="id" title="Indonesia 칸 전체 삭제">Indonesia</button></span>
     </div>
   </div>
   <div class="toolbar dbbar db-only" id="dbBar">
@@ -1882,7 +1831,7 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
     <span class="stepgrp"><label class="field"><span>장</span><select id="dbChap"></select></label><button type="button" class="btn step" id="dbChapPrev" title="이전 장" aria-label="이전 장">‹</button><button type="button" class="btn step" id="dbChapNext" title="다음 장" aria-label="다음 장">›</button></span>
     <span class="stepgrp"><label class="field"><span>절</span><select id="dbVerse"></select></label><button type="button" class="btn step" id="dbPrev" title="이전 절 (키보드 ←)" aria-label="이전 절">‹</button><button type="button" class="btn step" id="dbNext" title="다음 절 (키보드 →)" aria-label="다음 절">›</button></span>
     <div class="dbsegs db-only" id="dbSegs" hidden></div>
-    <button type="button" class="btn quiet" id="dbAddSeg" title="다른 성경·같은 권의 다른 장·떨어진 절을 이 화면에 함께 불러와요 (지금 고른 구절 바로 뒤에 들어가요)">＋ 구절 추가</button>
+    <button type="button" class="btn quiet" id="dbAddSeg" title="다른 성경·장·절을 함께 불러와요">＋ 구절 추가</button>
     <span class="dbstat" id="dbStat"></span>
   </div>
 </header>
@@ -1915,19 +1864,19 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
   <div class="right-wrap">
     <div class="right-head" id="composeBar">
       <span class="rh-title">슬라이드 구성</span>
-      <span class="rh-chips" id="composeChips" title="이 순서로 슬라이드와 전체 텍스트 복사에 들어가요. 끌어서 순서를 바꿀 수 있어요"></span>
+      <span class="rh-chips" id="composeChips" title="끌어서 순서를 바꿔요"></span>
       <button type="button" class="btn quiet" id="composeToggle" aria-expanded="false" aria-controls="composePanel">설정</button>
       <button type="button" class="btn quiet slide-only" id="gotoBtn" aria-expanded="false" title="슬라이드 번호를 입력해 바로 이동해요 (Ctrl/⌘+G)"><svg class="ic ic-hash" aria-hidden="true"><use href="#i-hash"/></svg>이동</button>
       <button type="button" class="btn quiet slide-only" id="bibImpBtn" title="성경 DB의 구절을 원고 맨 뒤나 선택한 조각 아래에 조각으로 넣어요"><svg class="ic ic-book" aria-hidden="true"><use href="#i-book"/></svg>성경 불러오기</button>
       <button type="button" class="btn quiet" id="viewOnlyBtn" aria-pressed="false" title="왼쪽 원고 칸을 숨기고 슬라이드만 크게 봐요 (끄기: Esc)"><svg class="ic ic-slides" aria-hidden="true"><use href="#i-slides"/></svg>슬라이드만</button>
       <div class="compose-panel" id="composePanel" hidden>
         <h3>슬라이드에 넣을 언어와 순서</h3>
-        <p class="help">위에 있는 언어가 슬라이드에서도 위쪽에 표시돼요. ⠿를 잡고 끌어서 순서를 바꿔 보세요.</p>
+        <p class="help">⠿를 끌어서 순서를 바꿔요.</p>
         <ul class="compose-list" id="composeList"></ul>
         <ul class="compose-legend">
-          <li><b>슬라이드</b> 슬라이드에 표시해요(기본)</li>
-          <li><b>( ) 복사</b> 슬라이드에는 안 넣고, 전체 텍스트 복사에만 ( ) 안에 함께 넣어요</li>
-          <li><b>제외</b> 슬라이드·복사에서 모두 빼요(왼쪽 원문은 그대로 남아요)</li>
+          <li><b>슬라이드</b> 슬라이드에 표시(기본)</li>
+          <li><b>( ) 복사</b> 복사할 때만 ( ) 안에 넣어요</li>
+          <li><b>제외</b> 슬라이드·복사에서 빼요</li>
         </ul>
       </div>
     </div>

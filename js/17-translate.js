@@ -305,7 +305,7 @@
     // 창 맨 밑의 작은 안내문(원고가 구글로 간다는 점)
     const note = el("div", "at-note", "※ 원고 내용이 구글 서버로 전송돼요. 무료 키는 입력 내용이 구글의 서비스 개선에 쓰일 수 있다고 알려져 있어서, 공개되면 곤란한 원고라면 구글의 약관을 한 번 확인해 보세요.");
     note.style.cssText = "margin-top:10px; font-size:.72rem; line-height:1.5; opacity:.65;";
-    panel.append(keyRow, modelRow, srcRow, tgtRow, glRow, glBox, pmRow, pmBox, row3, log, note);
+    panel.append(keyRow, modelRow, srcRow, tgtRow, glRow, glBox, pmRow, pmBox, log, note, row3); // 번역 시작 줄은 맨 아래
 
     const st = document.createElement("style");
     st.textContent = "#autoTransOverlay .at-field{display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin-top:12px;} #autoTransOverlay .at-flabel{flex:0 0 5.6em; font-size:.82rem; font-weight:700;} #autoTransOverlay .at-field input{flex:1 1 220px; min-width:0; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:6px 9px; font:inherit; font-size:.85rem;} #autoTransOverlay .at-field input:focus-visible{outline:2px solid var(--accent); outline-offset:1px;} #autoTransOverlay .at-keymsg{font-size:.74rem; color:var(--sub);} #autoTransOverlay .at-keymsg[data-on=\"1\"]{color:var(--cm-ok);} #autoTransOverlay .seg button:disabled{opacity:.35; cursor:default;} #autoTransOverlay .at-log{margin-top:10px; font-size:.78rem; line-height:1.6; max-height:200px; overflow:auto;} #autoTransOverlay .at-log div.warn{color:var(--cm-warn);} #autoTransOverlay .at-log div.bad{color:var(--cm-bad);}";
@@ -425,7 +425,9 @@
 #autoTransOverlay .at-row{display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; margin-top:10px;}
 #autoTransOverlay .at-row label{display:inline-flex; align-items:center; gap:5px; font-size:.8rem; cursor:pointer;}
 #autoTransOverlay .at-status{font-size:.74rem; color:var(--sub); margin-left:auto;}
-#autoTransOverlay .at-actions,#autoTransHelpOverlay .at-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:14px;}`;
+#autoTransOverlay .at-actions,#autoTransHelpOverlay .at-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:14px;}
+#autoTransOverlay .at-actions .patch-close-btn{background:linear-gradient(#e8574d,#c93a30); color:#fff;}
+#autoTransOverlay .at-actions .patch-close-btn:hover{filter:brightness(1.08);}`;
   document.head.appendChild(st);
 
   const overlay = el("div", "patch-overlay"); overlay.id = "autoTransOverlay";
@@ -449,15 +451,10 @@
     hm.appendChild(el("h2", null, "자동 번역 안내"));
     const ul = el("ul");
     [
-      ["하는 일", "기준 언어(기본 한국어) 칸의 조각을 언어별로 차례로 번역해서, 같은 줄의 다른 언어 조각에 넣어요. 한 언어가 끝나면 다음 언어로 넘어가요."],
-      ["조각마다 따로", "조각 하나가 슬라이드 하나예요. 번역은 그 조각의 내용만 담고, 앞뒤 조각은 문맥을 이해하는 데만 쓰여요. 뜻과 정보량이 같게 번역해요."],
-      ["문장 수 맞추기", "조각마다 원문과 문장 수를 같게 맞춰요(영어 두 문장 ↔ 한국어·중국어의 긴 한 문장 같은 경우는 문맥을 살려 나눠서 맞춰요). 정말 안 될 때만 그대로 두고, 끝난 뒤 줄 번호를 알려 줘요."],
-      ["예배용 번역", "여러 민족이 함께 드리는 개신교 예배 자막으로 번역하도록 지시해요. 교회 용어와 성경 구절은 그 언어의 개신교 표현을 써요."],
-      ["이미 번역이 있는 조각", "건너뛰어요. 다시 번역하려면 [전체 조각 삭제]로 그 언어 칸을 먼저 비워 주세요. 성경 줄은 건드리지 않아요."],
-      ["Gemini 키", "https://aistudio.google.com/apikey 에서 구글 계정으로 무료로 받을 수 있어요. 이 브라우저에만 저장돼요. 키가 없으면 문맥을 보지 못하는 일반 번역(크롬 내장 번역 등)으로 해요. 무료 키는 분당 요청 수가 제한돼서, 한도에 걸리면 15초씩 쉬고 다시 해요."],
-      ["번역자용 링크", "https://hyuntak600.github.io/PPTgenerator/PPTgenerator.html?key=여기에Gemini키  ← ?key= 바로 뒤에 키를 공백 없이 붙여서 보내세요. 받은 사람이 이 링크로 한 번 열면 키가 그 브라우저에 저장되고 주소창에서는 키가 지워져요. 그 뒤로는 키 없는 일반 주소로 열어도 돼요."],
-      ["다른 번역 기능", "슬라이드 밑 일치율 검사와 드래그 번역 미리보기는 Gemini를 쓰지 않고, 기존처럼 크롬 내장 번역(안 되면 서버)으로 해요."],
-      ["되돌리기", "번역을 시작할 때 한 번 저장돼요. Ctrl/⌘+Z로 되돌릴 수 있고, 번역 중에는 창을 닫지 말아 주세요(닫으면 그 자리에서 멈춰요)."],
+      ["하는 일", "기준 언어 칸의 조각을 다른 언어 칸에 번역해 넣어요. 이미 번역이 있는 조각은 건너뛰어요."],
+      ["Gemini 키", "aistudio.google.com/apikey 에서 무료로 받아요. 이 브라우저에만 저장되고, 없으면 문맥 없는 일반 번역으로 해요."],
+      ["번역자용 링크", "https://hyuntak600.github.io/PPTgenerator/PPTgenerator.html?key=여기에Gemini키 — 키를 붙여 보내면 한 번 열 때 저장돼요."],
+      ["되돌리기", "Ctrl/⌘+Z로 되돌려요. 번역 중에는 창을 닫지 마세요."],
     ].forEach(([h, t]) => { const li = el("li"); li.append(el("b", null, h + " "), document.createTextNode(t)); ul.appendChild(li); });
     const hAct = el("div", "at-actions"); const hClose = el("button", "patch-close-btn", "닫기"); hClose.type = "button"; hAct.appendChild(hClose);
     hm.append(ul, hAct); hOv.appendChild(hm); document.body.appendChild(hOv);
