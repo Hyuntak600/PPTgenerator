@@ -3466,9 +3466,10 @@ function serializeState() {
   return {
     v: 1,
     previewLang: dragPreviewLang,
-    parenLangs: [...parenSet],
-    hiddenLangs: [...hiddenSet],
-    langOrder: [...langOrder],
+    // 언어 설정은 항상 "슬라이드 만들기" 것(성경 DB 모드 중에 불려도 DB 모드 설정이 섞이지 않게)
+    parenLangs: [...(appMode === "db" && slideLangSnap ? slideLangSnap.paren : parenSet)],
+    hiddenLangs: [...(appMode === "db" && slideLangSnap ? slideLangSnap.hidden : hiddenSet)],
+    langOrder: [...(appMode === "db" && slideLangSnap ? slideLangSnap.order : langOrder)],
     baseFontPt: getFontSizeInputValue(),
     baseFontVer: 2, // 2 = 기본값이 85pt가 된 뒤에 저장한 상태(이 표시가 없는 옛 저장본의 80은 옛 기본값이라 85로 올려서 불러옴)
     slideOpts,
@@ -5034,7 +5035,7 @@ function setMode(m) {
   } else {
     dbSeq++; dbCur = null; appMode = "slide"; dbRoot.dataset.mode = "slide"; dbRefSrc = null; setRefTags("");
     const sn = dbSlideSnap || { opts: [], map: {} };
-    if (slideLangSnap) { langOrder = slideLangSnap.order; hiddenSet = slideLangSnap.hidden; parenSet = slideLangSnap.paren; } // 슬라이드 만들기의 언어 설정으로 되돌림
+    if (slideLangSnap) { langOrder = [...slideLangSnap.order]; hiddenSet = new Set(slideLangSnap.hidden); parenSet = new Set(slideLangSnap.paren); } // 슬라이드 만들기의 언어 설정으로 되돌림
     lockDbLangOrder(false);
     slideOpts = sn.opts; setDefaultAlign(slideAlignSnap); fillColumns(sn.map); applyOwnRefs(sn.refs || {}); refreshInfo();
     restoreView(viewSnap.slide);

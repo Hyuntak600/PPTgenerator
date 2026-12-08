@@ -47,6 +47,7 @@
      큰따옴표가 있으면 속성이 거기서 끊겨 영어 문장이 중간까지만 보인다. */
 (function(){
   const EN = {
+    "지우는 기준":"Deletion rules","이렇게 판단해요":"How it decides","줄마다 글자 종류(한글·한자·알파벳·일본어 등)를 보고, 같은 언어 줄이 이어진 덩어리 단위로 그 칸의 언어인지 가려요. 영어와 인도네시아어는 대표 낱말로 구분해요.":"Each line is classified by script (Hangul, Han, Latin, Japanese…), then runs of same-language lines are judged as blocks against the column's language. English and Indonesian are told apart by common words.","지우는 것":"What gets deleted","그 칸 언어가 아닌 덩어리(예: 한국어 칸에 섞인 영어·중국어 원문)와, 일본어·그 밖의 문자 덩어리는 어느 칸에서든 지워요. 한 줄은 통째로 지우거나 남기고, 줄 안의 일부만 지우지는 않아요.":"Blocks that are not the column's language (e.g. English or Chinese source text mixed into the Korean column), and Japanese or other-script blocks in any column. A line is deleted or kept whole, never partly.","그대로 두는 것":"What stays","성경 구절 조각, 빈 줄, 숫자·기호뿐인 줄과 아주 짧은 줄(Amen·이름 등)은 앞 덩어리를 따라가요. 영어·인도네시아어를 가를 수 없는 알파벳 줄은 영어·인도네시아어 칸에서 남겨요.":"Bible pieces and blank lines stay. Number/symbol-only lines and very short lines (Amen, names) follow the block before them. Latin lines that can't be told apart as English or Indonesian stay in the English and Indonesian columns.","건너뛰는 칸":"Skipped columns","남는 줄이 10% 미만이면 칸을 잘못 고른 것으로 보고 그 칸은 통째로 건너뛰어요.":"If fewer than 10% of lines would remain, the column is assumed to be the wrong one and is skipped entirely.","글이 다 사라진 조각":"Pieces left empty","칸에 조각이 둘 이상이면 조각째 삭제하고, 하나뿐이면 빈 조각으로 남겨요.":"If the column has two or more pieces the empty piece is removed; if it's the only one it stays as an empty piece.","[삭제하기]를 누르기 전에는 아무것도 지워지지 않아요. 누른 뒤에는 Ctrl/⌘+Z로 되돌리고, 지운 글자는 삭제 ▾ → 섞인 언어 삭제 기록에서 볼 수 있어요.":"Nothing is deleted until you press [Delete]. Afterwards, undo with Ctrl/⌘+Z; deleted text is in Delete ▾ → Mixed-language deletion log.",
     "번역기 출력을 기록해요 (개발용)":"Record translator output (dev)",
     /* 자동 번역 창·Docs 저장·슬라이드 줌 */
     "자동 번역":"Auto translate","자동 번역 안내":"Auto translate guide","한국어를 中文·English·Indonesia로 자동 번역해요":"Auto-translate Korean into 中文 · English · Indonesia","[자동 번역] 창 사용법 · Gemini 키 받는 법":"[Auto translate] guide · How to get a Gemini key","사용법 · 서버 설치 안내":"Usage · Server setup guide","삭제 · 백업·복구":"Delete · Backup·Restore","섞인 언어 삭제 기록":"Mixed-language deletion log","[섞인 언어 자동 삭제]로 지운 글자 기록이에요":"Log of text removed by [Auto-delete mixed languages]","⏹ 중지하고 지금까지 저장":"⏹ Stop and save so far","확인 중...":"Checking...","복사하기":"Copy","클립보드로 복사":"Copy to clipboard","Docs 파일로 저장":"Save as Docs file","아래 글을 클립보드로 복사해요":"Copy the text below to the clipboard","아래 글을 .docx 파일로 저장해요":"Save the text below as a .docx file","슬라이드 전체 글자를 보고 복사해요":"View and copy all slide text","내보낼 내용이 없어요.":"Nothing to export.","파일을 만들지 못했어요.":"Couldn't create the file.","슬라이드 크기":"Slide size","슬라이드 축소":"Zoom out slides","슬라이드 확대":"Zoom in slides","눌러서 100%로":"Click to reset to 100%","Gemini API 키":"Gemini API key","없음":"None","저장됨":"Saved","링크로 받은 키 적용됨":"Key from link applied","사용 모델":"Model in use","기준 언어":"Source language","번역 언어":"Target languages","번역 용어집":"Translation glossary","보기 ▾":"Show ▾","접기 ▴":"Hide ▴","AI 프롬프트":"AI prompt","입력됨":"Entered","기본 지침 (지금 고른 기준→번역 언어 기준으로 모델에게 보내는 글, 읽기 전용)":"Default instructions (the text sent to the model for the source → target language you picked now, read-only)","추가 지침 (직접 적는 칸)":"Extra instructions (write your own)","예) 설교 문체는 존댓말로 번역해 주세요. 기도문은 \"당신\" 대신 \"주님\"으로 옮겨 주세요.":"e.g. Translate the sermon in a polite register. In prayers, render the address as “Lord” rather than “you”.","여기에 적은 글은 번역할 때마다 기본 지침 뒤에 덧붙여져요(이 브라우저에 저장). 비워 두면 기본 지침만 써요.":"Whatever you write here is added after the default instructions every time you translate (saved in this browser). Leave it empty to use only the default instructions.","번역 시작":"Start translating","중단":"Stop","중단됨":"Stopped","완료":"Done","오류로 멈춤":"Stopped by an error","중단하는 중...":"Stopping...","모두 끝났어요.":"All done.","※ 원고 내용이 구글 서버로 전송돼요. 무료 키는 입력 내용이 구글의 서비스 개선에 쓰일 수 있다고 알려져 있어서, 공개되면 곤란한 원고라면 구글의 약관을 한 번 확인해 보세요.":"※ Your script is sent to Google's servers. Free keys are reported to allow Google to use your input to improve its services, so if the script must not become public, check Google's terms first.","번역할 언어를 하나 이상 고르세요.":"Pick at least one language to translate into.","중단했어요. 지금까지 넣은 것은 그대로 있고, Ctrl/⌘+Z로 되돌릴 수 있어요.":"Stopped. What was filled in so far stays, and you can undo it with Ctrl/⌘+Z.","Gemini 키가 없어서, 앞뒤 문맥을 보지 못하는 일반 번역(조각마다 따로)으로 해요. 예배용으로는 품질이 떨어질 수 있어요.\n그래도 계속할까요? (위 칸에 무료 Gemini 키를 넣을 수 있어요)":"There is no Gemini key, so the plain translation that can't see the surrounding context (each piece separately) is used. Quality may be lower for worship use.\nContinue anyway? (You can enter a free Gemini key in the field above.)","하는 일":"What it does","기준 언어(기본 한국어) 칸의 조각을 언어별로 차례로 번역해서, 같은 줄의 다른 언어 조각에 넣어요. 한 언어가 끝나면 다음 언어로 넘어가요.":"Translates the pieces of the source-language column (Korean by default) one language at a time and puts each into the other languages' piece on the same row. When one language is finished it moves on to the next.","조각마다 따로":"Piece by piece","조각 하나가 슬라이드 하나예요. 번역은 그 조각의 내용만 담고, 앞뒤 조각은 문맥을 이해하는 데만 쓰여요. 뜻과 정보량이 같게 번역해요.":"One piece is one slide. A translation contains only that piece's content; neighbouring pieces are used only to understand the context. Translations keep the same meaning and amount of information.","문장 수 맞추기":"Matching sentence counts","조각마다 원문과 문장 수를 같게 맞춰요(영어 두 문장 ↔ 한국어·중국어의 긴 한 문장 같은 경우는 문맥을 살려 나눠서 맞춰요). 정말 안 될 때만 그대로 두고, 끝난 뒤 줄 번호를 알려 줘요.":"Each piece is made to have the same number of sentences as the original (when, for example, two English sentences correspond to one long Korean or Chinese sentence, it splits them using the context). It is left as is only when that truly isn't possible, and the row numbers are listed afterwards.","예배용 번역":"Worship translation","여러 민족이 함께 드리는 개신교 예배 자막으로 번역하도록 지시해요. 교회 용어와 성경 구절은 그 언어의 개신교 표현을 써요.":"The model is told to translate for the subtitles of a Protestant worship service attended by many ethnic groups. Church terms and Bible verses use the Protestant wording of each language.","이미 번역이 있는 조각":"Pieces already translated","건너뛰어요. 다시 번역하려면 [전체 조각 삭제]로 그 언어 칸을 먼저 비워 주세요. 성경 줄은 건드리지 않아요.":"are skipped. To translate again, first empty that language column with [Delete all pieces]. Bible rows are left alone.","Gemini 키":"Gemini key","https://aistudio.google.com/apikey 에서 구글 계정으로 무료로 받을 수 있어요. 이 브라우저에만 저장돼요. 키가 없으면 문맥을 보지 못하는 일반 번역(크롬 내장 번역 등)으로 해요. 무료 키는 분당 요청 수가 제한돼서, 한도에 걸리면 15초씩 쉬고 다시 해요.":"Get one free with a Google account at https://aistudio.google.com/apikey. It is saved only in this browser. Without a key, plain translation that can't see the context (Chrome's built-in translation, etc.) is used. Free keys limit requests per minute, so when the limit is hit it waits 15 seconds and tries again.","번역자용 링크":"Link for the translator","https://hyuntak600.github.io/PPTgenerator/PPTgenerator.html?key=여기에Gemini키  ← ?key= 바로 뒤에 키를 공백 없이 붙여서 보내세요. 받은 사람이 이 링크로 한 번 열면 키가 그 브라우저에 저장되고 주소창에서는 키가 지워져요. 그 뒤로는 키 없는 일반 주소로 열어도 돼요.":"https://hyuntak600.github.io/PPTgenerator/PPTgenerator.html?key=YOUR_GEMINI_KEY  ← Put the key right after ?key= with no spaces and send the link. When the recipient opens it once, the key is saved in their browser and removed from the address bar. After that they can open the normal address without the key.","다른 번역 기능":"Other translation features","슬라이드 밑 일치율 검사와 드래그 번역 미리보기는 Gemini를 쓰지 않고, 기존처럼 크롬 내장 번역(안 되면 서버)으로 해요.":"The match-rate check under slides and the drag-translation preview don't use Gemini; as before, they use Chrome's built-in translation (or the server if that fails).","번역을 시작할 때 한 번 저장돼요. Ctrl/⌘+Z로 되돌릴 수 있고, 번역 중에는 창을 닫지 말아 주세요(닫으면 그 자리에서 멈춰요).":"One undo point is saved when translation starts. You can undo with Ctrl/⌘+Z. Please don't close the window while translating (closing stops it right there).",
@@ -60,7 +61,7 @@
     "기준 언어와 겹치는 단어":"Word shared with the reference language",
     "한 슬라이드에 넣을 문장 수":"Sentences per slide","2문장씩":"2 sentences each","1문장씩":"1 sentence each","2문장씩 나눠도 글자가 너무 크면 1문장씩을 고르세요.":"If the text is still too large with 2 sentences, choose 1 sentence each.","2문장이라 그대로 둠 (1문장씩을 고르면 나눠요)":"Left as is: 2 sentences (choose 1 sentence each to split)","1문장이라 그대로 둠":"Left as is: 1 sentence",
     "되돌리기":"Undo","다시 하기":"Redo","글자가 많으면 슬라이드마다 자동으로 줄어들어요. 슬라이드 위쪽 칸으로 그 슬라이드만 따로 정할 수도 있어요.":"Long text shrinks automatically per slide. You can also set one slide separately with the box above it.","모든 슬라이드의 기본 정렬이에요. 슬라이드 위쪽 버튼으로 그 슬라이드만 따로 바꿀 수 있어요.":"This is the default alignment for all slides. Use the buttons above a slide to change just that slide.",
-    "슬라이드 자동 나눔":"Auto-split slides","글자가 넘치는 슬라이드를 문장 단위로 나눠요":"Split overflowing slides by sentence","오른쪽 슬라이드가 보이는 상태에서 눌러 주세요.":"Press this while the slides on the right are visible.","글자가 넘치는 슬라이드가 없어요.":"No slides have overflowing text.","결과":"Result","나누기":"Split","나눌 언어":"Languages to split","기준":"Ref.","글자가 넘치는 슬라이드를 문장 단위로 나눠요. 나눌 언어를 고르면, 고른 언어끼리 문장 수가 같은 슬라이드만 나뉘어요. 아직 아무것도 바뀌지 않았고, [나누기]를 눌러야 나뉘어요.":"Splits slides whose text overflows into sentences. Choose the languages to split; only slides where the chosen languages have the same number of sentences are split. Nothing has changed yet — press [Split] to apply.","고르지 않은 언어는 글을 그대로 두고, 줄(슬라이드)이 어긋나지 않게 빈 조각만 뒤에 끼워 넣어요.":"Languages you don't choose keep their text as it is; only empty pieces are added after it so the rows (slides) stay aligned.","문장 수가 달라 건너뜀":"Skipped: sentence counts differ","2문장 이하라 그대로 둠":"Left as is: 2 sentences or fewer","고른 언어에 글이 없음":"No text in the chosen languages","나눌 수 있는 슬라이드가 없어요.":"No slides can be split.","비교 기준 언어(미리보기 번역 언어)":"Reference language (preview translation language)","다른 언어 평균 일치율":"Average match with the other languages",
+    "슬라이드 자동 나눔":"Auto-split slides","글자가 넘치는 슬라이드를 문장 단위로 나눠요":"Split overflowing slides by sentence","오른쪽 슬라이드가 보이는 상태에서 눌러 주세요.":"Press this while the slides on the right are visible.","글자가 넘치는 슬라이드가 없어요.":"No slides have overflowing text.","결과":"Result","나누기":"Split","나눌 언어":"Languages to split","슬라이드당 문장":"Sentences / slide","기준":"Ref.","글자가 넘치는 슬라이드를 문장 단위로 나눠요. 나눌 언어를 고르면, 고른 언어끼리 문장 수가 같은 슬라이드만 나뉘어요. 아직 아무것도 바뀌지 않았고, [나누기]를 눌러야 나뉘어요.":"Splits slides whose text overflows into sentences. Choose the languages to split; only slides where the chosen languages have the same number of sentences are split. Nothing has changed yet — press [Split] to apply.","고르지 않은 언어는 글을 그대로 두고, 줄(슬라이드)이 어긋나지 않게 빈 조각만 뒤에 끼워 넣어요.":"Languages you don't choose keep their text as it is; only empty pieces are added after it so the rows (slides) stay aligned.","문장 수가 달라 건너뜀":"Skipped: sentence counts differ","2문장 이하라 그대로 둠":"Left as is: 2 sentences or fewer","고른 언어에 글이 없음":"No text in the chosen languages","나눌 수 있는 슬라이드가 없어요.":"No slides can be split.","비교 기준 언어(미리보기 번역 언어)":"Reference language (preview translation language)","다른 언어 평균 일치율":"Average match with the other languages",
     "처음 상태예요. 지울 내용이 없어요.":"Already in the starting state. Nothing to delete.","성경 DB를 처음 상태로 되돌렸어요.":"Bible DB was reset to its starting state.",
     "성경 구절 모음 지우기":"Clear verse collection","구절 모음 지우기":"Clear collection",
     "원고와 슬라이드를 비워요. 백업·복구에서 되돌릴 수 있어요":"Clear the script and slides. Restorable from Backup · Restore",
@@ -1143,13 +1144,17 @@
 })();
 
 // 미리 보기 창 / 삭제 기록 창: 각 언어 칸과 그 칸의 조각들을 그대로 보여 주고, 지워질(지워진) 글자는 회색으로 표시한다(슬라이드는 보여 주지 않음).
-//  - 미리 보기(openFilterPreview): 맨 위에 지우는 기준을 적어 두고, [삭제하기]를 눌러야 실제로 지운다. 취소·Esc·바깥 클릭 = 아무것도 지우지 않음
+//  - 미리 보기(openFilterPreview): 버튼 줄 왼쪽 작은 토글에 지우는 기준을 적어 두고, [삭제하기]를 눌러야 실제로 지운다. 취소·Esc·바깥 클릭 = 아무것도 지우지 않음
 //  - 삭제 기록(openFilterLog): [삭제하기]를 눌렀을 때 남겨 둔 기록을 같은 모양으로 다시 보여 줌(읽기만). 지운 뒤에도 크로스체크용
 (function initFilterPreview() {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const RULES = [ // 4개 제목 · 제목마다 최대 2문장
-    { h: "지우는 기준", t: "줄마다 그 칸의 언어가 아닌 글자 위주면 지워요. 성경 조각과 숫자·기호뿐인 줄은 건드리지 않아요." },
-    { h: "되돌리기", t: "Ctrl/⌘+Z로 되돌려요. 지운 글자는 데이터 ▾ → 섞인 언어 삭제 기록에서 볼 수 있어요." },
+  const RULES = [ // [제목, 설명] — 작은 토글(지우는 기준)을 누르면 보이는 안내
+    { h: "이렇게 판단해요", t: "줄마다 글자 종류(한글·한자·알파벳·일본어 등)를 보고, 같은 언어 줄이 이어진 덩어리 단위로 그 칸의 언어인지 가려요. 영어와 인도네시아어는 대표 낱말로 구분해요." },
+    { h: "지우는 것", t: "그 칸 언어가 아닌 덩어리(예: 한국어 칸에 섞인 영어·중국어 원문)와, 일본어·그 밖의 문자 덩어리는 어느 칸에서든 지워요. 한 줄은 통째로 지우거나 남기고, 줄 안의 일부만 지우지는 않아요." },
+    { h: "그대로 두는 것", t: "성경 구절 조각, 빈 줄, 숫자·기호뿐인 줄과 아주 짧은 줄(Amen·이름 등)은 앞 덩어리를 따라가요. 영어·인도네시아어를 가를 수 없는 알파벳 줄은 영어·인도네시아어 칸에서 남겨요." },
+    { h: "건너뛰는 칸", t: "남는 줄이 10% 미만이면 칸을 잘못 고른 것으로 보고 그 칸은 통째로 건너뛰어요." },
+    { h: "글이 다 사라진 조각", t: "칸에 조각이 둘 이상이면 조각째 삭제하고, 하나뿐이면 빈 조각으로 남겨요." },
+    { h: "되돌리기", t: "[삭제하기]를 누르기 전에는 아무것도 지워지지 않아요. 누른 뒤에는 Ctrl/⌘+Z로 되돌리고, 지운 글자는 삭제 ▾ → 섞인 언어 삭제 기록에서 볼 수 있어요." },
   ];
 
   // 창 틀: 겹창 + 닫기 처리(Esc·바깥 클릭 = 닫기, 닫으면 열기 전 자리로 포커스). 반환값 close(ok)를 부르면 닫히고 api.after(ok)가 불림
@@ -1217,14 +1222,23 @@
   window.openFilterPreview = function (plan, onConfirm) {
     const none = !plan.dropTotal;
     const md = frame("섞인 언어 자동 삭제 · 미리 보기", none ? "지울 글자가 없어요. 다른 언어로 보이는 줄이 없어서 아무것도 지워지지 않아요." : "아직 아무것도 지워지지 않았어요. 회색으로 표시된 글자가 [삭제하기]를 누르면 지워질 글자예요. 조각과 글자를 확인한 뒤 눌러 주세요.");
-    const rules = el("details", "fp-rules"); // 기본은 접혀 있음
-    rules.appendChild(el("summary", "", "지우는 기준"));
-    const ul = el("ul"); RULES.forEach(r => { const li = el("li"); li.append(el("b", "", r.h), el("br"), document.createTextNode(r.t)); ul.appendChild(li); }); rules.appendChild(ul);
     const act = el("div", "copy-actions");
     const no = el("button", "btn" + (none ? " primary" : ""), none ? "닫기" : "취소"); no.type = "button";
     const yes = el("button", "btn mc-danger", "삭제하기"); yes.type = "button";
     if (none) act.append(no); else act.append(no, yes);
-    md.append(rules, board(plan, false), act);
+    { // 지우는 기준: 버튼 줄 맨 왼쪽의 작은 토글 하나(누르면 위로 안내 카드가 펼쳐짐)
+      const wrap = el("span", "fp-info-wrap"), tg = el("button", "fp-info", "지우는 기준"), pop = el("div", "fp-pop");
+      tg.type = "button"; tg.setAttribute("aria-expanded", "false"); pop.hidden = true;
+      RULES.forEach(r => { const it = el("div", "fp-pop-i"); it.append(el("b", "", r.h), el("span", "", r.t)); pop.appendChild(it); });
+      const setOpen = on => {
+        if (on) pop.style.maxHeight = Math.max(140, md.clientHeight - act.offsetHeight - 28) + "px"; // 창 위로 삐져나가지 않게
+        pop.hidden = !on; tg.setAttribute("aria-expanded", on ? "true" : "false");
+      };
+      tg.addEventListener("click", () => setOpen(pop.hidden));
+      md.addEventListener("click", e => { if (!pop.hidden && !wrap.contains(e.target)) setOpen(false); });
+      wrap.append(tg, pop); act.prepend(wrap);
+    }
+    md.append(board(plan, false), act);
     const sheet = mount(md, no); // 처음 포커스는 취소(Enter로 실수로 지우는 일을 막음)
     sheet.after = ok => { if (ok && typeof onConfirm === "function") onConfirm(); };
     no.addEventListener("click", () => sheet.close(false));
@@ -1262,25 +1276,26 @@
   // [슬라이드 자동 나눔] 창: 나눌 언어를 고르면(고른 언어끼리 문장 수가 같은 슬라이드만 나뉨) 슬라이드별 문장 수와 결과를 미리 보여 준다. [나누기]를 눌러야 실제로 나뉜다.
   //  ctx = app.js의 prepareAutoSplit()이 준 { rows, langs, analyze(sel), run(sel) }
   window.openAutoSplitDialog = function (ctx) {
-    const md = frame("슬라이드 자동 나눔", "글자가 넘치는 슬라이드를 문장 단위로 나눠요. 나눌 언어를 고르면, 고른 언어끼리 문장 수가 같은 슬라이드만 나뉘어요. 아직 아무것도 바뀌지 않았고, [나누기]를 눌러야 나뉘어요.");
+    const md = frame("슬라이드 자동 나눔", "");
     md.classList.add("as-modal");
-    // 처음 체크: 슬라이드에 올려 둔 언어만(설정에서 "제외"·"( ) 복사"로 둔 언어는 체크를 뺌). 직접 체크하면 나눌 수 있음
-    const sel = new Set(ctx.langs.filter(l => !l.mode || l.mode === "on").map(l => l.code));
-    if (!sel.size) ctx.langs.forEach(l => sel.add(l.code)); // 전부 빠져 있으면 아무것도 안 나뉘므로 전부 체크
+    { const sp = md.querySelector(":scope > .patch-sub"); if (sp) sp.remove(); } // 설명 문단 없음
+    // 처음 체크: 글이 있는 모든 언어(슬라이드 설정과 상관없이 똑같이 나눠야 언어끼리 줄이 맞음). 빼고 싶은 언어만 직접 체크 해제
+    const sel = new Set(ctx.langs.map(l => l.code));
     const pick = el("div", "as-pick"); pick.appendChild(el("span", "as-pick-label", "나눌 언어"));
+    const langSeg = el("span", "as-seg"); pick.appendChild(langSeg); // 문장 수 토글과 같은 모양의 트랙
     ctx.langs.forEach(l => {
-      const lab = el("label", "as-lang"); lab.dataset.lang = l.code;
+      const lab = el("label", "as-lang as-opt"); lab.dataset.lang = l.code;
       const cb = el("input"); cb.type = "checkbox"; cb.checked = sel.has(l.code);
       cb.addEventListener("change", () => { if (cb.checked) sel.add(l.code); else sel.delete(l.code); render(); });
       lab.append(cb, el("span", "as-dot"), el("span", "", l.label));
-      if (l.mode === "hid" || l.mode === "paren") { lab.append(el("span", "as-mode", l.mode === "hid" ? "제외" : "( ) 복사")); lab.title = "설정에서 " + (l.mode === "hid" ? "제외" : "( ) 복사") + "로 둔 언어예요. 체크하면 이 언어도 나눠요"; }
-      pick.appendChild(lab);
+      if (l.mode === "hid" || l.mode === "paren") { lab.append(el("span", "as-mode", l.mode === "hid" ? "제외" : "( ) 복사")); lab.title = "슬라이드 설정에서 " + (l.mode === "hid" ? "제외" : "( ) 복사") + "로 둔 언어예요. 다른 언어와 똑같이 나눠요"; }
+      langSeg.appendChild(lab);
     });
     let per = 2; // 한 슬라이드에 넣을 문장 수: 2문장씩(기본) / 1문장씩(2문장씩 나눠도 글자가 너무 클 때)
-    const perBox = el("div", "as-per"); perBox.appendChild(el("span", "as-pick-label", "한 슬라이드에 넣을 문장 수"));
-    const perSeg = el("span", "seg"); perSeg.setAttribute("role", "group"); perSeg.setAttribute("aria-label", "한 슬라이드에 넣을 문장 수");
+    const perBox = el("div", "as-per"); perBox.appendChild(el("span", "as-pick-label", "슬라이드당 문장"));
+    const perSeg = el("span", "as-seg"); perSeg.setAttribute("role", "group"); perSeg.setAttribute("aria-label", "한 슬라이드에 넣을 문장 수");
     [[2, "2문장씩"], [1, "1문장씩"]].forEach(([v, text]) => { // 앱의 다른 곳(.seg)과 같은 토글 모양
-      const bt = el("button", "as-peropt" + (v === per ? " active" : ""), text); bt.type = "button"; bt.setAttribute("aria-pressed", v === per ? "true" : "false");
+      const bt = el("button", "as-peropt as-opt" + (v === per ? " active" : ""), text); bt.type = "button"; bt.setAttribute("aria-pressed", v === per ? "true" : "false");
       bt.addEventListener("click", () => {
         if (per === v) return; per = v;
         perSeg.querySelectorAll("button").forEach(x => { const on = x === bt; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
@@ -1289,20 +1304,14 @@
       perSeg.appendChild(bt);
     });
     perBox.appendChild(perSeg);
-    perBox.appendChild(el("span", "as-per-help", "2문장씩 나눠도 글자가 너무 크면 1문장씩을 고르세요."));
-    let stop = true; // 문장 수가 다른 슬라이드를 만나면 거기서 멈춤(기본 켜짐): 고친 뒤 다시 누르면 이어서 나눔
-    const stopLab = el("label", "as-lang"), stopCb = el("input"); stopCb.type = "checkbox"; stopCb.checked = true;
-    stopCb.addEventListener("change", () => { stop = stopCb.checked; render(); });
-    stopLab.append(stopCb, el("span", "", "문장 수가 다른 슬라이드를 만나면 거기서 멈추기 (직접 맞춘 슬라이드는 표에서 \"건너뛰고 계속\"을 누르면 그대로 두고 이어서 나눠요)"));
+    const stop = true; // 문장 수가 다른 슬라이드를 만나면 항상 거기서 멈춤(끄는 선택지 없음): 고친 뒤 다시 누르면 이어서 나눔. 직접 맞춘 슬라이드는 표의 [건너뛰고 계속]
     const wrap = el("div", "as-wrap"), table = el("table", "as-table"), thead = el("thead"), hr = el("tr"), tbody = el("tbody");
     hr.appendChild(el("th", "as-num", "슬라이드"));
     hr.appendChild(el("th", "as-fit", "글자 크기")); // 안 넘치면 그대로(초록), 넘치면 줄여야 하는 크기(빨강)를 맨 앞에 보여 줌
     ctx.langs.forEach(l => { const th = el("th", "as-th", l.label); th.dataset.lang = l.code; hr.appendChild(th); });
     hr.appendChild(el("th", "as-res", "결과"));
     thead.appendChild(hr); table.append(thead, tbody); wrap.appendChild(table);
-    const note = el("p", "patch-sub as-note", "고르지 않은 언어는 글을 그대로 두고, 줄(슬라이드)이 어긋나지 않게 빈 조각만 뒤에 끼워 넣어요.");
     const sum = el("div", "fp-sum as-sum");
-    const fitSum = el("p", "patch-sub as-fitsum", "글자가 넘치는 슬라이드 " + ctx.shrunkCount + "장 · 널널한 슬라이드 " + ctx.roomyCount + "장 (넘치는 슬라이드만 나눠요)");
     const act = el("div", "copy-actions");
     const no = el("button", "btn", "취소"); no.type = "button";
     const yes = el("button", "btn primary", "나누기"); yes.type = "button";
@@ -1338,9 +1347,7 @@
       yes.disabled = !n;
     }
     render();
-    const offN = ctx.langs.filter(l => l.mode === "hid" || l.mode === "paren").length;
-    const modeHint = offN ? el("p", "patch-sub as-note", "슬라이드에서 제외하거나 ( ) 복사로 둔 언어는 처음에 체크가 빠져 있어요. 필요하면 직접 체크하세요.") : null;
-    md.append(...[fitSum, pick, modeHint, perBox, stopLab, wrap, note, sum, act].filter(Boolean));
+    md.append(pick, perBox, wrap, sum, act);
     const sheet = mount(md, yes.disabled ? no : yes);
     sheet.after = ok => { if (ok) ctx.run(new Set(sel), per, stop); };
     no.addEventListener("click", () => sheet.close(false));

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>try{var u=parseFloat(localStorage.getItem("subtitleUiScale"));if(u>=0.8&&u<=1.5)document.documentElement.style.setProperty("--ui-scale",String(u));}catch(e){}</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -1410,24 +1412,23 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 .patch-modal .copy-actions > .fp-clear{margin-right:auto;}
 /* [슬라이드 자동 나눔] 창: 나눌 언어 고르기 + 슬라이드별 문장 수·결과 표 */
 .as-modal{max-width:min(780px,96vw);}
-.as-pick{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 10px; font-size:.88rem;}
-.as-pick-label{font-weight:600;}
 .as-lang,.as-th{--lang-color:var(--line);}
 .as-lang[data-lang="ko"],.as-th[data-lang="ko"]{--lang-color:var(--ko);}
 .as-lang[data-lang="zh"],.as-th[data-lang="zh"]{--lang-color:var(--zh);}
 .as-lang[data-lang="en"],.as-th[data-lang="en"]{--lang-color:var(--en);}
 .as-lang[data-lang="id"],.as-th[data-lang="id"]{--lang-color:var(--id);}
-.as-lang{display:inline-flex; align-items:center; gap:.45em; padding:5px 12px; border:.5px solid var(--line); border-radius:999px; cursor:pointer; user-select:none;}
-.as-lang:has(input:checked){border-color:var(--lang-color); background:color-mix(in srgb,var(--lang-color) 12%,transparent);}
-.as-lang input{margin:0; accent-color:var(--lang-color);}
-.as-mode{font-size:.72rem; color:var(--sub);}
-.as-per{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 10px; font-size:.88rem;}
-.as-per .seg{background:color-mix(in srgb,var(--ink) 7%,transparent);}
-.as-per .seg button{color:color-mix(in srgb,var(--ink) 68%,transparent); -webkit-user-select:none; user-select:none;}
-.as-per .seg button:hover{color:var(--ink);}
-.as-per .seg button.active{background:var(--seg-on); color:var(--ink); box-shadow:0 .5px 1px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.05);}
-.as-per-help{color:var(--sub); font-size:.8rem;}
-.as-dot{width:.6em; height:.6em; border-radius:50%; background:var(--lang-color);}
+/* 나눌 언어 · 문장 수: 같은 모양의 회색 트랙 + 눌린 칸은 하얗게 떠오름(맥 세그먼트). 라벨 너비를 맞춰 두 줄이 같은 선에서 시작 */
+.as-pick,.as-per{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 10px; font-size:.86rem;}
+.as-pick-label{flex:none; width:9.5em; font-weight:600; color:var(--ink);}
+.as-seg{display:inline-flex; flex-wrap:wrap; gap:2px; padding:2px; border-radius:8px; background:color-mix(in srgb,var(--ink) 7%,transparent);}
+.as-opt{position:relative; display:inline-flex; align-items:center; gap:.45em; height:26px; padding:0 12px; box-sizing:border-box; border:0; border-radius:6px; background:transparent; font:inherit; font-size:.82rem; font-weight:500; line-height:1; color:color-mix(in srgb,var(--ink) 60%,transparent); cursor:pointer; -webkit-user-select:none; user-select:none; transition:background-color .12s,color .12s,box-shadow .12s;}
+.as-opt:hover{color:var(--ink);}
+.as-opt.active,.as-lang:has(input:checked){background:var(--seg-on,var(--panel)); color:var(--ink); box-shadow:0 .5px 1px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.05);}
+.as-opt:focus-visible,.as-lang:has(input:focus-visible){outline:2px solid var(--accent); outline-offset:1px;}
+.as-lang input{position:absolute; opacity:0; width:0; height:0; margin:0; pointer-events:none;}
+.as-dot{width:.6em; height:.6em; border-radius:50%; box-sizing:border-box; background:transparent; box-shadow:inset 0 0 0 1.5px var(--lang-color); transition:background-color .12s;}
+.as-lang:has(input:checked) .as-dot{background:var(--lang-color);}
+.as-mode{font-size:.68rem; font-weight:500; color:var(--sub);}
 .as-wrap{overflow:auto; max-height:42vh; border:.5px solid var(--line); border-radius:10px;}
 .as-table{width:100%; border-collapse:collapse; font-size:.84rem;}
 .as-table th,.as-table td{padding:6px 10px; text-align:center; border-bottom:.5px solid var(--line);}
@@ -1508,6 +1509,64 @@ kbd{background:var(--panel); border:1px solid var(--line); border-bottom-width:2
 .head-top h1::before{display:none;}
 /* 아이콘은 글자색 한 가지로(무지개 색 대신) */
 .ic{stroke:currentColor;}
+
+/* ── 화면 글자 크기(프로그램 UI 전체): rem 기준이라 슬라이드(cqh) 글자는 그대로 ── */
+:root{--ui-scale:1;}
+html{font-size:calc(100% * var(--ui-scale));}
+:root{--ctl-h:calc(26px * var(--ui-scale));}
+
+/* ── 창(모달) 공통 레이아웃: 여백·글자 간격·버튼 줄을 한 곳에서 맞춤 ──
+   · 버튼 줄은 항상 창 맨 아래 오른쪽(창을 키워도 · 내용이 길어 스크롤돼도), 창 아래에 남는 띠 없음
+   · 제목·설명·목록·소제목 간격과 글자 크기를 모든 창에서 같게 */
+:root{--m-px:26px; --m-pt:22px; --m-pb:22px;}
+.patch-overlay:not(#copyOverlay) > .patch-modal{display:flex !important; flex-direction:column; overflow-x:hidden; overflow-y:auto;}
+.patch-overlay:not(#copyOverlay) > .patch-modal > *{flex:none;}
+.patch-overlay:not(#copyOverlay) > .patch-modal:not(.wel-modal){--px:var(--m-px); --pb:var(--m-pb); --rw-pl:var(--m-px); --rw-pr:var(--m-px); --rw-pb:0px; padding:var(--m-pt) var(--m-px) var(--m-pb) !important;}
+.patch-overlay:not(#copyOverlay) > .patch-modal:has(> :is(.patch-actions,.copy-actions,.at-actions):last-child){padding-bottom:0 !important; --rw-pb:0px;}
+.patch-overlay:not(#copyOverlay) > .patch-modal > :is(.patch-actions,.copy-actions,.at-actions):last-child{
+  position:sticky !important; bottom:0 !important; z-index:4; box-sizing:border-box; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end !important; gap:8px;
+  margin:auto calc(-1 * var(--px,26px)) 0 !important; padding:12px var(--px,26px) 14px !important;
+  background:var(--panel) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; box-shadow:none !important; border-radius:0 !important; border-top:.5px solid var(--line) !important;}
+.patch-overlay:not(#copyOverlay) > .patch-modal > :is(.patch-actions,.copy-actions,.at-actions):last-child > :not(button):not(.btn){margin-right:auto;}
+.patch-overlay:not(#copyOverlay) > .patch-modal > :is(.patch-actions,.copy-actions,.at-actions):last-child > :is(button,.btn){margin:0 !important;}
+.patch-overlay:not(#copyOverlay) > .patch-modal > :has(+ :is(.patch-actions,.copy-actions,.at-actions):last-child){margin-bottom:16px;}
+/* 중간에 있는 버튼 줄(마지막이 아닌 것)은 그냥 가로 줄: 띠·고정 없음 */
+.patch-overlay:not(#copyOverlay) > .patch-modal > :is(.patch-actions,.copy-actions,.at-actions):not(:last-child){position:static !important; margin:12px 0 !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; justify-content:flex-start;}
+/* 제목 · 설명 · 소제목 · 목록 간격 */
+.patch-modal:not(.wel-modal) > h2{margin:0 0 12px !important; font-size:1.1rem; line-height:1.3;}
+.patch-modal:not(.wel-modal) > h2 + .patch-sub{margin:-6px 0 14px !important;}
+.patch-modal:not(.wel-modal) > .patch-sub{margin:0 0 14px; font-size:.95rem !important; line-height:1.6 !important;}
+.patch-modal:not(.wel-modal) h3{margin:18px 0 8px; padding-top:14px; font-size:1.04rem !important;}
+.patch-modal:not(.wel-modal) h3:first-child,.patch-modal:not(.wel-modal) h3:first-of-type{margin-top:0; padding-top:0;}
+.patch-modal:not(.wel-modal) :is(ul,ol){margin:0 0 12px; padding-left:1.3em;}
+.patch-modal:not(.wel-modal) :is(p,li,ul,ol){font-size:.95rem !important; line-height:1.6 !important;}
+.patch-modal:not(.wel-modal) li{margin-bottom:4px;}
+.patch-modal:not(.wel-modal) p{margin:0 0 10px;}
+#howtoOverlay .patch-modal :is(p,ol){font-size:.95rem !important; line-height:1.6 !important;}
+
+/* ── 복사하기 창 디자인을 모든 창에 똑같이: 가로로 꽉 찬 제목 띠(⠿) + 파란 그라데이션 주 버튼 ── */
+.patch-overlay:not(#copyOverlay) > .patch-modal:not(.wel-modal){padding-top:0 !important;}
+.patch-overlay:not(#copyOverlay) > .patch-modal:not(.wel-modal) > h2{
+  display:flex; align-items:center; gap:6px; margin:0 calc(-1 * var(--px,26px)) 14px !important; padding:9px var(--px,26px) 8px !important; font-size:.95rem !important; font-weight:600; line-height:1.3;
+  background:color-mix(in srgb,var(--ink) 3.5%,transparent); border-bottom:.5px solid color-mix(in srgb,var(--ink) 14%,transparent); -webkit-user-select:none; user-select:none;}
+.patch-overlay:not(#copyOverlay) > .patch-modal:not(.wel-modal) > h2 + .patch-sub{margin:0 0 14px !important;}
+.patch-overlay:not(#copyOverlay) > .patch-modal > :is(.patch-actions,.copy-actions,.at-actions):last-child{border-top-color:color-mix(in srgb,var(--ink) 10%,transparent) !important;}
+.patch-modal :is(.patch-actions,.copy-actions,.at-actions) > .btn.primary{background:linear-gradient(#3d9bff,#0a6fe0); color:#fff; border:0; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.2),inset 0 .5px 0 rgba(255,255,255,.38);}
+.patch-modal :is(.patch-actions,.copy-actions,.at-actions) > .btn.primary:hover{filter:brightness(1.06);}
+.patch-modal :is(.patch-actions,.copy-actions,.at-actions) > .btn.primary:active{filter:brightness(.92); transform:scale(.985);}
+.patch-modal :is(.patch-actions,.copy-actions,.at-actions) > .btn.primary:disabled{filter:none; opacity:.5; transform:none;}
+
+/* ── [섞인 언어 자동 삭제] 미리 보기: 지우는 기준은 버튼 줄 왼쪽의 작은 토글 하나 ── */
+.fp-modal .fp-info-wrap{position:relative; display:inline-flex; align-items:center;}
+.fp-modal .fp-info{font:inherit; font-size:.78rem; font-weight:500; line-height:1.2; color:var(--sub); background:none; border:0; padding:5px 7px; border-radius:6px; display:inline-flex; align-items:center; gap:4px; box-shadow:none;}
+.fp-modal .fp-info:hover,.fp-modal .fp-info[aria-expanded="true"]{color:var(--ink); background:color-mix(in srgb,var(--ink) 7%,transparent);}
+.fp-modal .fp-info::after{content:"▴"; font-size:.8em; opacity:.7; transition:transform .15s ease;}
+.fp-modal .fp-info[aria-expanded="true"]::after{transform:rotate(180deg);}
+.fp-modal .fp-pop{position:absolute; left:0; bottom:calc(100% + 16px); z-index:6; width:min(460px,calc(100vw - 80px)); overflow:auto; padding:12px 14px; border-radius:10px; text-align:left; background:var(--panel); border:.5px solid var(--line); box-shadow:0 10px 28px rgba(0,0,0,.22);}
+.fp-modal .fp-pop[hidden]{display:none;}
+.fp-modal .fp-pop-i + .fp-pop-i{margin-top:10px;}
+.fp-modal .fp-pop-i b{display:block; margin-bottom:2px; font-size:.82rem;}
+.fp-modal .fp-pop-i span{display:block; font-size:.82rem; line-height:1.55; color:var(--sub);}
 </style>
 </head>
 <body>
@@ -1846,6 +1905,15 @@ kbd{background:var(--panel); border:1px solid var(--line); border-bottom-width:2
           <span class="sl">화면 언어</span>
           <button type="button" class="btn quiet lang-toggle" id="langBtn" title="화면 언어 · Interface language"><svg class="ic ic-globe" aria-hidden="true"><use href="#i-globe"/></svg>한국어</button>
         </div>
+        <div class="setting">
+          <span class="sl">화면 글자 크기</span>
+          <span class="seg" id="uiScaleSeg" role="group" aria-label="프로그램 글자 크기">
+            <button type="button" data-us="0.9">작게</button>
+            <button type="button" data-us="1" class="active">보통</button>
+            <button type="button" data-us="1.15">크게</button>
+            <button type="button" data-us="1.3">아주 크게</button>
+          </span>
+        </div>
       </div>
     </details>
     <button type="button" class="btn quiet slide-only" id="findBtn" aria-expanded="false" title="원고에서 글자를 찾아요 (Ctrl/⌘+F)"><svg class="ic ic-search" aria-hidden="true"><use href="#i-search"/></svg>찾기</button>
@@ -1965,5 +2033,22 @@ kbd{background:var(--panel); border:1px solid var(--line); border-bottom-width:2
 <script defer src="js/18-copy-menu.js"></script>
 <script defer src="js/19-copy-window.js"></script>
 <script defer src="js/20-copy-gutter.js"></script>
+<script defer src="js/21-window-resize.js"></script>
+<script>
+(function(){
+  var seg=document.getElementById("uiScaleSeg"); if(!seg) return;
+  var root=document.documentElement, KEY="subtitleUiScale", cur=1;
+  try{var v=parseFloat(localStorage.getItem(KEY)); if(v>=0.8&&v<=1.5) cur=v;}catch(e){}
+  function show(){ seg.querySelectorAll("button").forEach(function(b){ b.classList.toggle("active", Math.abs(parseFloat(b.dataset.us)-cur)<0.001); }); }
+  function apply(v,save){
+    cur=v; root.style.setProperty("--ui-scale",String(v)); show();
+    if(save){ try{localStorage.setItem(KEY,String(v));}catch(e){} }
+    try{ window.dispatchEvent(new Event("resize")); }catch(e){}
+    if(typeof recomputeAllFits==="function") setTimeout(function(){ try{recomputeAllFits();}catch(e){} },80);
+  }
+  seg.addEventListener("click",function(e){ var b=e.target.closest("button[data-us]"); if(b) apply(parseFloat(b.dataset.us),true); });
+  show();
+})();
+</script>
 </body>
 </html>
