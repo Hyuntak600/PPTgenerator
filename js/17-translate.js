@@ -186,6 +186,16 @@
     return "8. GLOSSARY (fixed church terms, always use exactly these in the translation, in any grammatical form, never a synonym):\n" + lines.join("\n");
   }
 
+  // 한글(원문)이 번역문에 그대로 남는 일을 막는 지침: 용어집에 없는 용어·이름·호칭을 모델이 번역하지 않고 원문 그대로 두는 경우가 있어서 따로 못 박아 둠
+  function noLeftoverRule(src, tgt) {
+    if (tgt === "ko" || src === tgt) return "";
+    const how = tgt === "zh" ? "Chinese characters (Simplified Chinese; for a personal or place name use its usual Chinese rendering or a phonetic transliteration)" : "the target language's own script (for a personal or place name use its usual form or a Latin-letter romanization)";
+    return "7b. NO UNTRANSLATED TEXT: the translation must not contain ANY Korean (Hangul) characters. Translate every word, church term, title, group name, and personal or place name into " + how + ", even when it is not in the glossary or is in parentheses. Never copy a Korean word through as is.";
+  }
+
+  const HANGUL_RUN = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]+(?:[ \u00A0]+[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]+)*/g;
+  const hangulRuns = t => String(t).match(HANGUL_RUN) || [];
+
   function systemPrompt(src, tgt, noExtra) {
     return [
       "You are an expert translator for live subtitles at a multi-ethnic Protestant (Christian) church worship service. Many nationalities worship together and read the translation next to the original, so accuracy and naturalness matter greatly.",
@@ -202,6 +212,7 @@
       "5. If a piece quotes Scripture, use the wording a reader of the target language's standard Protestant Bible would recognise when you are sure of it; otherwise translate faithfully. Write Bible book names in the target language (e.g. John 3:16 = 요한복음 3:16 = 约翰福音 3:16 = Yohanes 3:16). Never invent verses, names, or numbers.",
       "6. Keep the speaker's tone and register (sermon, prayer, hymn lyric, announcement). Make it fluent, short enough to read as a subtitle, and keep any line breaks of a piece in the corresponding places.",
       "7. If a piece has a `note` field, it is feedback on a previous attempt: fix exactly that problem.",
+      noLeftoverRule(src, tgt),
       glossaryRule(src, tgt),
       noExtra ? "" : extraRule(),
     ].filter(Boolean).join("\n");
@@ -268,6 +279,22 @@
       on[l.code] = l.code !== srcCode;
     });
     paintLangs(); srcRow.appendChild(srcSeg); tgtRow.appendChild(tgtSeg);
+
+    // 번역할 줄(행) 범위: 시작~끝 줄 번호(왼쪽 칸에 보이는 조각 번호). 비워 두면 전부. 한쪽만 적으면 그 줄부터 끝까지 / 처음부터 그 줄까지.
+    const rgRow = el("div", "at-field"); rgRow.appendChild(el("span", "at-flabel", "번역할 줄"));
+    const mkNum = ph => { const i = el("input"); i.type = "number"; i.min = "1"; i.step = "1"; i.placeholder = ph; i.inputMode = "numeric"; i.style.cssText = "flex:0 0 5.2em; width:5.2em;"; return i; };
+    const rgFrom = mkNum("처음"), rgTo = mkNum("끝"), rgMsg = el("span", "at-keymsg", "비워 두면 전부 번역해요"); rgMsg.style.cssText = "font-size:.78rem;";
+    const rgTilde = el("span", null, "~"), rgUnit = el("span", null, "번 줄");
+    const readRange = () => { // { from, to } (둘 다 비면 null). 시작이 끝보다 크면 서로 바꿔 줌
+      let a = parseInt(rgFrom.value, 10), b = parseInt(rgTo.value, 10);
+      a = a >= 1 ? a : 0; b = b >= 1 ? b : 0;
+      if (!a && !b) return null;
+      if (a && b && a > b) { const t = a; a = b; b = t; }
+      return { from: a || 1, to: b || Infinity };
+    };
+    const paintRange = () => { const r = readRange(); rgMsg.textContent = r ? (r.from + "번 ~ " + (r.to === Infinity ? "끝" : r.to + "번") + " 줄만 번역해요") : "비워 두면 전부 번역해요"; };
+    [rgFrom, rgTo].forEach(i => i.addEventListener("input", paintRange));
+    rgRow.append(rgFrom, rgTilde, rgTo, rgUnit, rgMsg);
 
     // 번역 용어집(보기 토글): 지침에 들어가는 고정 용어 표. 칸에 마우스를 올리면 살짝 그림자가 지고, 눌러서 고칠 수 있어요(이 브라우저에 저장).
     const glRow = el("div", "at-field"); glRow.appendChild(el("span", "at-flabel", "번역 용어집"));
@@ -364,7 +391,7 @@
     // 창 맨 밑의 작은 안내문(원고가 구글로 간다는 점)
     const note = el("div", "at-note", "※ 원고 내용이 구글 서버로 전송돼요. 무료 키는 입력 내용이 구글의 서비스 개선에 쓰일 수 있다고 알려져 있어서, 공개되면 곤란한 원고라면 구글의 약관을 한 번 확인해 보세요.");
     note.style.cssText = "margin-top:10px; font-size:.72rem; line-height:1.5; opacity:.65;";
-    panel.append(keyRow, modelRow, srcRow, tgtRow, glRow, glBox, pmRow, pmBox, log, note);
+    panel.append(keyRow, modelRow, srcRow, tgtRow, rgRow, glRow, glBox, pmRow, pmBox, log, note);
 
     const st = document.createElement("style");
     st.textContent = "#autoTransOverlay .at-field{display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin-top:12px;} #autoTransOverlay .at-flabel{flex:0 0 5.6em; font-size:.82rem; font-weight:700;} #autoTransOverlay .at-field input{flex:1 1 220px; min-width:0; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:6px 9px; font:inherit; font-size:.85rem;} #autoTransOverlay .at-field input:focus-visible{outline:2px solid var(--accent); outline-offset:1px;} #autoTransOverlay .at-keymsg{font-size:.74rem; color:var(--sub);} #autoTransOverlay .at-keymsg[data-on=\"1\"]{color:var(--cm-ok);} #autoTransOverlay .seg button:disabled{opacity:.35; cursor:default;} #autoTransOverlay .at-log{margin-top:10px; font-size:.78rem; line-height:1.6; max-height:200px; overflow:auto;} #autoTransOverlay .at-log div.warn{color:var(--cm-warn);} #autoTransOverlay .at-log div.bad{color:var(--cm-bad);}";
@@ -415,10 +442,13 @@
       const L = labelOf(tgt), rows = buildRowMap();
       const items = []; // 이 줄에서 번역할 원문들(성경 줄·빈 조각 제외), 줄 번호 k 기준
       rows.forEach((r, k) => { const b = r.anchor ? null : r.by[src]; if (b && !b.dataset.ref && b._ta.value.trim()) items.push({ k, id: String(k), text: b._ta.value.trim(), n: countSent(b._ta.value) }); });
-      const todo = items.filter(it => { const t = rows[it.k].by[tgt]; return !(t && t._ta.value.trim()); });
-      if (!todo.length) { say(L + ": 번역할 조각이 없어요(이미 다 들어 있어요). 다시 번역하려면 그 언어 칸을 먼저 비워 주세요.", "warn"); return; }
-      say(L + " 번역 시작 · " + todo.length + "조각");
-      const mismatched = [], failed = [];
+      const rg = readRange(); // 번역할 줄 범위(앞뒤 문맥은 범위 밖 줄도 그대로 참고함)
+      const numOf = k => { const b = rows[k] && rows[k].by[src], n = b && b._num ? parseInt(b._num.textContent, 10) : NaN; return n >= 1 ? n : k + 1; };
+      const inRange = it => !rg || (numOf(it.k) >= rg.from && numOf(it.k) <= rg.to);
+      const todo = items.filter(it => inRange(it) && !(rows[it.k].by[tgt] && rows[it.k].by[tgt]._ta.value.trim()));
+      if (!todo.length) { say(rg ? L + ": 고른 줄(" + rg.from + "번 ~ " + (rg.to === Infinity ? "끝" : rg.to + "번") + ")에 번역할 조각이 없어요(글이 없거나 이미 들어 있어요). 다시 번역하려면 그 칸을 먼저 비워 주세요." : L + ": 번역할 조각이 없어요(이미 다 들어 있어요). 다시 번역하려면 그 언어 칸을 먼저 비워 주세요.", "warn"); return; }
+      say(L + " 번역 시작 · " + todo.length + "조각" + (rg ? " (" + rg.from + "번 ~ " + (rg.to === Infinity ? "끝" : rg.to + "번") + " 줄)" : ""));
+      const mismatched = [], failed = [], hangulLeft = [];
       let done = 0, i = 0;
       const upd = extra => { status.textContent = L + " " + done + "/" + todo.length + (extra ? " · " + extra : ""); };
       upd();
@@ -442,6 +472,22 @@
           if (!text) { // 키가 없거나 Gemini가 안 될 때: 문장 단위 일반 번역(문장 수는 대체로 유지됨)
             try { text = await glossTranslate(it.text, ltcodeOf(src), ltcodeOf(tgt)); } catch (e) { failed.push(it.k); }
           }
+          if (text && tgt !== "ko" && hangulRuns(text).length) { // 번역문에 한글이 그대로 남았으면: ① Gemini에 고쳐 달라고(키가 있을 때) ② 남은 한글 덩어리만 따로 번역해서 바꿔 넣음
+            if (hasKey) {
+              try {
+                const c = ctx(it), left = hangulRuns(text).map(r => "\"" + r + "\"").join(", ");
+                const fix = (await geminiBatch(src, tgt, [{ id: it.id, sentences: it.n, text: it.text, note: "Your previous translation was: \"" + text + "\" but it still contains untranslated Korean (Hangul) text: " + left + ". Rewrite the whole translation so that NO Korean characters remain: translate those words, and write names in the target language's usual form (Chinese characters for Chinese, Latin letters otherwise)." }], c.b, c.a, s => upd("한도에 걸려 " + s + "초 쉬어요"))).get(it.id);
+                if (fix && hangulRuns(fix).length < hangulRuns(text).length) text = fix;
+              } catch (e) { /* 아래에서 남은 한글만 따로 번역 */ }
+            }
+            const runs = [...new Set(hangulRuns(text))];
+            if (runs.length) {
+              const map = new Map();
+              await Promise.all(runs.map(async r => { try { const t = (await glossTranslate(r, ltcodeOf("ko"), ltcodeOf(tgt))).trim(); if (t && !hangulRuns(t).length) map.set(r, t); } catch (e) { /* 못 바꾸면 그대로 둠 */ } }));
+              if (map.size) text = text.replace(HANGUL_RUN, r => map.has(r) ? map.get(r) : r);
+            }
+            if (hangulRuns(text).length) hangulLeft.push(it.k);
+          }
           if (text && hasKey && countSent(text) !== it.n) { // 문장 수가 다르면 한 번 더 고쳐 달라고 요청
             try {
               const c = ctx(it);
@@ -459,12 +505,13 @@
       const num = k => { const b = rows[k] && rows[k].by[src]; return b && b._num && b._num.textContent ? b._num.textContent : String(k + 1); };
       say(L + (cancelled ? " 중단" : " 완료") + " · " + done + "/" + todo.length + "조각", cancelled ? "warn" : "");
       if (mismatched.length) say(L + ": 문장 수가 원문과 다른 조각 " + mismatched.length + "개 (줄 번호 " + mismatched.map(num).join(", ") + ") — 한번 확인해 주세요", "warn");
+      if (hangulLeft.length) say(L + ": 한글이 그대로 남은 조각 " + hangulLeft.length + "개 (줄 번호 " + hangulLeft.map(num).join(", ") + ") — 직접 고쳐 주세요", "warn");
       if (failed.length) say(L + ": 번역하지 못한 조각 " + failed.length + "개 (줄 번호 " + failed.map(num).join(", ") + ")", "bad");
     }
 
     go.addEventListener("click", run);
     stop.addEventListener("click", () => { cancelled = true; status.textContent = "중단하는 중..."; });
-    return { el: panel, footer: [status, stop, go], onOpen() { keyIn.value = readKey(); paintKey(); pmTa.value = readPrompt(); paintPm(); if (!pmBox.hidden) paintPrev(); paintModel(); paintLangs(); }, onClose() { cancelled = true; }, isRunning: () => running };
+    return { el: panel, footer: [status, stop, go], onOpen() { LANGS.forEach(x => { on[x.code] = x.code !== srcCode; }); /* 창을 열 때마다 번역 언어는 슬라이드 설정(제외·( ) 복사)과 상관없이 기준 언어 빼고 전부 켠 상태로 시작 */ paintRange(); keyIn.value = readKey(); paintKey(); pmTa.value = readPrompt(); paintPm(); if (!pmBox.hidden) paintPrev(); paintModel(); paintLangs(); }, onClose() { cancelled = true; }, isRunning: () => running };
   }
   window.__buildColumnPanel = build;
 })();

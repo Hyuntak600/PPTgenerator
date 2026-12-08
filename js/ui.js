@@ -212,7 +212,7 @@
     "요한복음 3:16을 넣었어요. 왼쪽 글자를 드래그하면 번역을 확인할 수 있어요.":"John 3:16 inserted. Drag over the text on the left to see the translation.",
     /* 영어 화면 보강(빠져 있던 문구) */
     "中文":"Chinese","Indonesia":"Indonesian","이전으로 되돌리기 (Ctrl/⌘+Z)":"Undo (Ctrl/⌘+Z)","다시 하기 (Ctrl/⌘+Shift+Z)":"Redo (Ctrl/⌘+Shift+Z)","시작 슬라이드":"Start slide","끝 슬라이드":"End slide","지금 만들던 왼쪽 원고와 오른쪽 슬라이드만 비우고 새로 시작해요. 백업·설정·번역 캐시는 그대로 남고, 지우기 직전 내용은 백업·복구에서 되돌릴 수 있어요":"Clears only the left script and right slides you're working on and starts fresh. Backups, settings and the translation cache stay, and what you had just before clearing can be restored from Backup·Restore.","수정한 구절을 관리자에게 보낼 코드로 복사해요":"Copy your edited verses as code to send to the administrator","⚠ 이 PC에 저장된 데이터(원고·자동 백업·번역 캐시·설정)를 지우고 처음 상태로 되돌려요. 성경 DB(내가 수정한 구절 포함)는 지워지지 않아요":"⚠ Deletes the data saved on this PC (script, automatic backups, translation cache, settings) and resets to the starting state. The Bible DB (including your own verse edits) is not deleted.","성경 구절은 한 슬라이드로 고정돼 있어서 합칠 수 없어요.":"A Bible verse is fixed as one slide, so it can't be merged.","성경 구절 위에 합칠 조각이 없어요.":"There's no piece above this verse to merge with.","성경 구절은 한 슬라이드로 고정돼 있어서 나눌 수 없어요.":"A Bible verse is fixed as one slide, so it can't be split.","맨 위예요.":"Already at the top.","맨 아래예요.":"Already at the bottom.","이 줄은 언어마다 성경 표시가 달라서 지울 수 없어요. 오른쪽 위 ✕를 써 주세요.":"This line can't be deleted on its own because each language shows the verse reference differently. Use the ✕ at the top right.","되돌릴 내용이 없어요.":"Nothing to undo.","이전으로 되돌렸어요.":"Undone.","다시 할 내용이 없어요.":"Nothing to redo.","다시 적용했어요.":"Redone.","삭제하지 못했어요. 브라우저 저장소를 쓸 수 없는 상태예요.":"Couldn't delete. Browser storage isn't available.","성경 DB 모드에서는 작업 내용 지우기를 쓸 수 없어요.":"Clear current work isn't available in Bible DB mode.","슬라이드 삭제 직전":"Before slide delete","복사할 슬라이드가 없어요.":"There are no slides to copy.","슬라이드가 없어요.":"There are no slides.","전부":"All","DB 초안을 읽지 못해 원본을 따로 보관했어요. 덮어쓰지 않도록 저장을 멈춥니다.":"Couldn't read the DB draft, so the original was set aside. Saving is paused so nothing gets overwritten.","⚠ 이 장의 성경 데이터를 찾지 못했어요":"⚠ Couldn't find Bible data for this chapter","⚠ bibleDB/bibledb.js를 찾지 못했어요. PPTgenerator.html과 같은 위치에 bibleDB 폴더가 있어야 해요.":"⚠ Couldn't find bibleDB/bibledb.js. The bibleDB folder must be in the same place as PPTgenerator.html.","bibleDB 폴더를 찾지 못해 DB 모드를 열 수 없어요. PPTgenerator.html과 같은 위치에 bibleDB 폴더를 두세요.":"Couldn't find the bibleDB folder, so DB mode can't be opened. Put the bibleDB folder in the same place as PPTgenerator.html.","책 이름 검색  (요한 · John · 43)":"Search books  (John · 요한 · 43)","찾는 책이 없어요":"No matching book","구약":"Old Testament","신약":"New Testament","선택":"Select","불러오는 중이에요…":"Loading…","불러오는 중…":"Loading…","시작 절을 누르세요":"Click the start verse","시작 슬라이드를 누르세요":"Click the start slide","끝 절을 누르세요 (같은 절 = 한 절만)":"Click the end verse (same verse = just one)","끝 슬라이드를 누르세요 (같은 슬라이드 = 한 장만)":"Click the end slide (same slide = just one)","장 고르기":"Pick a chapter","성경 선택":"Select Bible","성경 고르기 (이름·영어·번호로 검색)":"Pick a book (search by name, English or number)","절 선택":"Select verse","절 고르기 (시작 절 → 끝 절)":"Pick verses (start verse → end verse)","절 고르기: 시작 절 → 끝 절을 차례로 누르거나 [장 전체] · ✎ 표시: 고쳤고 아직 안 보낸 절 · ✓ 표시: 고친 뒤 보냈다고 표시한 절 — DB 코드 복사 ② 아직 안 보낸 것에서 모아 관리자에게 보내 주세요":"Pick verses: press a start verse then an end verse, or [Whole chapter] · ✎ = edited, not sent yet · ✓ = marked as sent after editing — collect them in Copy DB code ② Not sent yet and send them to the administrator","다른 절과는 합칠 수 없어요. 절마다 따로 저장돼요.":"Pieces of different verses can't be merged. Each verse is saved separately.","이 장의 절 목록을 아직 불러오지 못했어요.":"The verse list for this chapter hasn't loaded yet.","절 표시가 맞지 않아 저장을 멈췄어요. 이 화면을 새로고침해 주세요(이전에 저장된 내용은 그대로예요).":"Verse labels don't match, so saving was stopped. Please reload this page (what was saved before is unchanged).","✎ 고친 절 · ✓ 보낸 절 · 흐림 = 내용 없음":"✎ edited · ✓ sent · dimmed = no content","절을 골라 주세요.":"Pick a verse.","복사할 내용이 없어요.":"Nothing to copy.","DB 코드를 복사했어요.":"DB code copied.","DB 초안을 읽지 못하는 상태라 코드를 만들지 않아요. 원본은 브라우저에 보관돼 있어요.":"The DB draft can't be read, so no code is generated. The original is kept in your browser.","DB 초안을 읽지 못하는 상태라 표시하지 않아요. 원본은 브라우저에 보관돼 있어요.":"The DB draft can't be read, so nothing was marked. The original is kept in your browser.","절을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.":"The verse is still loading. Please try again in a moment.","표시를 저장하지 못했어요. 브라우저 저장소를 쓸 수 없는 상태예요.":"Couldn't save the marking. Browser storage isn't available.","이 장에는 아직 복사할 내용이 없어요. 다른 장을 골라 주세요.":"This chapter has nothing to copy yet. Pick another chapter.",
-    "전체화면":"Full screen","전체화면 끝내기":"Exit full screen","전체화면을 끝내요 (Esc)":"Exit full screen (Esc)","슬라이드를 화면 가득 보여 줘요 (끝내기: Esc)":"Show the slides full screen (exit: Esc)","전체화면을 열지 못했어요.":"Couldn't open full screen.","첫 슬라이드예요.":"This is the first slide.","마지막 슬라이드예요.":"This is the last slide.","이동":"Go","슬라이드 번호":"Slide number","슬라이드 번호로 이동":"Go to slide number","찾기":"Find","원고에서 찾기":"Find in script","결과 없음":"No results","이전 결과 (Shift+Enter)":"Previous result (Shift+Enter)","다음 결과 (Enter)":"Next result (Enter)","닫기 (Esc)":"Close (Esc)","원고에서 글자를 찾아요 (Ctrl/⌘+Shift+F)":"Find text in the script (Ctrl/⌘+Shift+F)","편집 화면에서 원고를 찾을 수 있어요.":"You can search the script in the editor view.","슬라이드 번호를 입력해 바로 이동해요 (Ctrl/⌘+G)":"Type a slide number to jump straight to it (Ctrl/⌘+G)","문장 나누기":"Split sentence","조각 합치기":"Merge pieces","조각 삭제":"Delete piece","작업 내용 지우기":"Clear current work","구절 삭제":"Delete verse","글 입력":"Typing","붙여넣기":"Paste","잘라내기":"Cut","글 수정":"Text edit","성경 불러오기":"Bible import","예시 넣기":"Insert example","넣을 위치":"Insert at","원고 맨 뒤":"End of script","선택한 조각 아래":"Below selected piece","선택한 조각 아래에 넣기":"Insert below selected piece","원고에서 조각을 하나 고르거나 커서를 두면 그 아래에 넣을 수 있어요":"Pick a piece in the script or place the cursor in one to insert below it","성경 DB의 구절을 원고 맨 뒤나 선택한 조각 아래에 조각으로 넣어요":"Insert verses from the Bible DB as pieces at the end of the script or below the selected piece",
+    "전체화면":"Full screen","전체화면 끝내기":"Exit full screen","전체화면을 끝내요 (Esc)":"Exit full screen (Esc)","슬라이드를 화면 가득 보여 줘요 (끝내기: Esc)":"Show the slides full screen (exit: Esc)","전체화면을 열지 못했어요.":"Couldn't open full screen.","첫 슬라이드예요.":"This is the first slide.","마지막 슬라이드예요.":"This is the last slide.","이동":"Go","슬라이드 번호":"Slide number","슬라이드 번호로 이동":"Go to slide number","찾기":"Find","원고에서 찾기":"Find in script","결과 없음":"No results","이전 결과 (Shift+Enter)":"Previous result (Shift+Enter)","다음 결과 (Enter)":"Next result (Enter)","닫기 (Esc)":"Close (Esc)","원고에서 글자를 찾아요 (Ctrl/⌘+F)":"Find text in the script (Ctrl/⌘+F)","편집 화면에서 원고를 찾을 수 있어요.":"You can search the script in the editor view.","슬라이드 번호를 입력해 바로 이동해요 (Ctrl/⌘+G)":"Type a slide number to jump straight to it (Ctrl/⌘+G)","문장 나누기":"Split sentence","조각 합치기":"Merge pieces","조각 삭제":"Delete piece","작업 내용 지우기":"Clear current work","구절 삭제":"Delete verse","글 입력":"Typing","붙여넣기":"Paste","잘라내기":"Cut","글 수정":"Text edit","성경 불러오기":"Bible import","예시 넣기":"Insert example","넣을 위치":"Insert at","원고 맨 뒤":"End of script","선택한 조각 아래":"Below selected piece","선택한 조각 아래에 넣기":"Insert below selected piece","원고에서 조각을 하나 고르거나 커서를 두면 그 아래에 넣을 수 있어요":"Pick a piece in the script or place the cursor in one to insert below it","성경 DB의 구절을 원고 맨 뒤나 선택한 조각 아래에 조각으로 넣어요":"Insert verses from the Bible DB as pieces at the end of the script or below the selected piece",
     "기타 ▾":"More ▾","기타":"More","그 밖의 도구 (다른 언어 줄 거르기)":"More tools (filter out other-language lines)","다른 언어 줄 거르기":"Filter out other-language lines","각 언어 칸에서 그 칸 언어가 아닌 줄(원문 등)을 빼요. 되돌리기: Ctrl/⌘+Z":"Remove lines that are not in each column's language (originals, etc.). Undo: Ctrl/⌘+Z","다른 언어로 보이는 줄이 없어요.":"No lines in another language were found.","편집 화면에서 쓸 수 있어요.":"You can use this in the editor view.","언어 거르기":"Language filter","붙여넣기(단락 나누기)":"Paste (split into paragraphs)",
     "도움말":"Help","데이터":"Data","화면 색":"Theme","화면 언어":"Language","섞인 언어 자동 삭제":"Auto-delete mixed languages","각 칸에 섞인 다른 언어 줄을 지워요":"Remove lines in other languages from each column",
     "미리 나뉘어 있어요":"Already split","직접 나눠 보세요":"Split it yourself","아직 한 조각이에요. 글자를 드래그해서 번역을 보고, 한국어·영어의 2번 조각과 같은 뜻이 시작되는 곳에 커서를 두고 Enter를 눌러 보세요.":"Still one piece. Drag over the text to see its translation, then put the cursor where the same meaning starts as piece 2 of Korean and English, and press Enter.","잘 나눴어요! 한국어·영어와 같은 자리에서 나뉘었어요.":"Well done! It is split at the same place as Korean and English.","조각이 너무 많아요. 한국어·영어처럼 2조각이 되게 해 보세요. (조각 맨 앞에서 Backspace를 누르면 앞 조각과 합쳐져요)":"Too many pieces. Try to end up with 2 pieces, like Korean and English. (Backspace at the start of a piece merges it with the previous one)","나뉜 자리가 한국어·영어와 조금 달라요. 2번 조각이 “믿는 자마다 … 영생을 얻게 하려…(that whosoever…)”로 시작하게 나눠 보세요. (조각 맨 앞에서 Backspace로 합친 뒤 다시 나눠도 돼요)":"The split is a little different from Korean and English. Make piece 2 start with the meaning of “that whosoever…”. (You can merge with Backspace at the start of a piece and split again)","글 중간에 커서를 두고 Enter를 눌러 주세요.":"Put the cursor in the middle of the text and press Enter.","글자를 드래그하면 그 부분의 번역이 여기에 나와요. 번역을 보고 같은 뜻이 시작되는 곳을 찾아 보세요.":"Drag over the text and its translation appears here. Use it to find where the same meaning starts.","영어 구절은 번역하지 않아요.":"English verses are not translated.","처음부터 다시":"Start over","튜토리얼 — 번역을 보고 직접 나눠 보기":"Tutorial — split it yourself using the translation",
@@ -889,7 +889,8 @@
 /* ===== src/19-find.js ===== */
 
 // 원고 찾기: 한·중·영·인니 4개 언어 칸의 글자를 한꺼번에 검색하고, 찾은 조각으로 이동한다.
-//  - 위쪽 [찾기] 버튼 또는 Ctrl/⌘+Shift+F → 왼쪽 원고 칸 위에 검색 줄이 뜸 (Ctrl/⌘+F는 브라우저 기본 검색 그대로 둠)
+//  - 위쪽 [찾기] 버튼 또는 Ctrl+F / ⌘+F → 버튼 바로 아래에 작은 검색 줄이 뜸 (편집 화면에서만. 그 밖에서는 브라우저 기본 검색 그대로)
+//  - 검색 줄 오른쪽에 "지금 번호/전체 개수"(예: 3/12)가 보임
 //  - 글자를 쓰면 바로 첫 결과로, Enter = 다음 · Shift+Enter = 이전 (끝에 닿으면 처음으로 돌아감). 대소문자는 구분하지 않음
 //  - 찾은 조각마다 테두리가 생기고(지금 결과는 진하게), 오른쪽에서는 같은 번호의 슬라이드로 함께 이동
 //  - Esc 또는 ✕: 검색 줄을 닫고, 지금 결과 자리에 커서를 둬서 바로 고칠 수 있게 함
@@ -1029,11 +1030,10 @@
   })();
   left.addEventListener("input", refreshSoon);
 
-  function place() {
-    const r = left.getBoundingClientRect(), w = Math.max(240, Math.min(400, r.width - 28));
-    bar.style.width = w + "px";
-    bar.style.top = Math.round(r.top + 8) + "px";
-    bar.style.left = Math.max(8, Math.round(r.right - w - 20)) + "px";
+  function place() { // [찾기] 버튼 바로 아래(왼쪽 맞춤). 화면 밖으로 나가지 않게 잡음
+    const r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = bar.offsetWidth || 320;
+    bar.style.top = Math.round(r.bottom + 8) + "px";
+    bar.style.left = Math.max(12, Math.min(Math.round(r.left), vw - w - 12)) + "px";
   }
   const onResize = () => { if (bar) place(); };
   function onKey(e) { if (e.key === "Escape" && bar) { e.stopPropagation(); e.preventDefault(); close(true); } }
@@ -1058,7 +1058,7 @@
     const ae = document.activeElement;
     if (ae && ae.tagName === "TEXTAREA" && left.contains(ae) && ae.selectionEnd > ae.selectionStart) seed = ae.value.slice(ae.selectionStart, ae.selectionEnd);
     seed = seed.replace(/\s+/g, " ").trim().slice(0, 80);
-    bar = document.createElement("div"); bar.className = "find-bar"; bar.setAttribute("role", "search");
+    bar = document.createElement("div"); bar.className = "find-bar"; bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "찾기");
     inp = document.createElement("input"); inp.type = "text"; inp.className = "fb-input"; inp.placeholder = "원고에서 찾기"; inp.setAttribute("aria-label", "원고에서 찾기");
     inp.autocomplete = "off"; inp.spellcheck = false;
     cnt = document.createElement("span"); cnt.className = "fb-count"; cnt.setAttribute("aria-live", "polite");
@@ -1083,9 +1083,9 @@
   }
 
   btn.addEventListener("click", () => (bar ? close(true) : open()));
-  document.addEventListener("keydown", e => { // Ctrl/⌘+Shift+F
-    if (e.key.toLowerCase() !== "f" || !(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey || imeBusy(e)) return;
-    if (appMode !== "slide" || document.querySelector(".patch-overlay.open")) return;
+  document.addEventListener("keydown", e => { // Ctrl+F / ⌘+F (편집 화면에서만 가로챔. 슬라이드만 보기·성경 DB·열린 창 위에서는 브라우저 기본 검색)
+    if (e.key.toLowerCase() !== "f" || !(e.ctrlKey || e.metaKey) || e.altKey || imeBusy(e)) return;
+    if (appMode !== "slide" || viewOnly() || document.querySelector(".patch-overlay.open")) return;
     e.preventDefault();
     open();
   });
@@ -1182,21 +1182,26 @@
     if (plan.skipped.length) sum.appendChild(el("span", "fp-skipnote", " · " + plan.skipped.join("·") + (past ? " 칸은 거의 다른 언어라 건너뛰었어요" : " 칸은 거의 다른 언어라 건너뛰어요")));
     const wrap = el("div", "fp-grid-wrap"), grid = el("div", "fp-grid");
     grid.style.setProperty("--n", String(plan.cols.length || 1));
-    plan.cols.forEach(c => {
-      const col = el("div", "fp-col");
-      const head = el("div", "fp-col-head"); head.style.borderTopColor = "var(--" + c.code + ")";
+    // 같은 번호의 조각은 언제나 같은 가로줄에 놓는다: 칸(언어)마다 글 길이가 달라도 줄 높이는 그 줄에서 가장 긴 조각에 맞춰져서 세로로 어긋나지 않음.
+    // 한 칸에 그 번호 조각이 없으면(칸마다 조각 수가 다른 경우) 그 자리는 빈 칸으로 둔다.
+    const rowsN = Math.max(0, ...plan.cols.map(c => c.pieces.length));
+    plan.cols.forEach((c, ci) => { // 맨 윗줄: 언어 이름 + 지울 줄 수(스크롤해도 위에 붙어 있음)
+      const head = el("div", "fp-col-head" + (ci ? " fp-sep" : "")); head.style.borderTopColor = "var(--" + c.code + ")";
       head.appendChild(document.createTextNode(c.label));
-      head.appendChild(el("small", "", c.skip ? (past ? "건너뜀 (거의 다른 언어)" : "건너뜀 (거의 다른 언어)") : c.dropped ? c.dropped + (past ? "줄 삭제됨 / 전체 " : "줄 삭제 / 전체 ") + c.total + "줄" : "지울 줄 없음"));
-      col.appendChild(head);
-      c.pieces.forEach(p => {
+      head.appendChild(el("small", "", c.skip ? "건너뜀 (거의 다른 언어)" : c.dropped ? c.dropped + (past ? "줄 삭제됨 / 전체 " : "줄 삭제 / 전체 ") + c.total + "줄" : "지울 줄 없음"));
+      grid.appendChild(head);
+    });
+    for (let i = 0; i < rowsN; i++) plan.cols.forEach((c, ci) => {
+      const cell = el("div", "fp-cell" + (ci ? " fp-sep" : "")), p = c.pieces[i];
+      if (p) {
         const card = el("div", "fp-piece" + (p.fate === "remove" ? " gone" : ""));
-        const tag = "조각 " + p.num + (p.ref ? " · 성경 조각(건드리지 않음)" : "") + (p.fate === "remove" ? (past ? " · 조각째 삭제됨" : " · 조각째 삭제") : p.fate === "clear" ? (past ? " · 글이 모두 지워져 빈 조각으로 남음" : " · 글이 모두 지워져 빈 조각으로 남음") : "");
+        const tag = "조각 " + p.num + (p.ref ? " · 성경 조각(건드리지 않음)" : "") + (p.fate === "remove" ? (past ? " · 조각째 삭제됨" : " · 조각째 삭제") : p.fate === "clear" ? " · 글이 모두 지워져 빈 조각으로 남음" : "");
         card.appendChild(el("div", "fp-piece-tag", tag));
         if (p.blank) card.appendChild(el("div", "fp-line fp-empty", "(비어 있음)"));
         else p.lines.forEach(l => card.appendChild(el("div", "fp-line" + (l.drop ? " drop" : ""), l.text || "\u00a0")));
-        col.appendChild(card);
-      });
-      grid.appendChild(col);
+        cell.appendChild(card);
+      } else cell.appendChild(el("div", "fp-piece fp-none", "조각 " + (i + 1) + " 없음"));
+      grid.appendChild(cell);
     });
     wrap.appendChild(grid);
     frag.append(sum, wrap);
@@ -1288,7 +1293,7 @@
     let stop = true; // 문장 수가 다른 슬라이드를 만나면 거기서 멈춤(기본 켜짐): 고친 뒤 다시 누르면 이어서 나눔
     const stopLab = el("label", "as-lang"), stopCb = el("input"); stopCb.type = "checkbox"; stopCb.checked = true;
     stopCb.addEventListener("change", () => { stop = stopCb.checked; render(); });
-    stopLab.append(stopCb, el("span", "", "문장 수가 다른 슬라이드를 만나면 거기서 멈추기 (고친 뒤 다시 누르면 이어서 나눠요)"));
+    stopLab.append(stopCb, el("span", "", "문장 수가 다른 슬라이드를 만나면 거기서 멈추기 (직접 맞춘 슬라이드는 표에서 \"건너뛰고 계속\"을 누르면 그대로 두고 이어서 나눠요)"));
     const wrap = el("div", "as-wrap"), table = el("table", "as-table"), thead = el("thead"), hr = el("tr"), tbody = el("tbody");
     hr.appendChild(el("th", "as-num", "슬라이드"));
     hr.appendChild(el("th", "as-fit", "글자 크기")); // 안 넘치면 그대로(초록), 넘치면 줄여야 하는 크기(빨강)를 맨 앞에 보여 줌
@@ -1317,7 +1322,14 @@
           const c = r.row.per[l.code], on = sel.has(l.code);
           tr.appendChild(el("td", "as-cnt" + (on ? "" : " off") + (on && c && r.state === "mismatch" ? " diff" : ""), c ? String(c.length) : "–"));
         });
-        tr.appendChild(el("td", "as-res", r.state === "split" ? r.plan.join("+") : r.state === "mismatch" ? (stop ? "문장 수가 달라 여기서 멈춤" : "문장 수가 달라 건너뜀") : r.state === "wait" ? "멈춘 뒤라 대기" : r.state === "none" ? "고른 언어에 글이 없음" : "–"));
+        const res = el("td", "as-res", r.state === "split" ? r.plan.join("+") : r.state === "mismatch" ? (stop ? "문장 수가 달라 여기서 멈춤" : "문장 수가 달라 건너뜀") : r.state === "skipped" ? "직접 맞춤 · 건너뜀" : r.state === "wait" ? "멈춘 뒤라 대기" : r.state === "none" ? "고른 언어에 글이 없음" : "–");
+        if (r.state === "mismatch" || r.state === "skipped") { // 직접 맞춰 둔 슬라이드는 \"건너뛰고 계속\"으로 표시 → 거기서 멈추지 않고 뒤 슬라이드를 이어서 나눔(다시 누르면 표시 해제)
+          const sb = el("button", "as-skipbtn", r.state === "skipped" ? "건너뛰기 취소" : "건너뛰고 계속"); sb.type = "button";
+          sb.title = r.state === "skipped" ? "이 슬라이드에서 다시 멈추게 해요" : "직접 맞춰 둔 슬라이드예요. 이 슬라이드는 그대로 두고 뒤 슬라이드를 계속 나눠요";
+          sb.addEventListener("click", () => { if (ctx.skipSigs.has(r.row.sig)) ctx.skipSigs.delete(r.row.sig); else ctx.skipSigs.add(r.row.sig); render(); });
+          res.append(" ", sb);
+        }
+        tr.appendChild(res);
         tbody.appendChild(tr);
         if (r.state === "split") { n++; made += r.plan.length; }
       });

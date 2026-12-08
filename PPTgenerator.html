@@ -304,6 +304,11 @@ html[data-mode="db"] .box.vfirst::before{content:""; position:absolute; left:0; 
 /* 세그먼트 버튼(왼쪽/가운데/오른쪽 등) */
 /* DB 코드 복사 창: 절·페이지 체크 목록 */
 #dbCodeText{height:min(30vh,260px);}
+.copy-ref{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+.copy-ref-label{font-size:.82rem; font-weight:600; white-space:nowrap;}
+.copy-ref-input{flex:1; min-width:0; box-sizing:border-box; padding:7px 10px; font:inherit; font-size:.92rem; color:var(--ink); border:0; border-radius:8px; background:color-mix(in srgb,var(--ink) 3.5%,var(--panel)); box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--ink) 18%,transparent);}
+.copy-ref-input:focus{outline:none; box-shadow:inset 0 0 0 .5px var(--accent);}
+#ccRefName{flex:0 1 auto; max-width:100%;} /* 글자 길이에 맞춰 너비가 바뀜(app.js의 ccFitRef) */
 .copy-pick{display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-bottom:10px;}
 .copy-pick .field{display:inline-flex; align-items:center; gap:6px;}
 .cc-tilde{color:var(--sub); margin:0 -2px;}
@@ -1139,9 +1144,7 @@ html[data-view="slides"] .slot{pointer-events:none;} /* 원문 조각 칸이 숨
 .goto-pop .gp-input{flex:1; min-width:0; box-sizing:border-box; padding:5px 8px; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px;}
 .goto-pop .gp-input:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
 .goto-pop .gp-go{flex:none; padding:4px 12px;}
-  background:color-mix(in srgb,var(--panel) 88%,transparent); -webkit-backdrop-filter:saturate(180%) blur(24px); backdrop-filter:saturate(180%) blur(24px);
-  box-shadow:0 0 0 .5px var(--line), 0 14px 36px rgba(0,0,0,.3);}
-.find-bar{position:fixed; z-index:60; display:flex; align-items:center; gap:6px; box-sizing:border-box; padding:7px 8px 7px 10px; border-radius:12px; font-size:.8rem; color:var(--ink);
+.find-bar{position:fixed; z-index:70; width:min(340px,calc(100vw - 24px)); display:flex; align-items:center; gap:6px; box-sizing:border-box; padding:7px 8px 7px 10px; border-radius:12px; font-size:.8rem; color:var(--ink);
   background:color-mix(in srgb,var(--panel) 88%,transparent); -webkit-backdrop-filter:saturate(180%) blur(24px); backdrop-filter:saturate(180%) blur(24px);
   box-shadow:0 0 0 .5px var(--line), 0 10px 28px rgba(0,0,0,.28);}
 .find-bar .fb-input{flex:1; min-width:0; box-sizing:border-box; padding:4px 8px; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px;}
@@ -1389,8 +1392,10 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 .fp-skipnote{color:var(--sub);}
 .fp-grid-wrap{overflow:auto; max-height:46vh; border:.5px solid var(--line); border-radius:10px;}
 .fp-grid{display:grid; grid-template-columns:repeat(var(--n,4),minmax(210px,1fr));}
-.fp-col{min-width:0; border-left:.5px solid var(--line);}
-.fp-col:first-child{border-left:0;}
+.fp-sep{border-left:.5px solid var(--line);}
+.fp-cell{display:flex; min-width:0; border-bottom:.5px solid transparent;}
+.fp-cell > .fp-piece{flex:1 1 auto; min-width:0;}
+.fp-piece.fp-none{display:flex; align-items:center; color:var(--sub); border-style:dotted; font-size:.74rem; opacity:.6;}
 .fp-col-head{position:sticky; top:0; z-index:2; padding:8px 10px; background:var(--panel); border-top:3px solid var(--line); border-bottom:.5px solid var(--line); font-size:.84rem; font-weight:600;}
 .fp-col-head small{display:block; font-weight:400; font-size:.74rem; color:var(--sub);}
 .fp-piece{margin:8px; padding:7px 10px; border:.5px solid var(--line); border-radius:8px; font-size:.84rem; line-height:1.5;}
@@ -1434,6 +1439,9 @@ html .wel-fold>summary{padding:8px 12px; font-size:.84rem;}
 .as-cnt.diff{color:var(--cm-warn); font-weight:700;}
 .as-split .as-res{color:var(--cm-ok); font-weight:600;}
 .as-mismatch .as-res{color:var(--cm-warn);}
+.as-skipped .as-res{color:var(--sub);}
+.as-skipbtn{margin-left:6px; padding:2px 10px; font:inherit; font-size:.78rem; color:var(--ink); background:transparent; border:.5px solid var(--line); border-radius:999px; cursor:pointer;}
+.as-skipbtn:hover{border-color:var(--ink);}
 .as-short .as-res,.as-none .as-res{color:var(--sub);}
 .as-roomy .as-res{color:var(--sub);}
 .as-roomy td{opacity:.55;}
@@ -1659,6 +1667,11 @@ kbd{background:var(--panel); border:1px solid var(--line); border-bottom-width:2
       <label class="field"><span>장</span><select id="ccChap"></select></label>
       <div class="field"><span>절</span><select id="ccFrom" title="시작 절"></select><select id="ccTo" title="끝 절"></select></div>
     </div>
+    <div class="copy-ref db-only" id="ctRefRow">
+      <span class="copy-ref-label">성경 이름</span>
+      <input type="text" id="ccRefName" class="copy-ref-input" readonly spellcheck="false" title="성경 이름과 고른 범위의 첫 장:절을 따로 복사해요">
+      <button type="button" class="btn" id="ccRefCopy" title="성경 이름과 첫 장:절을 클립보드로 복사해요">이름 복사</button>
+    </div>
     <textarea id="copyText" class="copy-text" spellcheck="false"></textarea>
     <div class="copy-actions">
       <button type="button" class="btn primary" id="copyTextBtn" title="아래 글을 클립보드로 복사해요">클립보드로 복사</button>
@@ -1835,7 +1848,7 @@ kbd{background:var(--panel); border:1px solid var(--line); border-bottom-width:2
         </div>
       </div>
     </details>
-    <button type="button" class="btn quiet slide-only" id="findBtn" aria-expanded="false" title="원고에서 글자를 찾아요 (Ctrl/⌘+Shift+F)"><svg class="ic ic-search" aria-hidden="true"><use href="#i-search"/></svg>찾기</button>
+    <button type="button" class="btn quiet slide-only" id="findBtn" aria-expanded="false" title="원고에서 글자를 찾아요 (Ctrl/⌘+F)"><svg class="ic ic-search" aria-hidden="true"><use href="#i-search"/></svg>찾기</button>
     <button type="button" class="btn quiet lt-chip" id="ltChip" data-state="check" title="눌러서 번역 서버 연결을 다시 확인"><i></i><span>번역 서버 확인 중</span></button>
     <div class="head-actions">
       <span class="btn quiet danger" id="saveWarn" hidden title="브라우저 저장소를 쓸 수 없어요. 백업·복구에서 파일로 저장해 두세요"><svg class="ic ic-warn" aria-hidden="true"><use href="#i-warn"/></svg>자동 저장 안 됨</span>
@@ -1891,7 +1904,7 @@ kbd{background:var(--panel); border:1px solid var(--line); border-bottom-width:2
   <span data-en="&lt;kbd&gt;Ctrl&lt;/kbd&gt;/&lt;kbd&gt;⌘&lt;/kbd&gt;+click to pick several pieces → &lt;kbd&gt;Delete&lt;/kbd&gt; to delete"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+클릭 여러 조각 선택 → <kbd>Delete</kbd> 삭제</span>
   <span data-en="&lt;kbd&gt;Ctrl&lt;/kbd&gt;/&lt;kbd&gt;⌘&lt;/kbd&gt;+&lt;kbd&gt;+&lt;/kbd&gt;/&lt;kbd&gt;−&lt;/kbd&gt; Zoom in / out"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>+</kbd>/<kbd>−</kbd> 화면 확대·축소</span>
   <span data-en="Slides only (&lt;kbd&gt;Esc&lt;/kbd&gt; to return) · &lt;kbd&gt;←&lt;/kbd&gt;&lt;kbd&gt;→&lt;/kbd&gt; next / previous slide">슬라이드만 보기 (<kbd>Esc</kbd>로 돌아오기) · <kbd>←</kbd><kbd>→</kbd> 슬라이드 넘기기</span>
-  <span data-en="&lt;kbd&gt;Ctrl&lt;/kbd&gt;/&lt;kbd&gt;⌘&lt;/kbd&gt;+&lt;kbd&gt;Shift&lt;/kbd&gt;+&lt;kbd&gt;F&lt;/kbd&gt; Find in script · &lt;kbd&gt;Enter&lt;/kbd&gt; next · &lt;kbd&gt;Shift&lt;/kbd&gt;+&lt;kbd&gt;Enter&lt;/kbd&gt; previous"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> 원고 찾기 · <kbd>Enter</kbd> 다음 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 이전</span>
+  <span data-en="&lt;kbd&gt;Ctrl&lt;/kbd&gt;/&lt;kbd&gt;⌘&lt;/kbd&gt;+&lt;kbd&gt;F&lt;/kbd&gt; Find in script · &lt;kbd&gt;Enter&lt;/kbd&gt; next · &lt;kbd&gt;Shift&lt;/kbd&gt;+&lt;kbd&gt;Enter&lt;/kbd&gt; previous"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>F</kbd> 원고 찾기 · <kbd>Enter</kbd> 다음 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 이전</span>
   <span data-en="&lt;kbd&gt;Ctrl&lt;/kbd&gt;/&lt;kbd&gt;⌘&lt;/kbd&gt;+&lt;kbd&gt;G&lt;/kbd&gt; Go to slide number"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>G</kbd> 슬라이드 번호로 이동</span>
 </div>
   <button type="button" class="tips-more" id="tipsMoreBtn" aria-expanded="false" title="모든 사용 팁 보기"><svg class="ic ic-info" aria-hidden="true"><use href="#i-info"/></svg>툴팁</button>
@@ -1950,5 +1963,7 @@ kbd{background:var(--panel); border:1px solid var(--line); border-bottom-width:2
 <script defer src="js/ui.js?v=22dc5425"></script>
 <script defer src="js/17-translate.js"></script>
 <script defer src="js/18-copy-menu.js"></script>
+<script defer src="js/19-copy-window.js"></script>
+<script defer src="js/20-copy-gutter.js"></script>
 </body>
 </html>

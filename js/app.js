@@ -1214,32 +1214,95 @@ function scriptCounts(str) {
   }
   return { hg, han, kana, lat, oth };
 }
-// 알파벳 줄이 이 칸(en/id) 언어인지: 대표 낱말로 가림. true = 남김
-function latinFits(code, str) {
-  const stripped = str.replace(QUOTED, " ");
-  const src = (stripped.match(/[A-Za-z]+/g) || []).length >= 4 ? stripped : str;
-  const ws = src.toLowerCase().match(/[a-zà-ÿ]+/g) || [];
+// 짧은 줄(낱말 1~2개)까지 영어·인니를 가리기 위한 대표 낱말 보강(자주 나오는 교회 낱말). 영어에도 인니에도 쓰이는 낱말(amen 등)은 넣지 않음
+const EN_HINT = new Set("lord god jesus christ spirit holy praise thank thanks grace love faith hope peace prayer pray father heaven gospel church brother sister pastor blessed bless glory hallelujah worship savior salvation sin forgive mercy truth life word people world king cross blood".split(" "));
+const ID_HINT = new Set("tuhan allah yesus kristus roh kudus puji terima kasih anugerah iman harapan damai doa bapa surga injil gereja saudara saudari gembala diberkati berkat kemuliaan haleluya amin sembah juruselamat keselamatan dosa ampun kasihilah kebenaran hidup firman umat dunia raja salib darah segala bagi syukur muliakan pujilah selamat".split(" "));
+function wordHits(ws) { // 낱말 목록에서 영어·인니 대표 낱말이 각각 몇 개인지
   let en = 0, id = 0;
-  ws.forEach(w => { if (EN_STOP.has(w)) en++; if (ID_STOP.has(w)) id++; });
-  const own = code === "en" ? en : id, other = code === "en" ? id : en;
-  if (ws.length >= 3 && other > own) return false;   // 반대쪽 언어 낱말이 더 많음
-  if (ws.length >= 7 && own === 0) return false;      // 긴 줄인데 이 칸 언어 낱말이 하나도 없음(다른 언어)
+  ws.forEach(w => { if (EN_STOP.has(w) || EN_HINT.has(w)) en++; if (ID_STOP.has(w) || ID_HINT.has(w)) id++; });
+  return { en, id };
+}
+// 알파벳 줄이 이 칸(en/id) 언어인지: 대표 낱말로 가림. true = 남김
+//  - 영어·인니 칸에서는 "따옴표 안의 영어 글"도 그 줄의 일부로 본다(따옴표로 통째 감싼 영어 문장이 지워지지 않게). 괄호 안만 뺀다.
+//  - 짧은 줄(낱말 1~2개)도 가림: 반대 언어 낱말만 있고 이 칸 언어 낱말이 하나도 없으면 뺌(영어 칸의 "Terima kasih", 인니 칸의 "Thank you" 등)
+function latinFits(code, str) {
+  const ws = str.toLowerCase().match(/[a-zà-ÿ]+/g) || [];
+  const h = wordHits(ws), own = code === "en" ? h.en : h.id, other = code === "en" ? h.id : h.en;
+  if (ws.length >= 3 && other > own) return false;     // 반대쪽 언어 낱말이 더 많음
+  if (ws.length < 3 && other > 0 && own === 0) return false; // 짧은 줄: 반대 언어 낱말만 있음
+  if (ws.length >= 7 && own === 0) return false;       // 긴 줄인데 이 칸 언어 낱말이 하나도 없음(다른 언어)
   return true;
+}
+// 영어·인니 칸에서 줄의 언어를 가릴 글: 괄호 안은 빼고, 따옴표 안은 알파벳이 있으면 그대로 둔다(알파벳이 없는 따옴표 안 한글·한자는 뺌)
+function latinBody(str) {
+  return str.replace(/\([^)]*\)|（[^）]*）/g, " ").replace(QUOTED, q => /[A-Za-z]/.test(q) ? q : " ");
 }
 // 이 줄을 code 칸에 남길까? (true = 남김, false = 다른 언어 줄로 보고 뺌)
 function lineFits(code, str) {
-  let c = scriptCounts(str.replace(QUOTED, " "));
+  const latinCol = code === "en" || code === "id";
+  const body = latinCol ? latinBody(str) : str.replace(QUOTED, " ");
+  let c = scriptCounts(body);
   if (c.hg + c.han + c.kana + c.oth < 3 && c.lat < 12) c = scriptCounts(str); // 인용·괄호를 빼니 글이 안 남으면 통째로 봄
   const nonLat = c.hg + c.han + c.kana + c.oth;
   if ((code === "ko" || code === "zh") && !nonLat && c.lat >= 4) return false; // 한국어·중국어 칸에 알파벳 낱말뿐인 줄(Amen, John 3:16 등)
   if (code === "zh" && c.hg && !c.han) return false;                             // 중국어 칸에 한글뿐인 줄(아멘 등)
-  if ((code === "en" || code === "id") && nonLat && c.lat < 3) return false;    // 영어·인니 칸에 한글·한자 글자뿐인 짧은 줄(아멘 등)
-  if (nonLat < 3 && c.lat < 12) return true;           // 너무 짧거나 글자가 거의 없는 줄: 판단하지 않음
+  if (latinCol && nonLat && c.lat < 3) return false;                             // 영어·인니 칸에 한글·한자 글자뿐인 짧은 줄(아멘 등)
+  if (latinCol && nonLat && c.lat < 12 && nonLat * DENSE >= c.lat * 0.5) return false; // 짧은 줄에 한글·한자가 섞여 남은 것("Amen 아멘" 같은 몇 단어짜리)
+  if (nonLat < 3 && c.lat < 12) return latinCol && c.lat >= 3 ? latinFits(code, body.trim() ? body : str) : true; // 너무 짧은 줄: 한글·한자는 판단하지 않고, 알파벳 낱말은 대표 낱말로만 가림
   const total = nonLat * DENSE + c.lat;
   if (code === "ko") return c.hg >= 2 && c.hg * DENSE >= total * 0.5;
   if (code === "zh") return c.han >= 3 && c.han > c.hg && c.kana <= c.han * 0.3 && c.han * DENSE >= total * 0.5;
   if (c.lat * 1 < total * 0.5) return false;           // 영어·인니 칸: 알파벳이 절반도 안 되는 줄(한글·한자·가나·그 밖의 문자 위주)
-  return latinFits(code, str);
+  return latinFits(code, body.trim() && /[A-Za-z]{2}/.test(body) ? body : str);
+}
+// ---- [섞인 언어 자동 삭제] 1단계: 한 조각 안의 "언어 구역" 나누기 ----
+// 한 조각에는 1~4개 언어가 들어 있고, 언어끼리 줄 단위로 덩어리져 있다(한국어 줄들 → 영어 줄들 → 중국어 줄들…, 서로 번갈아 섞이지 않음).
+// 그래서 줄을 하나씩 따로 판단하지 않고, 먼저 줄마다 글자 종류로 언어를 매긴 뒤 같은 언어끼리 이어진 줄을 하나의 구역으로 묶고, 구역 단위로 그 칸 언어인지 가린다.
+//  - 글자 종류가 뚜렷한 줄(한글·한자·알파벳)로 구역 뼈대를 만들고, 판단할 근거가 없는 줄(숫자·기호·아주 짧은 줄)은 앞 구역에 붙인다(앞이 없으면 뒤 구역)
+//  - 알파벳 줄은 영어/인니를 대표 낱말로 줄마다 매기되, 근거가 약한 줄이 같은 언어 줄들 사이에 끼어 있으면 그 이웃을 따라간다(구역 안에 한 줄만 다른 언어로 튀지 않게)
+//  - 근거가 없는 알파벳 줄(Amen, 이름 등)은 앞뒤 구역을 따라가고, 구역이 하나도 안 정해지면 영어·인니 칸에서는 남긴다
+//  2단계(한 줄 안에서 문장마다 언어가 다른 경우)는 아직 하지 않는다.
+function lineScript(str) { // 한 줄의 글자 종류: ko · zh · lat · oth(일본어·그 밖의 문자) · null(근거 없음)
+  let c = scriptCounts(str.replace(QUOTED, " "));
+  if (c.hg + c.han + c.kana + c.oth < 3 && c.lat < 12) c = scriptCounts(str); // 인용·괄호를 빼니 글이 안 남으면 통째로 봄
+  const D = DENSE, sc = { ko: c.hg >= 2 ? c.hg * D : 0, zh: c.han >= 3 && c.han > c.hg ? c.han * D : 0, ja: c.kana >= 3 ? c.kana * D : 0, oth: c.oth >= 3 ? c.oth * D : 0, lat: c.lat >= 4 ? c.lat : 0 };
+  let best = null, bv = 0; Object.keys(sc).forEach(k => { if (sc[k] > bv) { bv = sc[k]; best = k; } });
+  if (!best) return null;
+  if (best === "zh" && c.kana > c.han * 0.3) return "oth"; // 가나가 많으면 일본어
+  return best === "ja" ? "oth" : best;
+}
+function zoneKeep(code, lines) { // lines = 한 조각의 줄들 → 줄마다 남길까(true)/뺄까(false). 빈 줄은 항상 true
+  const n = lines.length, lab = new Array(n).fill(null), margin = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    const t = lines[i].trim(); if (!t) continue;
+    const s = lineScript(t); if (!s) continue;
+    if (s === "lat") {
+      const ws = latinBody(t).toLowerCase().match(/[a-zà-ÿ]+/g) || [], h = wordHits(ws);
+      lab[i] = h.en > h.id ? "en" : h.id > h.en ? "id" : "lat"; margin[i] = Math.abs(h.en - h.id);
+    } else lab[i] = s;
+  }
+  const idx = []; for (let i = 0; i < n; i++) if (lab[i]) idx.push(i); // 근거 있는 줄만(빈 줄·근거 없는 줄 제외)
+  idx.forEach((i, k) => { // 근거가 약한 영어/인니 줄이 같은 언어 줄들 사이에 끼어 있으면 이웃을 따름
+    const p = lab[idx[k - 1]], q = lab[idx[k + 1]];
+    if ((lab[i] === "en" || lab[i] === "id") && margin[i] <= 1 && p && p === q && (p === "en" || p === "id") && p !== lab[i]) lab[i] = p;
+  });
+  const known = l => l === "en" || l === "id";
+  for (let k = 0; k < idx.length; k++) { // 근거가 없는 알파벳 줄(lat)은 바로 앞 줄이 영어/인니면 그 줄을 따름(앞으로 훑기)
+    const i = idx[k]; if (lab[i] === "lat" && k > 0 && known(lab[idx[k - 1]])) lab[i] = lab[idx[k - 1]];
+  }
+  for (let k = idx.length - 1; k >= 0; k--) { // 맨 앞쪽에 남은 것은 바로 뒤 줄을 따름(뒤로 훑기)
+    const i = idx[k]; if (lab[i] === "lat" && k + 1 < idx.length && known(lab[idx[k + 1]])) lab[i] = lab[idx[k + 1]];
+  }
+  const keep = new Array(n).fill(true), first = idx.length ? lab[idx[0]] : null; let last = null;
+  for (let i = 0; i < n; i++) { // 근거 없는 줄·빈 줄은 앞 구역을 따라감(앞이 없으면 첫 구역)
+    const t = lines[i].trim(); if (!t) { keep[i] = true; continue; }
+    const l = lab[i] || last || first; if (lab[i]) last = lab[i];
+    if (!l) { keep[i] = true; continue; }                       // 조각 전체가 근거 없는 줄(숫자 등)뿐이면 판단하지 않음
+    if (l === "oth") keep[i] = false;                           // 일본어·그 밖의 문자 구역은 어느 칸에서도 뺌
+    else if (l === "lat") keep[i] = code === "en" || code === "id"; // 영어/인니 구분이 안 되는 알파벳 구역: 영어·인니 칸에는 남김
+    else keep[i] = l === code;
+  }
+  return keep;
 }
 // [섞인 언어 자동 삭제] 버튼 (js/20-menus.js가 부름): 지금 원고의 각 언어 칸에서 그 칸 언어가 아닌 줄(원문 등)을 뺀다.
 //  - 붙여넣을 때 자동으로 하지 않고, 이 기능을 눌렀을 때만 한다. 줄 단위로 가려서, 조각 안에 섞여 있던 줄만 빼고 나머지는 그대로 둔다
@@ -1262,11 +1325,12 @@ function planFilterOtherLanguages() {
       if (p.ref) { p.lines = raw.split("\n").map(t => ({ text: t, drop: false })); return; } // 성경 조각은 건드리지 않음(보여 주기만)
       if (!NON_BLANK.test(raw)) { p.blank = true; return; }
       const out = []; let bd = 0;
-      raw.split("\n").forEach(line => {
+      const rawLines = raw.split("\n"), keepLine = zoneKeep(code, rawLines); // 1단계: 조각 안을 언어 구역으로 나눠 구역 단위로 판단
+      rawLines.forEach((line, li) => {
         const t = line.trim();
         if (!t) { out.push(""); p.lines.push({ text: "", drop: false }); return; }
         total++;
-        if (lineFits(code, t)) { kept++; out.push(line); p.lines.push({ text: line, drop: false }); }
+        if (keepLine[li]) { kept++; out.push(line); p.lines.push({ text: line, drop: false }); }
         else { bd++; dropped++; p.lines.push({ text: line, drop: true }); }
       });
       if (bd) p.text = out.join("\n").replace(/\n{3,}/g, "\n\n").replace(/^\n+|\n+$/g, "");
@@ -1378,6 +1442,11 @@ function autoSplitLongSlides() {
   if (typeof window.openAutoSplitDialog === "function") window.openAutoSplitDialog(ctx);
   else ctx.run(new Set(ctx.langs.map(l => l.code)), 2); // 창을 못 쓰면 예전처럼 글이 있는 모든 언어로 바로 나눔
 }
+// [직접 맞춰 둔 슬라이드 건너뛰기] 언어 구조상 문장 수가 어쩔 수 없이 다른 슬라이드를 사용자가 직접 맞춘 뒤 "건너뛰고 계속"으로 표시해 두면,
+//  다음부터는 거기서 멈추지 않고 그 슬라이드는 그대로 둔 채 뒤 슬라이드를 계속 나눈다. 번호는 나누면 밀리므로 슬라이드의 글(언어별 조각)을 열쇠로 기억한다.
+//  - 그 슬라이드의 글을 고치면 열쇠가 달라져 표시가 풀린다(다시 멈춤). 이 페이지를 열어 둔 동안만 기억한다(원고·저장 데이터에는 영향 없음).
+const autoSplitSkipSigs = new Set();
+function autoSplitSig(per) { return Object.keys(per).sort().map(c => c + "\u0001" + per[c].join("")).join("\u0002"); }
 function prepareAutoSplit() { // 창에 넘길 정보 { rows(글자가 넘치는 슬라이드), langs(그 슬라이드들에 글이 있는 언어), analyze(sel), run(sel) } — 지금 나눌 수 없으면 알림만 띄우고 null
   if (appMode !== "slide") return null;
   syncSlides(); recomputeAllFits(true); // 왼쪽 글과 글자 크기 계산을 먼저 최신으로(끝까지)
@@ -1395,16 +1464,21 @@ function prepareAutoSplit() { // 창에 넘길 정보 { rows(글자가 넘치는
     });
     const customPt = parseInt(b._row.dataset.tpt, 10), basePt = customPt > 0 ? customPt : getFontSizeInputValue(); // 이 슬라이드의 기준 글자 크기(개별 크기가 있으면 그것)
     const fitPt = shrunk ? Math.max(14, Math.round(basePt * sc)) : basePt; // 안 넘치게 줄이면 되는 크기(안 넘치면 그대로)
-    if (Object.keys(per).length) rows.push({ num: i + 1, by: r.by, per, shrunk, scale: shrunk ? sc : 1, basePt, fitPt });
+    if (Object.keys(per).length) rows.push({ num: i + 1, by: r.by, per, sig: autoSplitSig(per), shrunk, scale: shrunk ? sc : 1, basePt, fitPt });
   });
   const shrunkRows = rows.filter(t => t.shrunk);
   if (!shrunkRows.length) { showToast("글자가 넘치는 슬라이드가 없어요."); return null; }
   const langs = LANGS.filter(({ code }) => shrunkRows.some(t => t.per[code])).map(({ code, label }) => ({ code, label, mode: langMode(code) })); // mode: on(슬라이드에 올림) · paren(( ) 복사) · hid(제외)
-  return { rows, langs, shrunkCount: shrunkRows.length, roomyCount: rows.length - shrunkRows.length, analyze: (sel, per, stop) => analyzeAutoSplit(rows, sel, per, stop), run: (sel, per, stop) => runAutoSplit(rows, sel, per, stop) };
+  return { rows, langs, shrunkCount: shrunkRows.length, roomyCount: rows.length - shrunkRows.length, skipSigs: autoSplitSkipSigs, analyze: (sel, per, stop) => analyzeAutoSplit(rows, sel, per, stop), run: (sel, per, stop) => runAutoSplit(rows, sel, per, stop) };
 }
 function analyzeAutoSplit(rows, sel, per, stop) { // stop = true 이면 문장 수가 다른 슬라이드(mismatch)를 처음 만난 곳에서 멈추고, 그 뒤 슬라이드는 state: wait(대기)로 둔다 — 고친 뒤 다시 누르면 이어서 나뉨
   let halted = false;
-  return analyzeOne(rows, sel, per).map(r => { if (halted && r.state === "split") return { ...r, state: "wait" }; if (stop && r.state === "mismatch") halted = true; return r; });
+  return analyzeOne(rows, sel, per).map(r => {
+    if (r.state === "mismatch" && autoSplitSkipSigs.has(r.row.sig)) return { ...r, state: "skipped" }; // 직접 맞춰 두고 건너뛰기로 표시한 슬라이드: 안 멈추고 그대로 둠
+    if (halted && r.state === "split") return { ...r, state: "wait" };
+    if (stop && r.state === "mismatch") halted = true;
+    return r;
+  });
 }
 function analyzeOne(rows, sel, per) { // // per = 한 슬라이드에 넣을 문장 수(2 = 기본, 1 = 문장 하나씩) // 계획만 세운다(원고는 안 건드림). 슬라이드마다 state: roomy(널널해서 그대로) · split(나눔) · mismatch(고른 언어끼리 문장 수가 달라 건너뜀) · short(2문장 이하) · none(고른 언어에 글이 없음)
   return rows.map(t => {
@@ -1419,17 +1493,19 @@ function analyzeOne(rows, sel, per) { // // per = 한 슬라이드에 넣을 문
 }
 function runAutoSplit(rows, sel, per, stop) { // sel = 나눌 언어 코드 Set, per = 한 슬라이드에 넣을 문장 수(1이면 문장 하나씩)
   // ① 계획
-  const jobs = [], mismatch = [], short = [];
+  const jobs = [], mismatch = [], short = [], skipped = [];
   let haltedAt = 0, waiting = 0;
   analyzeAutoSplit(rows, sel, per, stop).forEach(r => {
     if (r.state === "wait") { waiting++; return; }
+    if (r.state === "skipped") { skipped.push(r.row.num); return; }
     if (r.state === "mismatch" && stop && !haltedAt) haltedAt = r.row.num;
     if (r.state === "mismatch") { mismatch.push(r.row.num); try { console.info("[슬라이드 자동 나눔] " + r.row.num + "번: 고른 언어끼리 문장 수가 달라 건너뜀", Object.fromEntries(Object.keys(r.row.per).map(c => [c, r.row.per[c].length]))); } catch (e) { /* 무시 */ } }
     else if (r.state === "short") short.push(r.row.num);
     else if (r.state === "split") { const per = {}; r.have.forEach(c => { per[c] = r.row.per[c]; }); jobs.push({ num: r.row.num, by: r.row.by, per, plan: r.plan }); } // 고르지 않은 언어는 per에 없음 → 글은 그대로, 빈 조각만 끼움
   });
   const list = a => a.slice(0, 8).join(", ") + (a.length > 8 ? "…" : "");
-  const skipTxt = haltedAt ? " " + haltedAt + "번 슬라이드에서 언어마다 문장 수가 달라 멈췄어요(뒤 " + waiting + "장 대기). 그 슬라이드를 고친 뒤 다시 누르면 이어서 나눠요." : (mismatch.length ? " 언어마다 문장 수가 달라 건너뛴 슬라이드: " + list(mismatch) + "." : "");
+  const manTxt = skipped.length ? " 직접 맞춰 둔 슬라이드는 건너뛰었어요: " + list(skipped) + "." : "";
+  const skipTxt = manTxt + (haltedAt ? " " + haltedAt + "번 슬라이드에서 언어마다 문장 수가 달라 멈췄어요(뒤 " + waiting + "장 대기). 그 슬라이드를 고친 뒤 다시 누르거나, 창에서 \"건너뛰고 계속\"을 누르면 이어서 나눠요." : (mismatch.length ? " 언어마다 문장 수가 달라 건너뛴 슬라이드: " + list(mismatch) + "." : ""));
   if (!jobs.length) { showToast((haltedAt ? "" : "나눌 수 있는 슬라이드가 없어요.") + skipTxt, true, 6500); return; }
 
   // ②-0 안전 점검: 나누기는 줄(조각)만 바꾸고 글자는 절대 지우지 않는다. 계획대로 이어 붙인 글이 원래 글과 공백 빼고 똑같지 않으면 아무것도 바꾸지 않고 멈춘다.
@@ -2527,6 +2603,26 @@ function makeSortable(container, itemSel, horizontal, onCommit) {
 }
 // 성경 DB 모드도 슬라이드 만들기 모드와 같은 언어 순서·설정을 그대로 씀(고정하지 않음).
 function lockDbLangOrder() { applyLangLayout(); }
+
+// 성경 DB 모드의 언어·순서 설정은 슬라이드 만들기와 따로 기억해요(처음 기본값: English → 한국어 → 中文 → Indonesia, 모두 슬라이드에 넣음).
+// 예전에는 두 모드가 같은 값을 같이 쓰면서 저장은 슬라이드 쪽에만 해서, DB 모드에서 바꾼 뒤 새로고침하면 되돌아갔어요.
+const DB_LANG_KEY = "subtitleTool_dbLang_v1", DB_LANG_DEFAULT = ["en", "ko", "zh", "id"];
+let slideLangSnap = null; // DB 모드에 들어가기 전 슬라이드 만들기의 언어 설정(나올 때 복원)
+function dbLangWrite() {
+  if (appMode !== "db") return;
+  try { localStorage.setItem(DB_LANG_KEY, JSON.stringify({ order: [...langOrder], hidden: [...hiddenSet], paren: [...parenSet] })); } catch (e) { /* 못 남겨도 이번 화면에서는 적용됨 */ }
+}
+function dbLangApply() { // 저장해 둔 DB 모드 언어 설정(없으면 기본값)을 지금 값으로
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(DB_LANG_KEY)); } catch (e) { /* 저장값이 없으면 기본값 */ }
+  const ok = c => !!LANG_META[c];
+  const order = o && Array.isArray(o.order) ? o.order.filter(ok) : DB_LANG_DEFAULT;
+  langOrder = [...new Set([...order, ...DB_LANG_DEFAULT, ...LANGS.map(l => l.code)])];
+  hiddenSet = new Set(o && Array.isArray(o.hidden) ? o.hidden.filter(ok) : []);
+  parenSet = new Set(o && Array.isArray(o.paren) ? o.paren.filter(ok) : []);
+  hiddenSet.forEach(c => parenSet.delete(c));
+  if (!LANGS.some(l => !hiddenSet.has(l.code) && !parenSet.has(l.code))) { hiddenSet = new Set(); parenSet = new Set(); } // 슬라이드에 들어가는 언어가 하나도 없는 값은 무시
+}
 function commitOrder(newCodes) {
   // newCodes에 없는 언어(칩에 안 보이는 제외 언어)는 원래 자리를 그대로 지킨다
   const set = new Set(newCodes);
@@ -2632,6 +2728,7 @@ function applyLangLayout() {
   syncComposeChips();
   recomputeAllFits();
   refreshInfoSoon();
+  dbLangWrite(); // 성경 DB 모드에서 바꾼 언어·순서는 바로 기억(새로고침해도 그대로)
   saveStateDebounced();
 }
 
@@ -3487,7 +3584,7 @@ function pushBackup(st, why, force) {
 }
 function saveStateNow() {
   if (isRestoring || !stateReady) return;
-  if (appMode === "db") { saveDbNow(); return; } // DB 모드의 글은 슬라이드 저장값(STATE_KEY)에 절대 섞이지 않음
+  if (appMode === "db") { dbLangWrite(); saveDbNow(); return; } // DB 모드의 글은 슬라이드 저장값(STATE_KEY)에 절대 섞이지 않음
   try {
     const st = serializeState();
     const oldRaw = textCount(st) === 0 ? localStorage.getItem(STATE_KEY) : null; // 이전 저장값은 "글을 전부 비우는 저장"일 때만 필요(매번 큰 글을 읽지 않음)
@@ -4927,15 +5024,18 @@ function setMode(m) {
     if (!window.BibleDB) { showToast("bibleDB 폴더를 찾지 못해 DB 모드를 열 수 없어요. PPTgenerator.html과 같은 위치에 bibleDB 폴더를 두세요.", true); return; }
     dbSlideSnap = { opts: slideOpts, map: columnsToMap(), refs: readOwnRefs() };
     slideAlignSnap = defaultAlign;
+    slideLangSnap = { order: [...langOrder], hidden: new Set(hiddenSet), paren: new Set(parenSet) };
     appMode = "db"; dbRoot.dataset.mode = "db"; slideOpts = [];
     setDefaultAlign(dbAlign); // 성경 DB 모드 기본 정렬 = 오른쪽
-    lockDbLangOrder(true);    // 슬라이드 만들기와 같은 언어 순서·설정을 그대로 씀
+    dbLangApply();            // 성경 DB 모드 자기만의 언어 순서·설정(기본: 영어·한국어·중국어·인니어)
+    lockDbLangOrder(true);
     dbGo(dbLoadSel()).then(() => restoreView(viewSnap.db));
     dbGuideFirstTime();
   } else {
     dbSeq++; dbCur = null; appMode = "slide"; dbRoot.dataset.mode = "slide"; dbRefSrc = null; setRefTags("");
     const sn = dbSlideSnap || { opts: [], map: {} };
-    lockDbLangOrder(false);   // 슬라이드 만들기의 언어 순서로 되돌림
+    if (slideLangSnap) { langOrder = slideLangSnap.order; hiddenSet = slideLangSnap.hidden; parenSet = slideLangSnap.paren; } // 슬라이드 만들기의 언어 설정으로 되돌림
+    lockDbLangOrder(false);
     slideOpts = sn.opts; setDefaultAlign(slideAlignSnap); fillColumns(sn.map); applyOwnRefs(sn.refs || {}); refreshInfo();
     restoreView(viewSnap.slide);
   }
@@ -5118,8 +5218,32 @@ function ccFill(sel) { // 내용 있는 절만 항목으로 (한 절이 여러 �
   sel.textContent = "";
   ccItems.forEach((x, i) => { const o = document.createElement("option"); o.value = String(i); o.textContent = x.label; sel.appendChild(o); });
 }
+const ccRefName = document.getElementById("ccRefName");
+function ccNameText() { // 맨 위 칸에 넣을 성경 이름 + 고른 범위의 첫 장:절. 화면에 보이는 언어 순서대로 "요한복음 約翰福音 John … 3:16"
+  if (!window.BibleDB || !ccBook.value) return "";
+  const b = BibleDB.book(ccBook.value); if (!b) return "";
+  const idx = (+b.no > 0 ? +b.no : BibleDB.books.indexOf(b) + 1) - 1;
+  const name = bibleNameList(b, idx).join(" ");
+  // 시작 절(범위 중 앞쪽). 절을 아직 불러오는 중이면 이름만
+  const a = ccFrom.value === "" ? -1 : Math.min(+ccFrom.value, ccTo.value === "" ? +ccFrom.value : +ccTo.value), first = ccLoaded && a >= 0 ? ccItems[a] : null;
+  return first ? name + " " + first.ch + ":" + first.v : name;
+}
+document.getElementById("ccRefCopy").addEventListener("click", () => {
+  if (!ccRefName.value.trim()) { showToast("복사할 성경 이름이 없어요.", true); return; }
+  copyToClipboard(ccRefName.value, "성경 이름과 장·절을 복사했어요.");
+});
+let ccMeasure = null;
+function ccFitRef() { // 성경 이름 칸 너비를 글자 길이에 맞춤([이름 복사] 버튼이 글 바로 옆에 붙도록)
+  try {
+    const cs = getComputedStyle(ccRefName), c = ccMeasure || (ccMeasure = document.createElement("canvas").getContext("2d"));
+    c.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    const w = c.measureText(ccRefName.value || ccRefName.placeholder || "").width;
+    ccRefName.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4) + "px";
+  } catch (e) { /* 못 재면 기본 너비 */ }
+}
 function ccRefresh() {
   macSyncs.forEach(f => f());
+  ccRefName.value = ccNameText(); ccFitRef();
   const sub = document.getElementById("ctSub");
   if (!ccLoaded) { sub.textContent = "불러오는 중..."; return; }
   if (!ccItems.length) { copyText.value = ""; sub.textContent = "이 장에는 아직 복사할 내용이 없어요. 다른 장을 골라 주세요."; return; }
@@ -5127,7 +5251,7 @@ function ccRefresh() {
   const res = ctPickText(new Set(picks.map(x => dcKey(x.en, x.ch, x.v, x.i))));
   copyText.value = res.text;
   const bk = BibleDB.book(ccBook.value), nm = bkName(bk) || ccBook.value;
-  sub.textContent = nm + " " + ccChap.value + "장 · " + res.n + "페이지의 글을 모았어요. 문단마다 구절 이름과 언어별 글이 나와요. 필요하면 고친 뒤 [복사]를 눌러 주세요.";
+  sub.textContent = nm + " " + ccChap.value + "장 · " + res.n + "페이지의 글을 모았어요. 문단마다 언어별 글만 나와요(성경 이름은 맨 위 칸에서 따로 복사). 필요하면 고친 뒤 [복사]를 눌러 주세요.";
 }
 async function ccLoad(wantV, wantEnd) { // wantV~wantEnd: 처음 골라 둘 절 범위(없으면 그 장의 첫 절 하나). 한 절만 골라져 있다가 끝 절을 바꾸면 범위가 늘어남
   const my = ++ccSeq, en = ccBook.value, ch = +ccChap.value || 1;
@@ -5190,7 +5314,6 @@ function ctPickText(sel) {
   items.forEach(x => {
     const ck = x.en + "|" + x.ch; if (!cache.has(ck)) cache.set(ck, new Map(dbChapterEntries(x.en, x.ch)));
     const pages = cache.get(ck).get(x.v), p = pages && pages[x.i]; if (!p) return;
-    const vEnd = pages[0] && pages[0].ChnVerseEnd > x.v ? pages[0].ChnVerseEnd : 0; // 여러 절을 묶은 중국어 구간이면 "16-18"처럼
     const lines = [];
     orderedLangs().forEach(({ code }) => {
       if (hiddenSet.has(code)) return; // "제외"한 언어는 복사에서도 뺌
@@ -5198,7 +5321,7 @@ function ctPickText(sel) {
       lines.push(parenSet.has(code) ? "(" + t + ")" : t);
     });
     if (!lines.length) return;
-    paras.push(dbRefText({ en: x.en, ch: x.ch, v: x.v, vEnd }) + "\n" + lines.join("\n"));
+    paras.push(lines.join("\n")); // 문단 맨 앞의 성경 이름·장절은 넣지 않음(성경 이름은 창 맨 위 칸에 따로)
     verses.add(x.en + "|" + x.ch + "|" + x.v);
   });
   return { text: paras.join("\n\n"), n: paras.length, verses: verses.size };
