@@ -2736,8 +2736,8 @@ function applyLangLayout() {
 // 슬라이드별 자동 축소(autofit): 실제 들어간 글자량에 맞춰 표시 크기를 줄이고,
 // 그 결과(실제 적용된 pt)를 슬라이드 오른쪽 위 배지로 보여준다
 // ---------------------------------------------------------------------
-// 기준 글자 크기(기본 85pt): 슬라이드마다 따로 바꾸지 않으면 이 값이 목표, 글자가 많으면 자동 축소
-const BASE_FONT_PT = 85; // 기본값(툴바 "기준 글자 크기" 칸이 비었을 때도 이 값)
+// 기준 글자 크기(기본 90pt): 슬라이드마다 따로 바꾸지 않으면 이 값이 목표, 글자가 많으면 자동 축소
+const BASE_FONT_PT = 90; // 기본값(툴바 "기준 글자 크기" 칸이 비었을 때도 이 값)
 const fontSizeInput = document.getElementById("fontSizeInput");
 function getFontSizeInputValue() {
   const v = parseInt(fontSizeInput.value, 10);
@@ -3471,7 +3471,7 @@ function serializeState() {
     hiddenLangs: [...(appMode === "db" && slideLangSnap ? slideLangSnap.hidden : hiddenSet)],
     langOrder: [...(appMode === "db" && slideLangSnap ? slideLangSnap.order : langOrder)],
     baseFontPt: getFontSizeInputValue(),
-    baseFontVer: 2, // 2 = 기본값이 85pt가 된 뒤에 저장한 상태(이 표시가 없는 옛 저장본의 80은 옛 기본값이라 85로 올려서 불러옴)
+    baseFontVer: 3, // 3 = 기본값이 90pt가 된 뒤에 저장한 상태(옛 저장본의 옛 기본값 85·80은 90으로 올려서 불러옴)
     slideOpts,
     defaultAlign,
     canvasHeightMode: canvasHeightSelect.value,
@@ -3634,7 +3634,35 @@ function applyStateAndReload(st) {
   const close = () => ov.classList.remove("open");
   document.getElementById("bkClose").addEventListener("click", close);
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  // 무엇이 공간을 차지하는지 종류별로 보여 주고, 지워도 원고에 영향 없는 것은 한 번에 비움
+  const junkKey = k => k === GLOSS_CACHE_KEY || k === FILTER_LOG_KEY || k.includes("_corrupt_");
+  function renderBreakdown() {
+    let box = document.getElementById("bkBreak");
+    if (!box) { box = document.createElement("div"); box.id = "bkBreak"; box.className = "patch-sub"; document.getElementById("bkUsageLine").after(box); }
+    const sum = {}; let junk = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i), n = k.length + (localStorage.getItem(k) || "").length;
+        const name = k.includes("_corrupt_") ? "읽지 못한 데이터 보관본" : k === STATE_KEY ? "현재 원고" : k === "subtitleTool_db_v1" ? "성경 DB 초안"
+          : k === BACKUP_KEY || k === DAY_BACKUP_KEY ? "자동 백업" : k === GLOSS_CACHE_KEY ? "번역 캐시" : k === FILTER_LOG_KEY ? "삭제 기록" : "그 밖";
+        sum[name] = (sum[name] || 0) + n;
+        if (junkKey(k)) junk += n;
+      }
+    } catch (e) { /* 읽을 수 없으면 비움 */ }
+    box.textContent = Object.entries(sum).sort((a, b) => b[1] - a[1]).map(([name, n]) => name + " " + (n / 1e6).toFixed(2) + "MB").join(" · ");
+    if (!junk) return;
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.style.marginLeft = "8px";
+    btn.textContent = "캐시·기록 비우기";
+    btn.addEventListener("click", async () => {
+      if (!(await macConfirm("번역 캐시, 섞인 언어 삭제 기록, 읽지 못한 데이터 보관본을 지울까요? 지금 원고·성경 DB 초안·자동 백업은 그대로예요. 지운 것은 되돌릴 수 없어요.", { title: "저장 공간 비우기", ok: "비우기", danger: true }))) return;
+      try { Object.keys(localStorage).filter(junkKey).forEach(k => localStorage.removeItem(k)); glossCache = new Map(); }
+      catch (e) { showToast("지우지 못했어요.", true); return; }
+      backupSqueezed = false; render(); updateStorageWarn(true);
+    });
+    box.appendChild(btn);
+  }
   function render() {
+    renderBreakdown();
     const used = storageUsedChars();
     document.getElementById("bkUsageNum").textContent = "≈ " + Math.round(used / LS_LIMIT_CHARS * 100) + "% (" + (used / 1e6).toFixed(1) + " / " + (LS_LIMIT_CHARS / 1e6).toFixed(0) + " MB)";
     listEl.textContent = "";
@@ -3661,6 +3689,7 @@ function applyStateAndReload(st) {
           else localStorage.setItem(BACKUP_KEY, JSON.stringify(readRecentBackups().filter(x => x.t !== b.t)));
         } catch (e) { showToast("백업을 지우지 못했어요. 브라우저 저장소를 쓸 수 없는 상태예요.", true); return; }
         showToast("백업을 지웠어요.");
+        backupSqueezed = false; // 공간을 비웠으니 경고를 다시 판단(안 그러면 새로고침 전까지 경고가 남음)
         render();
         updateStorageWarn(true);
       });
@@ -3719,7 +3748,7 @@ function restoreState(data) {
     });
 
     // 툴바 UI 동기화
-    const oldDefaultPt = data.baseFontVer !== 2 && data.baseFontPt === 80; // 옛 기본값 80으로 저장돼 있던 경우
+    const oldDefaultPt = data.baseFontVer !== 3 && (data.baseFontPt === 85 || (data.baseFontVer !== 2 && data.baseFontPt === 80)); // 옛 기본값(85, 그 전에는 80)으로 저장돼 있던 경우
     fontSizeInput.value = !oldDefaultPt && Number.isFinite(data.baseFontPt) && data.baseFontPt >= 10 ? data.baseFontPt : BASE_FONT_PT;
     defaultAlign = ["left", "center", "right"].includes(data.defaultAlign) ? data.defaultAlign : "left";
     slideOpts = (Array.isArray(data.slideOpts) ? data.slideOpts : []).map(o => o && typeof o === "object"
@@ -3744,7 +3773,7 @@ function restoreState(data) {
   }
 }
 
-syncFontCqhVars(); // 저장된 상태가 없을 때(기본값 85pt)도 미리보기 크기가 처음부터 맞도록 미리 설정
+syncFontCqhVars(); // 저장된 상태가 없을 때(기본값 90pt)도 미리보기 크기가 처음부터 맞도록 미리 설정
 checkLibreTranslateConnection(); // 페이지를 열자마자 서버 연결/언어 모델 상태를 배너로 보여줌
 
 // 복원이 중간에 실패했을 때: 반쯤 만들어진 조각·슬라이드를 치우고 빈 상태로 되돌림

@@ -18,12 +18,12 @@
     "#copyOverlay.cw-on .copy-modal > .copy-text{flex:1 1 auto; height:auto !important; min-height:0 !important; resize:none !important; font-size:.95rem !important; line-height:1.55 !important;}",
     // 창 위쪽 전체를 제목줄로: 가로 끝까지 꽉 차는 띠, 어디를 잡아도 창이 옮겨져요
     // 좌우 여백은 변수(--cw-pl, --cw-pr)로: 성경 번호 칸이 있을 때 20-copy-gutter.js가 바꿔요
-    "#copyOverlay.cw-on .copy-modal{padding:0 var(--cw-pr,24px) 20px var(--cw-pl,24px) !important;}",
+    "#copyOverlay.cw-on .copy-modal{padding:0 var(--cw-pr,24px) 14px var(--cw-pl,24px) !important;}",
     "#copyOverlay.cw-on .copy-modal > h2{display:flex; align-items:center; gap:6px; margin:0 calc(-1 * var(--cw-pr,24px)) 12px calc(-1 * var(--cw-pl,24px)) !important; padding:7px 18px 6px !important; font-size:.95rem !important; cursor:move; -webkit-user-select:none; user-select:none; background:color-mix(in srgb,var(--ink) 3.5%,transparent); border-bottom:.5px solid color-mix(in srgb,var(--ink) 14%,transparent);}",
     "#copyOverlay.cw-on .copy-modal > h2::after{content:'⠿'; color:var(--sub); font-weight:400; opacity:.55; font-size:.95em; line-height:1;}",
     "#copyOverlay.cw-on .copy-modal > h2:active{background:color-mix(in srgb,var(--ink) 6%,transparent);}",
     // 버튼 줄은 항상 창 오른쪽 아래에 고정. (크기 조절 손잡이가 창 맨 끝에 붙어서 :last-child 규칙이 안 먹으므로 :last-child에 기대지 않음)
-    "#copyOverlay.cw-on .copy-modal > .patch-actions,#copyOverlay.cw-on .copy-modal > .copy-actions{position:static !important; justify-content:flex-end !important; gap:8px; margin:12px 0 0 !important; padding:0 !important; background:none !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;}",
+    "#copyOverlay.cw-on .copy-modal > .patch-actions,#copyOverlay.cw-on .copy-modal > .copy-actions{position:static !important; justify-content:flex-end !important; gap:8px; margin:14px 0 0 !important; padding:0 !important; background:none !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;}",
     "#copyOverlay.cw-on.cw-busy{-webkit-user-select:none; user-select:none;}",
     "#copyOverlay .cw-h{position:absolute; z-index:20; touch-action:none;}",
     "#copyOverlay .cw-h[data-d=n]{top:0; left:14px; right:14px; height:7px; cursor:ns-resize;}",

@@ -236,7 +236,7 @@ html[data-mode="db"] .box.vfirst::before{content:""; position:absolute; left:0; 
   flex:none; white-space:nowrap; font-size:.62rem; color:var(--sub);
   background:color-mix(in srgb,var(--ink) 7%,transparent); padding:2px 7px; border-radius:10px; pointer-events:none;
 }
-/* 실제 적용 pt가 기준 글자 크기(기본 85)보다 작아지면 배지를 눈에 띄게 강조 */
+/* 실제 적용 pt가 기준 글자 크기(기본 90)보다 작아지면 배지를 눈에 띄게 강조 */
 .fit-badge.out-of-range{background:rgba(179,64,53,.75); color:#fff;}
 /* 넘칠 때만 눌러서 추천 크기로 줄이기 / 원래대로(줄인 상태는 흰 테두리) */
 .fit-badge.clickable{pointer-events:auto; cursor:pointer; user-select:none;}
@@ -1863,7 +1863,7 @@ html{font-size:calc(100% * var(--ui-scale));}
       <div class="settings-panel">
         <div class="setting" title="기준 글자 크기예요. 글자가 많으면 자동으로 줄어들어요">
           <label class="sl" for="fontSizeInput">기준 글자 크기</label>
-          <span class="set-num"><input type="number" id="fontSizeInput" min="20" max="150" value="85"><span>pt</span></span>
+          <span class="set-num"><input type="number" id="fontSizeInput" min="20" max="150" value="90"><span>pt</span></span>
         </div>
         <div class="setting" title="모든 슬라이드의 기본 정렬이에요">
           <span class="sl">기본 정렬</span>
@@ -2027,13 +2027,14 @@ html{font-size:calc(100% * var(--ui-scale));}
   sync();
 })();
 </script>
-<script defer src="js/app.js?v=base85c"></script>
+<script defer src="js/app.js?v=storage1"></script>
 <script defer src="js/ui.js?v=22dc5425"></script>
 <script defer src="js/17-translate.js"></script>
 <script defer src="js/18-copy-menu.js"></script>
-<script defer src="js/19-copy-window.js"></script>
+<script defer src="js/19-copy-window.js?v=pad14"></script>
 <script defer src="js/20-copy-gutter.js"></script>
 <script defer src="js/21-window-resize.js"></script>
+<script defer src="js/22-split-layout.js"></script>
 <script>
 (function(){
   var seg=document.getElementById("uiScaleSeg"); if(!seg) return;
